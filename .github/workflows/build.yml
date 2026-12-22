@@ -1,9 +1,7 @@
 name: Build
 
+# Started by hand on the Actions page.
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:

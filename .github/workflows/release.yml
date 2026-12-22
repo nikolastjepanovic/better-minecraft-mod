@@ -1,8 +1,8 @@
 name: Release
 
+# Started by hand on the Actions page. Choose the version tag there, not a branch.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
