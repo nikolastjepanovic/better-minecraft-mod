@@ -1,0 +1,141 @@
+package betterminecraft.power;
+
+import betterminecraft.Compat;
+import betterminecraft.shop.Goods;
+import java.util.Random;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.Container;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.LavaFluid;
+import net.minecraft.world.level.material.WaterFluid;
+
+/** The power plants that only run when somebody needs the energy, and the lava below a geothermal plant. */
+final class Plants {
+    private static final int WARNING_RANGE = 64;
+    private static final float EXPLOSION = 9;
+
+    private Plants() {
+    }
+
+    /** Can hold its energy back, unlike the sun and the wind. */
+    static boolean isAdjustable(Device device) {
+        return device.machine.burnsFuel() || device.machine == Machine.LIGHTNING || device.machine == Machine.CHARGER && device.choice.equals("empty");
+    }
+
+    /** What costs nothing goes first, the most expensive fuel last. */
+    static int order(Machine machine) {
+        return machine == Machine.LIGHTNING ? 0 : machine == Machine.BIOREACTOR ? 1 : machine == Machine.REACTOR ? 2 : machine == Machine.GENERATOR ? 3 : 4;
+    }
+
+    private static int power(Machine machine) {
+        switch (machine) {
+            case GENERATOR:
+                return Machine.GENERATOR_POWER;
+            case BIOREACTOR:
+                return Machine.BIOREACTOR_POWER;
+            case REACTOR:
+                return Machine.REACTOR_POWER;
+            case LIGHTNING:
+                return Machine.COLLECTOR_POWER;
+            default:
+                return Machine.CHARGER_SPEED;
+        }
+    }
+
+    /** Makes up to this much energy for one second. */
+    static long burn(Device device, long wanted) {
+        long most = Math.min(power(device.machine), wanted);
+        if (device.machine == Machine.CHARGER) {
+            return Field.drain(device.level, device, most);
+        }
+        if (device.machine.burnsFuel() && device.fuel < power(device.machine)) {
+            refuel(device);
+        }
+        long burned = Math.min(most, device.fuel);
+        device.fuel -= burned;
+        return burned;
+    }
+
+    static int fuel(Machine machine, ItemStack stack) {
+        return stack.isEmpty() || !Goods.isPlain(stack) && stack.getItem() != PowerItems.uraniumRod() ? 0 : machine.fuel(PowerGrid.name(stack));
+    }
+
+    /** Takes fuel for the next seconds out of the chests beside a plant. */
+    private static void refuel(Device device) {
+        for (Container container : Field.containers(device.level, device.pos)) {
+            for (int i = 0; i < container.getContainerSize(); i++) {
+                ItemStack stack = container.getItem(i);
+                int each = fuel(device.machine, stack);
+                while (each > 0 && !stack.isEmpty() && device.fuel < power(device.machine)) {
+                    stack.shrink(1);
+                    device.fuel += each;
+                    container.setItem(i, stack.isEmpty() ? ItemStack.EMPTY : stack);
+                    container.setChanged();
+                }
+                if (device.fuel >= power(device.machine)) {
+                    return;
+                }
+            }
+        }
+    }
+
+    // --- reactor
+
+    static int water(ServerLevel level, BlockPos pos) {
+        int sides = 0;
+        for (Direction side : Direction.values()) {
+            sides += level.getFluidState(pos.relative(side)).getType() instanceof WaterFluid ? 1 : 0;
+        }
+        return sides;
+    }
+
+    static void heat(Device device) {
+        int before = device.heat;
+        boolean cooled = !device.active || water(device.level, device.pos) >= Machine.REACTOR_WATER;
+        device.heat = Math.max(0, before + (cooled ? -5 : 2));
+        if (device.heat <= before) {
+            return;
+        }
+        if (device.heat % 20 == 10) {
+            for (ServerPlayer player : device.level.getEntitiesOfClass(ServerPlayer.class, Field.around(device.pos, WARNING_RANGE))) {
+                Compat.tell(player, Compat.text("Your reactor is overheating: " + device.heat + "%. Add water or switch it off!", ChatFormatting.RED));
+                Compat.playSound(player, SoundEvents.ANVIL_LAND, 2);
+            }
+        }
+    }
+
+    static void explode(PowerGrid grid, Device device) {
+        device.heat = 0;
+        grid.remove(device.level, device.pos, 0, false);
+        device.level.setBlock(device.pos, Blocks.AIR.defaultBlockState(), 3);
+        Compat.explode(device.level, Compat.center(device.pos), EXPLOSION);
+    }
+
+    // --- nature
+
+    static int lava(ServerLevel level, BlockPos pos) {
+        int sources = 0;
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                FluidState fluid = level.getFluidState(pos.offset(x, -1, z));
+                sources += fluid.getType() instanceof LavaFluid && fluid.isSource() ? 1 : 0;
+            }
+        }
+        return sources;
+    }
+
+    static void attract(Device device, Random random) {
+        ServerLevel level = device.level;
+        if (level.isThundering() && level.canSeeSky(device.pos.above()) && random.nextInt(Machine.STRIKE_SECONDS) == 0) {
+            Compat.lightning(level, Compat.center(device.pos).add(0, 0.5, 0));
+            device.fuel = Math.min(2L * Machine.STRIKE_ENERGY, device.fuel + Machine.STRIKE_ENERGY);
+        }
+    }
+}

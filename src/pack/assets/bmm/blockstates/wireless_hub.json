@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/wireless_hub"
+    },
+    "lit=true": {
+      "model": "bmm:block/wireless_hub_on"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/auto_farm"
+    },
+    "lit=true": {
+      "model": "bmm:block/auto_farm_on"
+    }
+  }
+}

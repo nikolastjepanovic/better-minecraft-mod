@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "better-minecraft-mod",
+  "version": "${version}",
+  "name": "Better Minecraft Mod",
+  "description": "A survival economy: buy and sell almost everything with /shop and /sell, at prices that react to what you sell.",
+  "license": "MIT",
+  "icon": "assets/better-minecraft-mod/icon.png",
+  "environment": "*",
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "better-minecraft-mod-impl": "*"
+  },
+  "jars": [
+    ${jars}
+  ]
+}

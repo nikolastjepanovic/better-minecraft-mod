@@ -1,0 +1,14 @@
+{
+  "parent": "item/handheld",
+  "textures": {
+    "layer0": "item/netherite_pickaxe"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 7303
+      },
+      "model": "bmm:item/super_pickaxe"
+    }
+  ]
+}

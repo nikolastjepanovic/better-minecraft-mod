@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/power_vault"
+    },
+    "lit=true": {
+      "model": "bmm:block/power_vault_on"
+    }
+  }
+}

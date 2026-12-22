@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/grid_exporter"
+    },
+    "lit=true": {
+      "model": "bmm:block/grid_exporter_on"
+    }
+  }
+}

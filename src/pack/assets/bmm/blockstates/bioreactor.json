@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/bioreactor"
+    },
+    "lit=true": {
+      "model": "bmm:block/bioreactor_on"
+    }
+  }
+}

@@ -1,0 +1,75 @@
+package betterminecraft;
+
+import betterminecraft.economy.Economy;
+import betterminecraft.power.PowerGrid;
+import betterminecraft.power.Suit;
+import java.io.IOException;
+import net.minecraft.server.MinecraftServer;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
+/** Owns the economy and the machines of the world that is currently open. */
+public final class BetterMinecraftMod {
+    public static final String ID = "better-minecraft-mod";
+    public static final Logger LOGGER = LogManager.getLogger(ID);
+
+    private static MinecraftServer server;
+    private static Economy economy;
+    private static MinecraftServer powerServer;
+    private static PowerGrid power;
+    private static final Suit SUIT = new Suit();
+
+    private BetterMinecraftMod() {
+    }
+
+    /** Loads the economy on first use. Throws rather than starting over if the save file cannot be read. */
+    public static synchronized Economy economy(MinecraftServer current) throws IOException {
+        if (server != current) {
+            economy = new Economy(Compat.worldFolder(current).resolve(ID).resolve("economy.properties"));
+            server = current;
+        }
+        return economy;
+    }
+
+    /** All machines of the world. Null if the save file cannot be read; it is left alone then. */
+    public static synchronized PowerGrid power(MinecraftServer current) {
+        if (powerServer != current) {
+            powerServer = current;
+            try {
+                power = new PowerGrid(Compat.worldFolder(current).resolve(ID).resolve("electricity.tsv"));
+            } catch (IOException e) {
+                power = null;
+                LOGGER.error("Could not load the machines. Electricity is off in this world.", e);
+            }
+        }
+        return power;
+    }
+
+    public static void tick(MinecraftServer current) {
+        SUIT.tick(current);
+        PowerGrid grid = power(current);
+        if (grid != null) {
+            try {
+                grid.tick(current, economy(current));
+            } catch (IOException e) {
+                powerServer = current;
+                power = null;
+                LOGGER.error("Could not load the economy. Electricity is off in this world.", e);
+            }
+        }
+    }
+
+    /** Runs whenever Minecraft saves the world. */
+    public static synchronized void save(MinecraftServer current) {
+        try {
+            if (server == current) {
+                economy.save();
+            }
+            if (powerServer == current && power != null) {
+                power.save();
+            }
+        } catch (IOException e) {
+            LOGGER.error("Could not save the economy or the machines", e);
+        }
+    }
+}

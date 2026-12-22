@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/dimension_relay"
+    },
+    "lit=true": {
+      "model": "bmm:block/dimension_relay_on"
+    }
+  }
+}

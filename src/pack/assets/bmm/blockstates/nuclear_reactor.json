@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/nuclear_reactor"
+    },
+    "lit=true": {
+      "model": "bmm:block/nuclear_reactor_on"
+    }
+  }
+}

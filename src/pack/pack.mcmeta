@@ -1,0 +1,12 @@
+{
+  "pack": {
+    "pack_format": 4,
+    "supported_formats": [
+      4,
+      9999
+    ],
+    "min_format": 4,
+    "max_format": 9999,
+    "description": "Better Minecraft Mod"
+  }
+}

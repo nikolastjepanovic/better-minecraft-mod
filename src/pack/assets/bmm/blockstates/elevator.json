@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/elevator"
+    },
+    "lit=true": {
+      "model": "bmm:block/elevator_on"
+    }
+  }
+}

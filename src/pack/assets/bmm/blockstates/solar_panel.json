@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/solar_panel"
+    },
+    "lit=true": {
+      "model": "bmm:block/solar_panel_on"
+    }
+  }
+}

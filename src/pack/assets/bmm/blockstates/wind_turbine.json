@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/wind_turbine"
+    },
+    "lit=true": {
+      "model": "bmm:block/wind_turbine_on"
+    }
+  }
+}

@@ -1,0 +1,1366 @@
+package betterminecraft;
+
+import betterminecraft.economy.Economy;
+import betterminecraft.economy.PriceTable;
+import betterminecraft.economy.ToolPrices;
+import betterminecraft.power.Device;
+import betterminecraft.power.Machine;
+import betterminecraft.power.PowerItems;
+import betterminecraft.shop.Goods;
+import betterminecraft.tools.Enchants;
+import betterminecraft.tools.SuperTool;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executor;
+import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+//? if >=26.1 {
+import net.minecraft.world.inventory.ContainerInput;
+//?} else {
+/*import net.minecraft.world.inventory.ClickType;
+*///?}
+//? if >=1.21.9 {
+import net.minecraft.client.input.KeyEvent;
+//?}
+
+/**
+ * Plays the game: creates a world through the menus, trades, tries to cheat, and checks the save file.
+ * Run it with "gradlew :1.16.5:playTest", or "gradlew playTest" for all builds.
+ */
+public final class PlayTest implements ClientModInitializer {
+    private static final int INVENTORY = 54;
+    private static final int HOTBAR = INVENTORY + 27;
+    private static final int CONFIRM = 49;
+    private static final String[] CLICK_TYPES = {"PICKUP", "QUICK_MOVE", "SWAP", "CLONE", "THROW", "QUICK_CRAFT", "PICKUP_ALL"};
+
+    private Minecraft client;
+
+    @Override
+    public void onInitializeClient() {
+        Thread thread = new Thread(() -> {
+            try {
+                client = Minecraft.getInstance();
+                createWorld();
+                boolean everything = System.getenv("PLAYTEST_QUICK") == null; // only the newest part otherwise
+                if (everything) {
+                    buyAndSell();
+                    stealFromShop();
+                    sellWindow();
+                    sellHand();
+                    superTools();
+                    electricity();
+                    defenses();
+                }
+                expansion();
+                checkLog();
+                if (everything) {
+                    saveFile();
+                }
+                finish("OK");
+                Runtime.getRuntime().halt(0);
+            } catch (Throwable e) {
+                e.printStackTrace(System.out);
+                finish("FAILED: " + e);
+                Runtime.getRuntime().halt(1);
+            }
+        }, "Play test");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    /** The exit code of a game that is stopped like this is not reliable, so Gradle reads this file instead. */
+    private static void finish(String result) {
+        System.out.println("PLAYTEST " + result);
+        try {
+            Files.write(Paths.get("result.txt"), result.getBytes(StandardCharsets.UTF_8));
+        } catch (IOException e) {
+            e.printStackTrace(System.out);
+        }
+    }
+
+    // --- scenario
+
+    /** A model that does not load, or a click that fails, only leaves a line in the log. */
+    private static void checkLog() throws IOException {
+        for (String line : Files.readAllLines(Paths.get("logs/latest.log"), StandardCharsets.UTF_8)) {
+            check(!line.contains("Error executing task") && !line.contains("Failed to handle packet"), line);
+            check(!line.contains("bmm:") || !line.matches(".*(missing|Missing|Exception|Unable|Failed|Couldn't).*"), line);
+        }
+    }
+
+    private void createWorld() throws Exception {
+        pause(1000);
+        waitFor("the game to load", 240, () -> onClient(() -> {
+            //? if >=26.3 {
+            return client.gui.screen() != null && client.gui.overlay() == null;
+            //?} else {
+            /*return client.screen != null && client.getOverlay() == null;
+            *///?}
+        }));
+        waitFor("a new world", 240, () -> {
+            if (client.player != null && client.getSingleplayerServer() != null) {
+                return true;
+            }
+            onClient(() -> press("Singleplayer") || press("Create New World"));
+            pause(1000);
+            return false;
+        });
+        pause(3000);
+    }
+
+    private void buyAndSell() throws Exception {
+        long price = PriceTable.get("minecraft:iron_ingot").buyCents;
+        check(balance() == Economy.STARTING_BALANCE, "players start with $100");
+        open("shop");
+        click(16, 0, "PICKUP");
+        click(45, 0, "PICKUP");
+        close();
+        open("shop iron ingot");
+        click(0, 0, "PICKUP");
+        check(count(Items.IRON_INGOT) == 1 && balance() == 10000 - price, "left-click buys one");
+        click(0, 0, "QUICK_MOVE");
+        check(count(Items.IRON_INGOT) == 1 && balance() == 10000 - price, "a stack is too expensive");
+        long before = balance();
+        click(0, 1, "PICKUP");
+        check(count(Items.IRON_INGOT) == 0 && balance() > before && balance() < 10000, "right-click sells one for less");
+        close();
+
+        put(10, new ItemStack(Items.IRON_INGOT, 64));
+        put(11, new ItemStack(Items.IRON_INGOT, 64));
+        put(12, named(new ItemStack(Items.IRON_INGOT)));
+        open("shop iron ingot");
+        click(0, 1, "QUICK_MOVE");
+        check(count(Items.IRON_INGOT) == 1, "shift+right-click sells all but the renamed one");
+        close();
+    }
+
+    private void stealFromShop() throws Exception {
+        clear();
+        long before = balance();
+        open("shop netherite");
+        for (String type : CLICK_TYPES) {
+            for (int slot : new int[] {0, 5, 46, CONFIRM}) {
+                if (!type.equals("PICKUP") && !(type.equals("QUICK_MOVE") && slot < 45)) {
+                    click(slot, 0, type);
+                }
+            }
+        }
+        click(0, 0, "QUICK_MOVE"); // far too expensive
+        close();
+        check(count(null) == 0, "icons must not end up in the inventory");
+        check(balance() == before, "and nothing may be charged");
+    }
+
+    private void sellWindow() throws Exception {
+        ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
+        pickaxe.setDamageValue(700);
+        put(0, new ItemStack(Items.COBBLESTONE, 64));
+        put(1, new ItemStack(Items.COBBLESTONE, 64));
+        put(2, pickaxe);
+        put(3, new ItemStack(Items.BEDROCK));
+        put(9, new ItemStack(Items.DIRT, 20));
+        int items = count(null);
+        long before = balance();
+
+        open("sell");
+        for (int i = 0; i < 9; i++) {
+            click(HOTBAR + i, 0, "QUICK_MOVE");
+        }
+        check(count(Items.COBBLESTONE) == 0 && count(Items.DIAMOND_PICKAXE) == 0, "shift-click moves goods into the window");
+        check(count(Items.BEDROCK) == 1, "but not untraded items");
+        for (String type : CLICK_TYPES) {
+            if (!type.equals("PICKUP")) {
+                click(CONFIRM, 0, type);
+                click(46, 0, type);
+            }
+        }
+        check(balance() == before, "only a click on the button sells");
+        close();
+        check(count(null) == items, "closing the window returns everything");
+        check(balance() == before, "closing the window sells nothing");
+
+        clear();
+        put(0, new ItemStack(Items.COBBLESTONE, 10));
+        put(9, new ItemStack(Items.COBBLESTONE, 64));
+        put(10, new ItemStack(Items.BEDROCK));
+        open("sell");
+        click(47, 0, "PICKUP");
+        check(count(Items.COBBLESTONE) == 10, "\"Add everything\" leaves the hotbar alone");
+        click(CONFIRM, 0, "PICKUP");
+        check(balance() > before, "the button pays");
+        long after = balance();
+        click(CONFIRM, 0, "PICKUP");
+        close();
+        check(balance() == after, "nothing is paid twice");
+        check(count(null) == 11, "sold items are gone");
+    }
+
+    private void sellHand() throws Exception {
+        clear();
+        for (int i = 0; i < 9; i++) {
+            put(i, new ItemStack(Items.GOLD_INGOT, 2)); // whichever slot is selected
+        }
+        long before = balance();
+        command("sell hand");
+        check(count(Items.GOLD_INGOT) == 16 && balance() > before, "/sell hand sells the held stack");
+        command("balance");
+    }
+
+    private void saveFile() throws Exception {
+        long before = balance();
+        MinecraftServer server = client.getSingleplayerServer();
+        onServer(() -> {
+            server.saveAllChunks(true, true, true);
+            return null;
+        });
+        Economy saved = new Economy(Compat.worldFolder(server).resolve("better-minecraft-mod/economy.properties"));
+        check(saved.balance(player().getUUID()) == before, "the balance is saved together with the world");
+    }
+
+    private void superTools() throws Exception {
+        clear();
+        earn(2_000_000_00L);
+        long before = balance();
+        open("shop");
+        click(3, 0, "PICKUP");
+        waitFor("the tools page", 10, () -> title().equals("Super Tools"));
+        pause(1000);
+        screenshot("tools");
+        click(21, 1, "SWAP");
+        check(count(null) == 0 && balance() == before, "tools cannot be taken for free");
+        click(21, 0, "PICKUP");
+        waitFor("the upgrade window", 10, () -> title().equals("Upgrade"));
+        check(count(null) == 1, "one tool is bought");
+        SuperTool pickaxe = onServer(() -> SuperTool.of(held()));
+        check(pickaxe != null && pickaxe.kind == SuperTool.Kind.PICKAXE && pickaxe.size == 3, "a 3x3 pickaxe");
+        check(balance() == before - pickaxe.price(), "it costs its price");
+
+        // The books are sorted by name: efficiency, fortune, mending, silk_touch, unbreaking
+        before = balance();
+        click(9, 0, "PICKUP");
+        click(10, 0, "PICKUP");
+        click(11, 0, "PICKUP");
+        click(12, 0, "PICKUP");
+        pause(500);
+        screenshot("upgrade");
+        java.util.Map<String, Integer> levels = onServer(() -> Enchants.get(held()));
+        check(levels.toString().equals("{efficiency=6, fortune=1, unbreaking=3}"), "wrong enchantments " + levels);
+        check(balance() == before - ToolPrices.step("efficiency", 6) - ToolPrices.step("fortune", 1), "only those two are charged");
+        close();
+        put(0, onServer(() -> SuperTool.of(held()).create(player())));
+
+        check(dig(Blocks.STONE, false) == 9, "3x3 digs 9 blocks");
+        check(dig(Blocks.STONE, true) == 1, "sneaking digs one");
+        check(dig(Blocks.DIRT, false) == 1, "a pickaxe digs only one block of dirt");
+        check(onServer(() -> held().getDamageValue()) <= 9, "digging must not use up much durability");
+
+        onServer(() -> {
+            held().setDamageValue(held().getMaxDamage() / 2);
+            return null;
+        });
+        before = balance();
+        long cost = onServer(() -> pickaxe.repairCost(held()));
+        check(Math.abs(cost * 20 - pickaxe.price()) < 100_00, "half a repair costs 5% of a new one, not " + cost);
+        command("repair");
+        check(onServer(() -> held().getDamageValue()) == 0 && balance() == before - cost, "/repair repairs for money");
+        command("repair");
+        check(balance() == before - cost, "a repaired tool costs nothing");
+
+        // Only money repairs super tools, but ordinary tools still work as always
+        String anvils = onServer(() -> {
+            ItemStack worn = pickaxe.create(player());
+            worn.setDamageValue(500);
+            ItemStack plain = new ItemStack(Items.DIAMOND_PICKAXE);
+            plain.setDamageValue(500);
+            ItemStack strong = plain.copy();
+            Enchants.set(player(), strong, "efficiency", 10);
+            ItemStack weak = plain.copy();
+            Enchants.set(player(), weak, "efficiency", 1);
+            return anvil(worn, worn.copy()) + " " + crafted(worn, worn.copy()) + " "
+                + !anvil(strong, weak).isEmpty() + " " + Enchants.get(anvil(strong, weak)) + " " + !crafted(plain, plain.copy()).isEmpty();
+        });
+        ItemStack nothing = ItemStack.EMPTY;
+        check(anvils.equals(nothing + " " + nothing + " true {efficiency=10} true"), "anvil and crafting: " + anvils);
+
+        put(0, onServer(() -> new SuperTool(SuperTool.Kind.SHOVEL, 5).create(player())));
+        check(dig(Blocks.DIRT, false) == 25, "5x5 digs 25 blocks");
+        put(0, onServer(() -> new SuperTool(SuperTool.Kind.SHOVEL, 2).create(player())));
+        check(dig(Blocks.DIRT, false) == 4, "2x2 digs 4 blocks");
+        put(0, onServer(() -> new SuperTool(SuperTool.Kind.AXE, 1).create(player())));
+        String trees = onServer(this::cutTrees);
+        check(trees.equals("tree 0 placed leaves 1 house 4"), "wrong blocks left: " + trees);
+
+        // It does break in the end, from normal use
+        put(0, onServer(() -> new SuperTool(SuperTool.Kind.PICKAXE, 3).create(player())));
+        onServer(() -> {
+            held().setDamageValue(held().getMaxDamage() - 1);
+            return null;
+        });
+        for (int i = 0; i < 200 && onServer(() -> SuperTool.of(held()) != null); i++) {
+            dig(Blocks.STONE, false);
+        }
+        check(onServer(() -> SuperTool.of(held()) == null), "a worn out tool breaks");
+
+        put(0, new ItemStack(Items.DIAMOND_PICKAXE));
+        check(dig(Blocks.STONE, false) == 1, "ordinary tools dig one block");
+        command("upgrade");
+        waitFor("the upgrade window", 10, () -> title().equals("Upgrade"));
+        close();
+        clear();
+    }
+
+    private void electricity() throws Exception {
+        clear();
+        onServer(() -> { // a platform high above the trees
+            lab = position().above(60);
+            for (int x = -3; x <= 14; x++) {
+                for (int z = -4; z <= 8; z++) {
+                    set(lab.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+                }
+            }
+            Compat.teleport(player(), (net.minecraft.server.level.ServerLevel) Compat.level(player()), lab.getX() + 0.5, lab.getY(), lab.getZ() + 0.5);
+            return null;
+        });
+        pause(1500);
+        clear();
+
+        // Blueprint first, then materials
+        long before = balance();
+        open("shop");
+        click(5, 0, "PICKUP");
+        waitFor("the electricity page", 10, () -> title().equals("Electricity"));
+        click(18, 0, "PICKUP");
+        check(balance() == before - Machine.GENERATOR.cents, "the blueprint costs its price");
+        click(18, 0, "PICKUP");
+        check(balance() == before - Machine.GENERATOR.cents && count(null) == 0, "nothing is built without materials");
+        int slot = 9;
+        for (java.util.Map.Entry<String, Integer> e : Machine.GENERATOR.materials.entrySet()) {
+            put(slot++, new ItemStack(Goods.item(e.getKey()), e.getValue()));
+        }
+        click(18, 0, "PICKUP");
+        check(count(null) == 1, "building uses up exactly the materials");
+        pause(1100);
+        screenshot("electricity");
+        close();
+
+        // Coal -> conduits -> lamp, furnace and battery
+        BlockPos generator = place(Machine.GENERATOR, 2, 0, 0, 0);
+        BlockPos conduit = place(Machine.CONDUIT, 3, 0, 0, 0);
+        BlockPos lamp = place(Machine.LAMP, 3, 1, 0, 0);
+        place(Machine.CONDUIT, 4, 0, 0, 0);
+        BlockPos battery = place(Machine.SMALL_BATTERY, 5, 0, 0, 0);
+        BlockPos furnace = place(Machine.FURNACE, 4, 0, 1, 0);
+        onServer(() -> {
+            set(furnace.offset(0, 0, 1), Blocks.CHEST.defaultBlockState());
+            return null;
+        });
+        check(property(conduit, BlockStateProperties.WEST) && property(conduit, BlockStateProperties.EAST)
+            && property(conduit, BlockStateProperties.UP) && !property(conduit, BlockStateProperties.NORTH), "conduits connect to their neighbors");
+        pause(1500);
+        check(!property(lamp, BlockStateProperties.LIT), "no fuel, no light");
+        clear();
+        put(9, new ItemStack(Items.COAL, 20));
+        openMachine(generator);
+        click(54, 0, "PICKUP");
+        check(count(null) == 0, "the generator takes the coal");
+        close();
+        put(9, new ItemStack(Items.COBBLESTONE, 2));
+        openMachine(furnace);
+        click(54, 0, "PICKUP");
+        close();
+        waitFor("smelted stone in the chest", 20, () -> onServer(() -> {
+            net.minecraft.world.Container chest = net.minecraft.world.level.block.entity.HopperBlockEntity.getContainerAt(
+                Compat.level(player()), furnace.offset(0, 0, 1));
+            return chest.getItem(0).getItem() == Items.STONE && chest.getItem(0).getCount() == 2;
+        }));
+        check(property(lamp, BlockStateProperties.LIT), "the lamp shines");
+        long stored = device(battery).energy;
+        check(stored > 0 && stored <= 200, "the battery fills with what is left, but has " + stored);
+
+        // Without conduits, through a hub
+        BlockPos far = place(Machine.LAMP, 2, 0, 7, 0);
+        pause(1500);
+        check(!property(far, BlockStateProperties.LIT), "a lamp far away stays dark");
+        BlockPos hub = place(Machine.HUB, 6, 0, 0, 0);
+        pause(2500);
+        check(property(far, BlockStateProperties.LIT), "a hub powers it");
+
+        // A hub switches machines by name, a link powers a single one
+        openMachine(far);
+        click(47, 0, "PICKUP");
+        waitFor("the name window", 10, () -> title().equals("Name this machine"));
+        pause(500);
+        onClient(() -> {
+            client.player.connection.send(new net.minecraft.network.protocol.game.ServerboundRenameItemPacket("Porch light"));
+            return null;
+        });
+        pause(500);
+        click(2, 0, "PICKUP");
+        waitFor("the named machine", 10, () -> title().equals("Porch light"));
+        check(device(far).label().equals("Porch light"), "a machine can be named");
+        screenshot("named");
+        close();
+        check(count(Items.NAME_TAG) == 0, "no name tag is left over");
+        openMachine(hub);
+        int row = onServer(() -> grid().around(Compat.level(player()), device(hub)).indexOf(device(far)));
+        click(9 + row, 0, "PICKUP");
+        screenshot("hub");
+        close();
+        pause(1500);
+        check(!device(far).enabled && !property(far, BlockStateProperties.LIT) && property(lamp, BlockStateProperties.LIT), "only that lamp is switched off");
+        onServer(() -> {
+            grid().toggle(device(far));
+            set(hub, Blocks.AIR.defaultBlockState());
+            return null;
+        });
+        BlockPos link = place(Machine.LINK, 0, 0, 5, 500);
+        BlockPos beside = place(Machine.LAMP, 3, 0, 7, 0);
+        pause(1500);
+        check(!property(far, BlockStateProperties.LIT), "a link that is not set powers nothing");
+        openMachine(link);
+        int target = onServer(() -> grid().around(Compat.level(player()), device(link)).indexOf(device(far)));
+        click(9 + target, 0, "PICKUP");
+        close();
+        pause(2500);
+        check(property(far, BlockStateProperties.LIT) && !property(beside, BlockStateProperties.LIT), "a link powers one lamp, not its neighbor");
+        check(device(link).energy < 500 && device(link).energy > 480, "the lamp uses the energy of the link");
+        BlockPos source = place(Machine.SMALL_BATTERY, -1, 0, 5, 9000);
+        pause(2500);
+        check(device(link).energy > 1000, "a battery beside the link fills it");
+        onServer(() -> {
+            for (BlockPos pos : new BlockPos[] {link, source, beside, far}) {
+                set(pos, Blocks.AIR.defaultBlockState());
+            }
+            return null;
+        });
+        pause(1500);
+        dropped();
+
+        // Mining, with a charged battery placed from an item
+        BlockPos cable = place(Machine.CONDUIT, 6, 0, 0, 0);
+        BlockPos miner = place(Machine.MINER, 6, 0, 1, 0);
+        BlockPos big = place(Machine.LARGE_BATTERY, 7, 0, 0, 800_000);
+        openMachine(miner);
+        click(9, 0, "PICKUP");
+        close();
+        check(device(miner).choice.equals("coal"), "the miner can be set");
+        waitFor("coal", 25, () -> device(miner).out.getOrDefault("coal", 0) >= 3);
+
+        // Breaking keeps the energy, an explosion half of it
+        clear();
+        onServer(() -> {
+            set(cable, Blocks.AIR.defaultBlockState()); // so that the batteries below are on their own
+            return null;
+        });
+        pause(1500);
+        dropped();
+        long inside = device(big).energy;
+        check(inside > 750_000, "the energy of the item is used");
+        onServer(() -> {
+            player().gameMode.destroyBlock(big);
+            return null;
+        });
+        check(dropped() == inside, "a broken battery keeps its energy");
+        BlockPos second = place(Machine.LARGE_BATTERY, 10, 0, 5, 600_000);
+        onServer(() -> {
+            set(second, Blocks.AIR.defaultBlockState());
+            return null;
+        });
+        pause(1500);
+        check(dropped() == 300_000 && device(second) == null, "a destroyed battery loses half");
+
+        // Portable battery and selling
+        BlockPos medium = place(Machine.MEDIUM_BATTERY, 10, 0, 6, 100_000);
+        clear();
+        put(9, PowerItems.createPortable(0));
+        openMachine(medium);
+        click(20, 0, "PICKUP");
+        close();
+        check(onServer(() -> PowerItems.energy(Compat.inventory(player()).getItem(9))) == 10_000 && device(medium).energy == 90_000, "a portable battery is filled");
+        BlockPos seller = place(Machine.SELLER, 13, 0, 3, 0);
+        before = balance();
+        openMachine(seller);
+        click(24, 0, "PICKUP");
+        close();
+        long start = before;
+        waitFor("the exporter to pay", 15, () -> balance() > start);
+        check(balance() - before > 300_00 && balance() - before < 421_00, "10,000 E sell for about $400, not " + (balance() - before));
+
+        // The whole trip, with real clicks for placing and opening
+        clear();
+        put(0, PowerItems.create(Machine.TELEPORTER, 5000));
+        check(count(null) == 1, "the teleporter is in the hand");
+        BlockPos floor = lab.offset(0, -1, 2);
+        clickBlock(floor);
+        BlockPos teleporter = floor.above();
+        waitFor("the teleporter to be placed", 10, () -> device(teleporter) != null);
+        check(device(teleporter).energy == 5000, "the placed teleporter is charged");
+        clear();
+        clickBlock(teleporter);
+        waitFor("the teleporter window", 10, () -> title().equals("Teleporter"));
+        click(9 + 6, 0, "PICKUP");
+        click(9 + 6, 0, "PICKUP");
+        check(device(teleporter).choice.equals((teleporter.getX() + 2000) + "," + teleporter.getZ()), "the target can be set");
+        pause(500);
+        screenshot("teleporter");
+        close();
+        command("teleporter " + (teleporter.getX() + 90_000) + " " + teleporter.getZ());
+        check(onServer(() -> position().distManhattan(teleporter)) < 20, "too far for the energy inside");
+        command("teleporter " + (teleporter.getX() + 2000) + " " + teleporter.getZ());
+        waitFor("the trip", 60, () -> onServer(() -> position().getX() - teleporter.getX()) > 1900);
+        check(count(PowerItems.returnRemote()) == 1, "a remote is handed out");
+        pause(2000);
+        onServer(() -> held().use(Compat.level(player()), player(), net.minecraft.world.InteractionHand.MAIN_HAND));
+        waitFor("the way back", 30, () -> onServer(() -> position().distManhattan(teleporter)) < 20);
+        pause(1000);
+        check(count(null) == 0, "the remote works once");
+        check(device(teleporter).energy == 3000, "2,000 blocks cost 2,000 E, but left " + device(teleporter).energy);
+        look();
+    }
+
+    /** A second platform, for the machines that work on what is around them. */
+    private void defenses() throws Exception {
+        onServer(() -> {
+            lab = lab.above(30);
+            for (int x = -10; x <= 24; x++) {
+                for (int z = -10; z <= 14; z++) {
+                    set(lab.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+                }
+            }
+            return null;
+        });
+        face(20.5, 0, 0.5, 0);
+        pause(1000);
+        clear();
+
+        // Farm
+        BlockPos farm = place(Machine.FARM, 0, 0, 0, 0);
+        BlockPos plant = lab.offset(2, 0, 0);
+        BlockPos empty = lab.offset(3, 0, 0);
+        onServer(() -> {
+            set(plant.below(), Blocks.FARMLAND.defaultBlockState());
+            set(empty.below(), Blocks.FARMLAND.defaultBlockState());
+            set(plant, ((net.minecraft.world.level.block.CropBlock) Blocks.WHEAT).getStateForAge(7));
+            return null;
+        });
+        put(9, new ItemStack(Items.CARROT, 5));
+        openMachine(farm);
+        click(54, 0, "PICKUP");
+        close();
+        check(count(Items.CARROT) == 0 && device(farm).in.get("carrot") == 5, "the farm takes seeds");
+        BlockPos battery = place(Machine.LARGE_BATTERY, 0, 1, 0, 900_000);
+        waitFor("the harvest", 10, () -> device(farm).out.getOrDefault("wheat", 0) == 1);
+        waitFor("the farm to sow", 10, () -> onServer(() -> Compat.level(player()).getBlockState(empty).getBlock() == Blocks.CARROTS));
+        check(onServer(() -> Compat.level(player()).getBlockState(plant).getBlock() == Blocks.WHEAT), "the wheat is replanted");
+        waitFor("a second harvest", 40, () -> device(farm).out.getOrDefault("wheat", 0) >= 2);
+
+        // Magnet and repair station share a chest
+        BlockPos magnet = place(Machine.MAGNET, 0, 2, 0, 0);
+        BlockPos chest = magnet.above();
+        BlockPos station = place(Machine.REPAIR, 0, 4, 0, 0);
+        onServer(() -> {
+            set(chest, Blocks.CHEST.defaultBlockState());
+            ItemStack worn = new ItemStack(Items.IRON_PICKAXE);
+            worn.setDamageValue(6);
+            chest(chest).setItem(20, worn);
+            Block.popResource(Compat.level(player()), magnet.offset(3, 0, 0), new ItemStack(Items.DIAMOND, 7));
+            return null;
+        });
+        place(Machine.CONDUIT, 1, 2, 0, 0);
+        place(Machine.CONDUIT, 1, 3, 0, 0);
+        place(Machine.CONDUIT, 1, 4, 0, 0);
+        waitFor("the magnet", 15, () -> onServer(() -> chest(chest).getItem(0).getItem() == Items.DIAMOND && chest(chest).getItem(0).getCount() == 7));
+        waitFor("the repair", 15, () -> onServer(() -> !chest(chest).getItem(20).isDamaged()));
+
+        // Turret and fence. Named creepers are left alone by the turret.
+        BlockPos hub = place(Machine.HUB, 0, 0, 1, 0);
+        BlockPos turret = place(Machine.TURRET, 8, 0, 0, 0);
+        net.minecraft.world.entity.monster.Creeper wild = creeper(8, 5, false);
+        waitFor("the turret", 15, () -> onServer(() -> wild.getHealth() < 20));
+        BlockPos fence = place(Machine.FENCE, 12, 0, 0, 0);
+        place(Machine.FENCE, 13, 0, 0, 0);
+        check(property(fence, BlockStateProperties.EAST) && !property(fence, BlockStateProperties.WEST), "fences connect");
+        net.minecraft.world.entity.monster.Creeper tame = creeper(12, 0, true);
+        waitFor("the fence", 15, () -> onServer(() -> tame.getHealth() < 20));
+        onServer(() -> {
+            tame.setPos(lab.getX() + 20.5, lab.getY(), lab.getZ() + 6.5);
+            tame.setHealth(20);
+            return null;
+        });
+
+        // Weapons
+        clear();
+        put(0, PowerItems.create(betterminecraft.power.EnergyWeapon.Kind.RAYGUN, 0));
+        openMachine(battery);
+        click(20, 0, "PICKUP");
+        close();
+        check(onServer(() -> PowerItems.energy(held())) == 20_000, "a battery charges a raygun");
+        face(20.5, 0, 0.5, 0);
+        pause(1000);
+        onServer(() -> held().use(Compat.level(player()), player(), net.minecraft.world.InteractionHand.MAIN_HAND));
+        check(onServer(() -> tame.getHealth()) == 8, "the raygun hits, health is " + onServer(() -> tame.getHealth()));
+        check(onServer(() -> PowerItems.energy(held())) == 19_800, "a shot takes energy");
+        put(0, PowerItems.create(betterminecraft.power.EnergyWeapon.Kind.STUNNER, 150));
+        pause(1000);
+        onServer(() -> held().use(Compat.level(player()), player(), net.minecraft.world.InteractionHand.MAIN_HAND));
+        check(onServer(() -> tame.getActiveEffects().size()) == 2, "the stunner stuns");
+        float health = onServer(() -> tame.getHealth());
+        pause(1500);
+        onServer(() -> held().use(Compat.level(player()), player(), net.minecraft.world.InteractionHand.MAIN_HAND));
+        check(onServer(() -> tame.getHealth()) == health, "an empty stunner does nothing");
+        onServer(() -> {
+            tame.removeAllEffects();
+            tame.setHealth(20);
+            BlockPos dispenser = lab.offset(20, 1, 4);
+            set(dispenser, Blocks.DISPENSER.defaultBlockState().setValue(net.minecraft.world.level.block.DispenserBlock.FACING, net.minecraft.core.Direction.SOUTH));
+            chest(dispenser).setItem(0, Compat.electricArrows(3));
+            Compat.level(player()).setBlock(dispenser.above(), Blocks.REDSTONE_BLOCK.defaultBlockState(), 3);
+            return null;
+        });
+        waitFor("the arrow", 10, () -> onServer(() -> tame.getActiveEffects().size() == 2));
+        int ticks = onServer(() -> tame.getActiveEffects().iterator().next().getDuration());
+        check(ticks > 40 && ticks <= 100, "an electric arrow stuns for five seconds, not " + ticks + " ticks");
+
+        // Elevator
+        BlockPos low = place(Machine.ELEVATOR, 22, 0, 0, 500);
+        BlockPos high = place(Machine.ELEVATOR, 22, 9, 0, 500);
+        face(22.5, 1, 0.5, 0);
+        pause(1500);
+        onClient(() -> {
+            client.player.jumpFromGround();
+            return null;
+        });
+        waitFor("the ride up", 5, () -> onServer(() -> Compat.feet(player()) - high.getY() >= 1));
+        pause(1500);
+        check(onServer(() -> Compat.feet(player()) - high.getY()) < 1.1, "the player stands on the upper floor");
+        onServer(() -> {
+            //? if >=1.15 {
+            player().setShiftKeyDown(true);
+            //?} else {
+            /*player().setSneaking(true);
+            *///?}
+            return null;
+        });
+        waitFor("the ride down", 5, () -> onServer(() -> Compat.feet(player()) - low.getY() < 2));
+        check(device(low).energy >= 490 && device(high).energy >= 490, "a ride takes 10 E");
+        onServer(() -> {
+            //? if >=1.15 {
+            player().setShiftKeyDown(false);
+            //?} else {
+            /*player().setSneaking(false);
+            *///?}
+            return null;
+        });
+        face(10.5, 0, 12.5, 180);
+        pause(2500);
+        screenshot("defenses");
+    }
+
+    /** A third platform: power plants, the Nether, storage, shield, radar and suit. */
+    private void expansion() throws Exception {
+        onServer(() -> {
+            lab = lab == null ? position().above(60) : lab.above(25);
+            for (int x = -4; x <= 34; x++) {
+                for (int z = -6; z <= 14; z++) {
+                    set(lab.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+                }
+            }
+            return null;
+        });
+        face(0.5, 0, 12.5, 180);
+        pause(1000);
+        clear();
+
+        // A bioreactor takes plants out of a chest
+        place(Machine.BIOREACTOR, 0, 0, 0, 0);
+        BlockPos food = lab.offset(0, 1, 0);
+        onServer(() -> {
+            set(food, Blocks.CHEST.defaultBlockState());
+            chest(food).setItem(3, new ItemStack(Items.CARROT, 3));
+            chest(food).setItem(4, new ItemStack(Items.DIAMOND, 3));
+            return null;
+        });
+        BlockPos small = place(Machine.SMALL_BATTERY, 1, 0, 0, 0);
+        waitFor("the bioreactor", 25, () -> device(small).energy == 240);
+        check(onServer(() -> chest(food).getItem(3).isEmpty() && chest(food).getItem(4).getCount() == 3), "it eats only plants");
+
+        // A geothermal plant in the Nether powers a battery up here, while nobody is there
+        BlockPos below = new BlockPos(1000, 140, 1000);
+        net.minecraft.server.level.ServerLevel nether = nether();
+        onServer(() -> {
+            nether.getChunk(below.getX() >> 4, below.getZ() >> 4);
+            nether.setBlock(below.below(), Blocks.LAVA.defaultBlockState(), 2 | 16);
+            place(nether, below, Machine.GEOTHERMAL);
+            place(nether, below.above(), Machine.RELAY);
+            return null;
+        });
+        BlockPos home = place(Machine.RELAY, 5, 0, 0, 0);
+        BlockPos stock = place(Machine.SMALL_BATTERY, 6, 0, 0, 0);
+        BlockPos screen = place(Machine.SCREEN, 5, 1, 0, 0);
+        waitFor("electricity from the Nether", 20, () -> device(stock).energy > 0);
+        pause(6000);
+        long arrived = device(stock).energy;
+        pause(3000);
+        check(device(stock).energy > arrived, "the Nether keeps working while nobody is there");
+        check(device(stock).network.produced == 3 && device(stock).network.devices == 5, "one lava source makes 3 E");
+        openMachine(screen);
+        pause(1500);
+        screenshot("screen");
+        click(9 + 2, 0, "PICKUP");
+        close();
+        boolean here = device(home).enabled;
+        check(here != onServer(() -> grid().at(nether, below.above()).enabled), "the control screen switches one relay off");
+        waitFor("the networks to separate", 5, () -> device(stock).network.produced == 0);
+
+        // Battery station
+        BlockPos charger = place(Machine.CHARGER, 10, 0, 0, 0);
+        BlockPos medium = place(Machine.MEDIUM_BATTERY, 11, 0, 0, 50_000);
+        BlockPos crate = lab.offset(10, 1, 0);
+        onServer(() -> {
+            set(crate, Blocks.CHEST.defaultBlockState());
+            return null;
+        });
+        put(9, PowerItems.createPortable(0));
+        openMachine(charger);
+        click(54, 0, "PICKUP");
+        check(count(null) == 0 && onServer(() -> PowerItems.isPortable(chest(crate).getItem(0))), "a click puts the battery into the chest");
+        waitFor("the station to charge", 15, () -> onServer(() -> PowerItems.energy(chest(crate).getItem(0)) == 10_000));
+        waitFor("the bill", 5, () -> device(medium).energy == 40_000);
+        click(22, 0, "PICKUP");
+        close();
+        waitFor("the station to empty the battery", 15, () -> device(medium).energy == 50_000);
+        check(onServer(() -> PowerItems.energy(chest(crate).getItem(0))) == 0, "the battery is empty again");
+
+        // Lightning
+        java.util.List<BlockPos> collectors = new java.util.ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            collectors.add(place(Machine.LIGHTNING, 14 + 2 * i, 0, -3, 0));
+        }
+        waitFor("lightning", 60, () -> onServer(() -> {
+            Compat.level(player()).setRainLevel(1);
+            Compat.level(player()).setThunderLevel(1);
+            return collectors.stream().anyMatch(pos -> device(pos).fuel == 100_000);
+        }));
+        onServer(() -> {
+            Compat.level(player()).setRainLevel(0);
+            Compat.level(player()).setThunderLevel(0);
+            return null;
+        });
+
+        // Radar, then shield
+        place(Machine.LARGE_BATTERY, 15, 0, 6, 1_000_000);
+        BlockPos radar = place(Machine.RADAR, 14, 0, 6, 0);
+        net.minecraft.world.entity.monster.Creeper near = creeper(14, 0, false);
+        waitFor("the radar", 10, () -> device(radar).signals.stream().anyMatch(line -> line.matches("Creeper, [67] blocks to the north")));
+        check(onServer(() -> near.getActiveEffects().size()) == 1, "the radar marks what it sees");
+        net.minecraft.world.entity.monster.Creeper tame = creeper(12, 2, true);
+        BlockPos shield = place(Machine.SHIELD, 16, 0, 6, 0);
+        waitFor("the shield", 10, () -> onServer(() -> !near.isAlive()));
+        check(onServer(() -> tame.isAlive()), "named monsters may stay");
+        net.minecraft.world.entity.monster.Creeper outside = creeper(-11, 6, false);
+        onServer(() -> {
+            outside.setSwellDir(1);
+            return null;
+        });
+        pause(500);
+        check(onServer(() -> outside.isAlive() && outside.getSwellDir() == -1), "a creeper outside does not explode");
+        check(device(shield).isActive(), "the shield has power");
+
+        // Reactor, far enough away
+        BlockPos reactor = place(Machine.REACTOR, 70, 0, 0, 0);
+        BlockPos vault = place(Machine.VAULT, 70, 1, 0, 0);
+        BlockPos[] water = {reactor.west(), reactor.east(), reactor.south()};
+        onServer(() -> {
+            for (int x = -2; x <= 2; x++) {
+                for (int z = -2; z <= 2; z++) {
+                    set(reactor.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+                    if (x != 0 || z != 0) {
+                        set(reactor.offset(x, 0, z), Blocks.STONE.defaultBlockState());
+                    }
+                }
+            }
+            for (BlockPos pos : water) {
+                set(pos, Blocks.WATER.defaultBlockState());
+            }
+            return null;
+        });
+        put(9, new ItemStack(PowerItems.uraniumRod(), 2));
+        openMachine(reactor);
+        click(54, 0, "PICKUP");
+        close();
+        check(count(null) == 0, "the reactor takes rods");
+        waitFor("the reactor", 10, () -> device(vault).energy >= 4000);
+        check(device(reactor).heat == 0, "water cools it");
+        onServer(() -> {
+            set(water[0], Blocks.STONE.defaultBlockState());
+            return null;
+        });
+        waitFor("it to get hot", 10, () -> device(reactor).heat >= 6);
+        onServer(() -> {
+            device(reactor).heat = 94;
+            return null;
+        });
+        waitFor("the explosion", 15, () -> device(reactor) == null);
+        check(onServer(() -> Compat.level(player()).getBlockState(water[1]).isAir() || Compat.level(player()).getBlockState(water[1]).getBlock() != Blocks.STONE),
+            "nothing is left");
+        waitFor("the vault to be gone or saved", 5, () -> device(vault) == null || device(vault).energy > 0);
+
+        suit(place(Machine.LARGE_BATTERY, 0, 0, 5, 500_000));
+    }
+
+    private void suit(BlockPos battery) throws Exception {
+        betterminecraft.power.SuitPiece.Kind[] kinds = betterminecraft.power.SuitPiece.Kind.values();
+        face(0.5, 0, 9.5, 180);
+        onServer(() -> {
+            player().setHealth(20);
+            return null;
+        });
+        for (int i = 0; i < 4; i++) {
+            put(39 - i, PowerItems.create(kinds[i], 0));
+        }
+        pause(500);
+        check(!onClient(() -> Compat.abilities(client.player).mayfly), "an empty suit does not fly");
+        openMachine(battery);
+        click(20, 0, "PICKUP");
+        close();
+        check(onServer(() -> PowerItems.energy(worn())) > 99_000, "a battery charges the suit that is worn");
+        waitFor("the suit", 5, () -> onClient(() -> Compat.abilities(client.player).mayfly));
+        check(onServer(() -> player().getArmorValue()) == 20, "the suit protects");
+        thirdPerson(true);
+        pause(1500);
+        screenshot("suit");
+        thirdPerson(false);
+        face(0.5, 14, 9.5, 180); // and down
+        waitFor("the landing", 10, () -> onServer(() -> Compat.feet(player()) < lab.getY() + 0.1));
+        pause(500);
+        check(onServer(() -> player().getHealth()) == 20, "the suit prevents fall damage");
+        face(0.5, 6, 9.5, 180);
+        onClient(() -> {
+            Compat.abilities(client.player).flying = true;
+            client.player.onUpdateAbilities();
+            return null;
+        });
+        waitFor("the flight", 5, () -> onServer(() -> Compat.abilities(player()).flying));
+        onServer(() -> {
+            PowerItems.charge(worn(), 100);
+            return null;
+        });
+        waitFor("the suit to run out", 10, () -> onServer(() -> !Compat.abilities(player()).mayfly));
+        pause(300);
+        check(!onClient(() -> Compat.abilities(client.player).mayfly), "no energy, no flying");
+        check(onServer(() -> player().getActiveEffects().stream().anyMatch(effect -> effect.getDuration() > 300)), "the player glides down");
+        for (int i = 36; i < 40; i++) {
+            put(i, ItemStack.EMPTY);
+        }
+    }
+
+    private ItemStack worn() {
+        return Compat.inventory(player()).getItem(38);
+    }
+
+    private void thirdPerson(boolean on) throws Exception {
+        onClient(() -> {
+            //? if >=1.16 {
+            client.options.setCameraType(on ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
+            //?} else {
+            /*client.options.thirdPersonView = on ? 2 : 0;
+            *///?}
+            return null;
+        });
+    }
+
+    private net.minecraft.server.level.ServerLevel nether() {
+        for (net.minecraft.server.level.ServerLevel level : client.getSingleplayerServer().getAllLevels()) {
+            if (Compat.dimension(level).equals("minecraft:the_nether")) {
+                return level;
+            }
+        }
+        throw new AssertionError("no Nether");
+    }
+
+    private void place(net.minecraft.server.level.ServerLevel level, BlockPos pos, Machine machine) {
+        ItemStack stack = PowerItems.create(machine, 0);
+        Block block = ((net.minecraft.world.item.BlockItem) stack.getItem()).getBlock();
+        level.setBlock(pos, block.defaultBlockState(), 2 | 16);
+        block.setPlacedBy(level, pos, block.defaultBlockState(), player(), stack);
+    }
+
+    private net.minecraft.world.Container chest(BlockPos pos) {
+        return net.minecraft.world.level.block.entity.HopperBlockEntity.getContainerAt(Compat.level(player()), pos);
+    }
+
+    private net.minecraft.world.entity.monster.Creeper creeper(int x, int z, boolean named) throws Exception {
+        return onServer(() -> {
+            net.minecraft.world.entity.monster.Creeper creeper = new net.minecraft.world.entity.monster.Creeper(
+                //? if >=26.3 {
+                net.minecraft.world.entity.EntityTypes.CREEPER,
+                //?} else {
+                /*net.minecraft.world.entity.EntityType.CREEPER,
+                *///?}
+                Compat.level(player()));
+            creeper.setNoAi(true);
+            creeper.setPos(lab.getX() + x + 0.5, lab.getY(), lab.getZ() + z + 0.5);
+            if (named) {
+                creeper.setCustomName(Compat.text("Target"));
+            }
+            Compat.level(player()).addFreshEntity(creeper);
+            return creeper;
+        });
+    }
+
+    private void face(double x, double y, double z, float yaw) throws Exception {
+        onServer(() -> {
+            net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) Compat.level(player());
+            //? if >=1.21.2 {
+            player().teleportTo(level, lab.getX() + x, lab.getY() + y, lab.getZ() + z, java.util.Collections.emptySet(), yaw, 10, true);
+            //?} else {
+            /*player().teleportTo(level, lab.getX() + x, lab.getY() + y, lab.getZ() + z, yaw, 10);
+            *///?}
+            return null;
+        });
+    }
+
+    private BlockPos lab;
+
+    private betterminecraft.power.PowerGrid grid() {
+        return BetterMinecraftMod.power(client.getSingleplayerServer());
+    }
+
+    private Device device(BlockPos pos) {
+        return grid().at(Compat.level(player()), pos);
+    }
+
+    private BlockPos place(Machine machine, int x, int y, int z, long energy) throws Exception {
+        return onServer(() -> {
+            BlockPos pos = lab.offset(x, y, z);
+            ItemStack stack = PowerItems.create(machine, energy);
+            Block block = ((net.minecraft.world.item.BlockItem) stack.getItem()).getBlock();
+            set(pos, block.defaultBlockState());
+            block.setPlacedBy(Compat.level(player()), pos, block.defaultBlockState(), player(), stack);
+            return pos;
+        });
+    }
+
+    private boolean property(BlockPos pos, net.minecraft.world.level.block.state.properties.BooleanProperty property) throws Exception {
+        return onServer(() -> Compat.level(player()).getBlockState(pos).getValue(property));
+    }
+
+    private void openMachine(BlockPos pos) throws Exception {
+        onServer(() -> {
+            betterminecraft.shop.Screens.openMachine(player(), client.getSingleplayerServer(), grid(), device(pos));
+            return null;
+        });
+        waitFor("a machine window", 10, () -> client.player.containerMenu.containerId != 0);
+        pause(200);
+    }
+
+    /** Energy in the battery that lies on the platform, which is then taken away. */
+    private long dropped() throws Exception {
+        return onServer(() -> {
+            long energy = -1;
+            for (net.minecraft.world.entity.item.ItemEntity entity : Compat.level(player()).getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(
+                        lab.getX() - 20, lab.getY() - 5, lab.getZ() - 20, lab.getX() + 20, lab.getY() + 5, lab.getZ() + 20))) {
+                energy = Math.max(energy, PowerItems.energy(entity.getItem()));
+                entity.setItem(ItemStack.EMPTY);
+            }
+            return energy;
+        });
+    }
+
+    private void clickBlock(BlockPos pos) throws Exception {
+        onClient(() -> {
+            net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(
+                new net.minecraft.world.phys.Vec3(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5), net.minecraft.core.Direction.UP, pos, false);
+            //? if >=1.19 {
+            client.gameMode.useItemOn(client.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            //?} elif >=1.17 {
+            /*client.gameMode.useItemOn(client.player, client.level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            *///?} else {
+            /*client.gameMode.useItemOn(client.player, client.level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+            *///?}
+            return null;
+        });
+        pause(300);
+    }
+
+    /** Puts one of each machine in front of the player, for a picture. */
+    private void look() throws Exception {
+        int i = 0;
+        for (Machine machine : Machine.values()) {
+            BlockPos pos = place(machine, 1 + i % 9, 7 - i / 9 * 2, -5, 0);
+            if (machine == Machine.RELAY) { // or it would share the energy of the relays placed later
+                onServer(() -> {
+                    grid().toggle(device(pos));
+                    return null;
+                });
+            }
+            i++;
+        }
+        onServer(() -> {
+            Compat.level(player()).getBlockState(lab);
+            net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) Compat.level(player());
+            //? if >=1.21.2 {
+            player().teleportTo(level, lab.getX() + 5.5, lab.getY(), lab.getZ() + 2.8, java.util.Collections.emptySet(), 180, -12, true);
+            //?} else {
+            /*player().teleportTo(level, lab.getX() + 5.5, lab.getY(), lab.getZ() + 2.8, 180, -12);
+            *///?}
+            return null;
+        });
+        pause(2500);
+        screenshot("world");
+        onServer(() -> {
+            Compat.teleport(player(), (net.minecraft.server.level.ServerLevel) Compat.level(player()), lab.getX() + 0.5, lab.getY(), lab.getZ() + 0.5);
+            return null;
+        });
+        pause(500);
+    }
+
+    private ItemStack held() {
+        return player().getMainHandItem();
+    }
+
+    private String title() throws Exception {
+        return onClient(() -> {
+            //? if >=26.3 {
+            Screen screen = client.gui.screen();
+            //?} else {
+            /*Screen screen = client.screen;
+            *///?}
+            return screen == null ? "" : screen.getTitle().getString();
+        });
+    }
+
+    private void earn(long cents) throws Exception {
+        onServer(() -> {
+            java.lang.reflect.Method add = Economy.class.getDeclaredMethod("add", java.util.UUID.class, long.class);
+            add.setAccessible(true);
+            add.invoke(BetterMinecraftMod.economy(client.getSingleplayerServer()), player().getUUID(), cents);
+            return null;
+        });
+    }
+
+    private ItemStack anvil(ItemStack left, ItemStack right) {
+        AnvilMenu menu = new AnvilMenu(99, Compat.inventory(player()));
+        menu.getSlot(0).set(left);
+        menu.getSlot(1).set(right);
+        return menu.getSlot(2).getItem().copy();
+    }
+
+    private ItemStack crafted(ItemStack left, ItemStack right) {
+        AbstractContainerMenu menu = player().inventoryMenu;
+        menu.getSlot(1).set(left);
+        menu.getSlot(2).set(right);
+        ItemStack result = menu.getSlot(0).getItem().copy();
+        menu.getSlot(1).set(ItemStack.EMPTY);
+        menu.getSlot(2).set(ItemStack.EMPTY);
+        return result;
+    }
+
+    private void set(BlockPos pos, BlockState state) {
+        Compat.level(player()).setBlock(pos, state, 2 | 16);
+    }
+
+    private BlockPos position() {
+        //? if >=1.16 {
+        return player().blockPosition();
+        //?} else {
+        /*return new BlockPos(player().getEyePosition(1));
+        *///?}
+    }
+
+    private boolean isAir(BlockPos pos) {
+        return Compat.level(player()).getBlockState(pos).isAir();
+    }
+
+    /** Digs into the middle of a 7x7 plate above the player and returns how many blocks are gone. */
+    private int dig(Block block, boolean sneaking) throws Exception {
+        return onServer(() -> {
+            BlockPos center = position().above(6);
+            java.util.List<BlockPos> plate = new java.util.ArrayList<>();
+            for (int x = -3; x <= 3; x++) {
+                for (int z = -3; z <= 3; z++) {
+                    plate.add(center.offset(x, 0, z));
+                }
+            }
+            plate.forEach(p -> set(p, block.defaultBlockState()));
+            //? if >=1.15 {
+            player().setShiftKeyDown(sneaking);
+            //?} else {
+            /*player().setSneaking(sneaking);
+            *///?}
+            player().gameMode.destroyBlock(center);
+            //? if >=1.15 {
+            player().setShiftKeyDown(false);
+            //?} else {
+            /*player().setSneaking(false);
+            *///?}
+            int gone = 0;
+            for (BlockPos p : plate) {
+                gone += isAir(p) ? 1 : 0;
+                set(p, Blocks.AIR.defaultBlockState());
+            }
+            return gone;
+        });
+    }
+
+    private String cutTrees() {
+        BlockState log = Blocks.OAK_LOG.defaultBlockState();
+        BlockState leaf = Blocks.OAK_LEAVES.defaultBlockState();
+        BlockPos root = position().above(50); // clear of real trees
+        for (int x = -8; x <= 20; x++) {
+            for (int z = -8; z <= 8; z++) {
+                for (int y = 0; y <= 8; y++) {
+                    set(root.offset(x, y, z), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+        java.util.List<BlockPos> tree = new java.util.ArrayList<>();
+        for (int x = -2; x <= 2; x++) {
+            for (int z = -2; z <= 2; z++) {
+                for (int y = 3; y <= 5; y++) {
+                    tree.add(root.offset(x, y, z));
+                }
+            }
+        }
+        tree.forEach(p -> set(p, leaf));
+        for (int y = 0; y < 5; y++) {
+            tree.add(root.above(y));
+            set(root.above(y), log);
+        }
+        BlockPos placed = root.offset(3, 4, 0);
+        set(placed, leaf.setValue(LeavesBlock.PERSISTENT, true));
+        java.util.List<BlockPos> house = new java.util.ArrayList<>();
+        for (int y = 0; y < 5; y++) {
+            house.add(root.offset(12, y, 0));
+            set(root.offset(12, y, 0), log);
+        }
+        player().gameMode.destroyBlock(root);
+        player().gameMode.destroyBlock(house.get(0));
+        String result = "tree " + tree.stream().filter(p -> !isAir(p)).count() + " placed leaves " + (isAir(placed) ? 0 : 1)
+            + " house " + house.stream().filter(p -> !isAir(p)).count();
+        set(placed, Blocks.AIR.defaultBlockState());
+        house.forEach(p -> set(p, Blocks.AIR.defaultBlockState()));
+        return result;
+    }
+
+    /** Saved in the screenshots folder, to look at the textures. */
+    private void screenshot(String name) throws Exception {
+        onClient(() -> {
+            java.io.File folder = new java.io.File(".");
+            //? if >=26.3 {
+            Screenshot.grab(client, false);
+            //?} elif >=1.21.5 {
+            /*Screenshot.grab(folder, name + ".png", client.getMainRenderTarget(), 1, message -> { });
+            *///?} elif >=1.17 {
+            /*Screenshot.grab(folder, name + ".png", client.getMainRenderTarget(), message -> { });
+            *///?} else {
+            /*Screenshot.grab(folder, name + ".png", 0, 0, client.getMainRenderTarget(), message -> { });
+            *///?}
+            return null;
+        });
+        pause(500);
+    }
+
+    // --- player actions
+
+    private void open(String command) throws Exception {
+        command(command);
+        waitFor("/" + command + " to open a window", 10, () -> client.player.containerMenu.containerId != 0);
+        pause(150);
+    }
+
+    private void close() throws Exception {
+        onClient(() -> {
+            client.player.closeContainer();
+            return null;
+        });
+        pause(250);
+    }
+
+    private void command(String command) throws Exception {
+        onClient(() -> {
+            //? if >=1.19.3 {
+            client.player.connection.sendCommand(command);
+            //?} elif >=1.19 {
+            /*client.player.commandUnsigned(command);
+            *///?} else {
+            /*client.player.chat("/" + command);
+            *///?}
+            return null;
+        });
+        pause(250);
+    }
+
+    private void click(int slot, int button, String type) throws Exception {
+        onClient(() -> {
+            //? if >=26.1 {
+            client.gameMode.handleContainerInput(client.player.containerMenu.containerId, slot, button, ContainerInput.valueOf(type), client.player);
+            //?} else {
+            /*client.gameMode.handleInventoryMouseClick(client.player.containerMenu.containerId, slot, button, ClickType.valueOf(type), client.player);
+            *///?}
+            return null;
+        });
+        pause(150);
+        onServer(() -> null); // a busy server may not have got to the click yet
+    }
+
+    private boolean press(String label) {
+        //? if >=26.3 {
+        Screen screen = client.gui.screen();
+        //?} else {
+        /*Screen screen = client.screen;
+        *///?}
+        if (screen == null) {
+            return false;
+        }
+        for (GuiEventListener child : screen.children()) {
+            if (child instanceof Button) {
+                Button button = (Button) child;
+                //? if >=1.16 {
+                String text = button.getMessage().getString();
+                //?} else {
+                /*String text = button.getMessage();
+                *///?}
+                if (text.equals(label) && button.active) {
+                    //? if >=26.4 {
+                    button.onPress(new KeyEvent(257, 0, 0, false));
+                    //?} elif >=1.21.9 {
+                    /*button.onPress(new KeyEvent(257, 0, 0));
+                    *///?} else {
+                    /*button.onPress();
+                    *///?}
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    // --- looking at and preparing the world
+
+    private ServerPlayer player() {
+        return client.getSingleplayerServer().getPlayerList().getPlayers().get(0);
+    }
+
+    private long balance() throws Exception {
+        return onServer(() -> BetterMinecraftMod.economy(client.getSingleplayerServer()).balance(player().getUUID()));
+    }
+
+    private void put(int slot, ItemStack stack) throws Exception {
+        onServer(() -> {
+            Compat.inventory(player()).setItem(slot, stack);
+            return null;
+        });
+        pause(150);
+    }
+
+    private void clear() throws Exception {
+        for (int slot = 0; slot < 36; slot++) {
+            int index = slot;
+            onServer(() -> {
+                Compat.inventory(player()).setItem(index, ItemStack.EMPTY);
+                return null;
+            });
+        }
+        pause(200);
+    }
+
+    private static ItemStack named(ItemStack stack) {
+        return Compat.icon(stack, Compat.text("Keep me"), java.util.Collections.emptyList());
+    }
+
+    /** Counts on both sides, because a client that shows something else is a bug too. A null item counts everything. */
+    private int count(Item item) throws Exception {
+        int server;
+        int shown;
+        int tries = 0;
+        do { // a slow computer may need a moment, but a difference that stays is a bug
+            pause(tries == 0 ? 0 : 250);
+            server = onServer(() -> count(Compat.inventory(player()), item));
+            shown = onClient(() -> count(Compat.inventory(client.player), item));
+        } while (server != shown && ++tries < 20);
+        if (tries > 0) {
+            System.out.println("PLAYTEST client and server agreed after " + tries + " tries");
+        }
+        check(server == shown, "client shows " + shown + " x " + item + ", server has " + server);
+        return server;
+    }
+
+    private static int count(Inventory inventory, Item item) {
+        int count = 0;
+        for (int i = 0; i < 36; i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (item == null || stack.getItem() == item) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    // --- threads
+
+    private <T> T onClient(Callable<T> action) throws Exception {
+        return on(client, action);
+    }
+
+    private <T> T onServer(Callable<T> action) throws Exception {
+        return on(client.getSingleplayerServer(), action);
+    }
+
+    private static <T> T on(Executor side, Callable<T> action) throws Exception {
+        CompletableFuture<T> result = new CompletableFuture<>();
+        side.execute(() -> {
+            try {
+                result.complete(action.call());
+            } catch (Throwable e) {
+                result.completeExceptionally(e);
+            }
+        });
+        return result.get(150, java.util.concurrent.TimeUnit.SECONDS);
+    }
+
+    private interface Condition {
+        boolean met() throws Exception;
+    }
+
+    private static void waitFor(String what, int seconds, Condition condition) throws Exception {
+        long end = System.nanoTime() + seconds * 1_000_000_000L;
+        while (!condition.met()) {
+            check(System.nanoTime() < end, "timed out waiting for " + what);
+            pause(50);
+        }
+    }
+
+    private static void pause(long millis) throws InterruptedException {
+        Thread.sleep(millis);
+    }
+
+    private static void check(boolean condition, String message) {
+        if (!condition) {
+            throw new AssertionError(message);
+        }
+    }
+}

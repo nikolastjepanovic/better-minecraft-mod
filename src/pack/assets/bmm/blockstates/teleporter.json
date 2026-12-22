@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/teleporter"
+    },
+    "lit=true": {
+      "model": "bmm:block/teleporter_on"
+    }
+  }
+}

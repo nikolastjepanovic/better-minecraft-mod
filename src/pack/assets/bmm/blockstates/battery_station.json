@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/battery_station"
+    },
+    "lit=true": {
+      "model": "bmm:block/battery_station_on"
+    }
+  }
+}

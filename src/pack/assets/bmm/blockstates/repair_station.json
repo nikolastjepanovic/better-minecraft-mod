@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/repair_station"
+    },
+    "lit=true": {
+      "model": "bmm:block/repair_station_on"
+    }
+  }
+}

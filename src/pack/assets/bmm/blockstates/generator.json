@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/generator"
+    },
+    "lit=true": {
+      "model": "bmm:block/generator_on"
+    }
+  }
+}

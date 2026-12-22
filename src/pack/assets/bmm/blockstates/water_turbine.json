@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/water_turbine"
+    },
+    "lit=true": {
+      "model": "bmm:block/water_turbine_on"
+    }
+  }
+}

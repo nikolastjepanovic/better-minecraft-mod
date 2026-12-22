@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "bmm:power_suit"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "bmm:power_suit"
+      }
+    ]
+  }
+}

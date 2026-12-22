@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "bmm:block/machine_top",
+    "bottom": "bmm:block/machine_bottom",
+    "side": "bmm:block/geothermal_plant_side_on"
+  }
+}

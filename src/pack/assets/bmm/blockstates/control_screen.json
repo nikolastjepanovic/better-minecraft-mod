@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/control_screen"
+    },
+    "lit=true": {
+      "model": "bmm:block/control_screen_on"
+    }
+  }
+}

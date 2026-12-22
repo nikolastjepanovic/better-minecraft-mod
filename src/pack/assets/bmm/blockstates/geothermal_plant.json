@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/geothermal_plant"
+    },
+    "lit=true": {
+      "model": "bmm:block/geothermal_plant_on"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/lightning_collector"
+    },
+    "lit=true": {
+      "model": "bmm:block/lightning_collector_on"
+    }
+  }
+}

@@ -1,0 +1,222 @@
+# Hand-set buy prices, in dollars, for things you gather instead of craft.
+# Everything else is derived from the vanilla recipes by generate_prices.py.
+#
+# <regex matching the whole item id>  <price>  [flags]
+#   sell    the shop buys it from players but never sells it
+#   demand  can be picked as one of the "daily demand" goods
+# The first matching line wins.
+
+# --- stone, dirt and terrain
+cobblestone                        1    demand
+(granite|diorite|andesite)         1.5
+(tuff|calcite|cobbled_deepslate|deepslate|basalt|blackstone) 1.5
+(cinnabar|sulfur|soulshale)        2
+chiseled_soulshale                 4
+(potent_sulfur|sulfur_spike)       8
+(dirt|coarse_dirt|gravel)          0.8
+(sand|red_sand|end_stone)          1
+netherrack                         0.6
+(grass_block|podzol|mycelium|rooted_dirt|mud) 2
+(crimson|warped)_nylium            3
+(soul_sand|soul_soil)              2    demand
+clay_ball                          2    demand
+flint                              1.5
+(pointed_dripstone)                4
+(obsidian|crying_obsidian)         30
+gilded_blackstone                  60
+magma_block                        5
+(moss_block|pale_moss_block)       3
+(ice|brittle_ice)                  3
+(icicle|ice_ball|ice_crystal)      3
+snowball                           0.5
+suspicious_(sand|gravel)           60
+bone_block                         18
+sculk                              4
+sculk_vein                         4
+sculk_sensor                       120
+sculk_(catalyst|shrieker)          250
+
+# --- wood and plants
+.*_leaves                          1
+(stripped_)?.*_(log|stem)          4    demand
+bamboo                             0.5
+stripped_bamboo_block              5
+(mushroom_stem|(red|brown)_mushroom_block) 6
+mangrove_roots                     3
+.*_(sapling|propagule)             4
+(azalea|flowering_azalea)          6
+(red|brown)_mushroom               4    demand
+(crimson|warped)_(fungus|roots)    4
+(grass|short_grass|short_dry_grass|dead_bush|red_shrub|nether_sprouts) 0.2
+(fern|large_fern|tall_grass|tall_dry_grass|seagrass|hanging_roots|bush|leaf_litter) 0.4
+(vine|glow_lichen|pale_hanging_moss) 2
+(weeping|twisting)_vines           3
+lily_pad                           4
+(firefly_bush|small_dripleaf|big_dripleaf) 8
+spore_blossom                      40
+(dandelion|poppy|blue_orchid|allium|azure_bluet|.*_tulip|oxeye_daisy|cornflower|lily_of_the_valley) 1
+(sunflower|lilac|rose_bush|peony)  2
+(pink_petals|wildflowers|cactus_flower) 1
+(open|closed)_eyeblossom           4
+wither_rose                        120
+(torchflower|torchflower_seeds)    15
+(pitcher_plant|pitcher_pod)        20
+shelf_mushroom                     4
+(chorus_fruit)                     5    demand
+chorus_flower                      40
+cactus                             3    demand
+kelp                               1    demand
+sea_pickle                         6
+(dead_.*_coral|dead_.*_coral_fan|dead_.*_coral_block) 4
+.*_coral_block                     15
+.*_coral(_fan)?                    8
+shroomlight                        12
+warped_wart_block                  30
+.*_froglight                       30
+cobweb                             20
+sponge                             160
+wet_sponge                         150
+resin_clump                        8
+
+# --- farming and food
+wheat                              4    demand
+(wheat_seeds|beetroot_seeds)       0.2
+(carrot|potato|beetroot)           4    demand
+poisonous_potato                   1
+sugar_cane                         3    demand
+pumpkin                            7    demand
+carved_pumpkin                     7
+melon_slice                        1.2  demand
+(apple)                            8
+(sweet_berries|glow_berries)       3    demand
+cocoa_beans                        4    demand
+nether_wart                        6    demand
+(egg|blue_egg|brown_egg)           3
+(beef|porkchop|mutton)             7    demand
+(chicken|rabbit)                   6    demand
+(cod|salmon)                       6    demand
+tropical_fish                      15
+pufferfish                         15
+milk_bucket                        100
+honeycomb                          10   demand
+honey_bottle                       14   demand
+enchanted_golden_apple             12000
+suspicious_stew                    12   sell
+
+# --- ores and minerals
+coal                               8    demand
+raw_iron                           29
+iron_ingot                         30   demand
+raw_gold                           43
+gold_ingot                         44   demand
+raw_copper                         9.7
+copper_ingot                       10   demand
+redstone                           5    demand
+lapis_lazuli                       8    demand
+quartz                             8    demand
+diamond                            600  demand
+emerald                            40
+amethyst_shard                     10   demand
+(ancient_debris|netherite_scrap)   1800
+(deepslate_)?coal_ore              20
+(deepslate_)?iron_ore              65
+(deepslate_)?gold_ore              95
+(deepslate_)?copper_ore            75
+(deepslate_)?redstone_ore          35
+(deepslate_)?lapis_ore             130
+(deepslate_)?diamond_ore           1500
+(deepslate_)?emerald_ore           100
+nether_quartz_ore                  20
+nether_gold_ore                    50
+(small|medium|large)_amethyst_bud  30
+amethyst_cluster                   100
+prismarine_shard                   6    demand
+prismarine_crystals                10   demand
+
+# --- mob drops
+leather                            10   demand
+rabbit_hide                        3
+rabbit_foot                        60
+feather                            3    demand
+string                             4    demand
+(ink_sac)                          4    demand
+glow_ink_sac                       12
+bone                               6    demand
+rotten_flesh                       1.5  demand
+spider_eye                         6    demand
+gunpowder                          12   demand
+slime_ball                         10   demand
+ender_pearl                        40   demand
+blaze_rod                          40   demand
+breeze_rod                         110
+ghast_tear                         120  demand
+phantom_membrane                   60
+glowstone_dust                     10   demand
+(scute|turtle_scute)               120
+armadillo_scute                    40
+shulker_shell                      400  demand
+nautilus_shell                     200
+heart_of_the_sea                   1500
+echo_shard                         400
+dragon_breath                      40
+experience_bottle                  40
+nether_star                        8000
+white_wool                         8    demand
+
+# --- buckets
+water_bucket                       96
+lava_bucket                        110
+powder_snow_bucket                 104
+(cod|salmon|tropical_fish|pufferfish|tadpole|sulfur_cube)_bucket 120
+axolotl_bucket                     200
+
+# --- treasure
+elytra                             25000
+dragon_egg                         50000
+dragon_head                        4000
+wither_skeleton_skull              1500
+(skeleton_skull|zombie_head|creeper_head|piglin_head) 800
+totem_of_undying                   1500
+trident                            4000
+heavy_core                         12000
+trial_key                          120
+ominous_trial_key                  300
+ominous_bottle                     60
+bell                               800
+saddle                             250
+name_tag                           250
+sniffer_egg                        1500
+turtle_egg                         40
+frogspawn                          30
+bee_nest                           120
+goat_horn                          150  sell
+disc_fragment_5                    250
+music_disc_(pigstep|otherside|relic|creator.*|precipice|tears|lava_chicken|bounce|flurry) 1500
+music_disc_.*                      600
+pottery_shard_.*                   150
+.*_pottery_sherd                   150
+.*_banner_pattern                  200
+netherite_upgrade_smithing_template 5000
+(silence|ward|eye|vex|spire|flow)_armor_trim_smithing_template 5000
+.*_armor_trim_smithing_template    3000
+chainmail_helmet                   150
+chainmail_chestplate               240
+chainmail_leggings                 210
+chainmail_boots                    120
+copper_(horse|nautilus)_armor      70
+iron_(horse|nautilus)_armor        200
+golden_(horse|nautilus)_armor      290
+diamond_(horse|nautilus)_armor     3500
+copper_golem_statue                100
+
+# --- hold data the shop cannot restock, so it only buys them
+potion                             2    sell
+(splash|lingering)_potion          6    sell
+tipped_arrow                       5    sell
+enchanted_book                     150  sell
+filled_map                         8    sell
+written_book                       10   sell
+.*_map                             60   sell
+firework_rocket                    5
+firework_star                      13
+decorated_pot                      8

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/auto_miner"
+    },
+    "lit=true": {
+      "model": "bmm:block/auto_miner_on"
+    }
+  }
+}

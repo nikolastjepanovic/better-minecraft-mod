@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/radar"
+    },
+    "lit=true": {
+      "model": "bmm:block/radar_on"
+    }
+  }
+}

@@ -1,0 +1,220 @@
+# Better Minecraft Mod
+
+A survival economy for Minecraft: sell what you gather, buy what you need, save up for tools that dig 5x5 or cut down a whole tree, and build a power grid that mines, farms, defends your base, teleports you and lets you fly.
+
+One jar works on **every release from 1.14 to 26.4.1**. It needs Fabric Loader and nothing else, not even Fabric API.
+
+| `/shop` | Super Tools | `/sell` |
+| --- | --- | --- |
+| ![The shop](docs/shop.png) | ![The super tools page](docs/tools.png) | ![The sell window](docs/sell.png) |
+
+## Download
+
+**[Download the newest version](https://github.com/nikolastjepanovic/better-minecraft-mod/releases/latest)**. Under *Assets*, click `better-minecraft-mod-x.y.z.jar`. That one file is for every supported Minecraft version. You do not need the "Source code" files.
+
+## Installation
+
+You need **Minecraft: Java Edition**. The mod does not work on Bedrock Edition, consoles or phones.
+
+1. **Start Minecraft once** in the version you want to play, then close the game and the launcher.
+2. **Install Fabric Loader.** Download the installer from [fabricmc.net](https://fabricmc.net/use/installer/), open it, choose your Minecraft version and press **Install**.
+3. **Open your Minecraft folder.**
+   - Windows: press `Win + R`, type `%APPDATA%\.minecraft` and press Enter
+   - macOS: in Finder press `Cmd + Shift + G` and enter `~/Library/Application Support/minecraft`
+   - Linux: `~/.minecraft`
+4. **Put the jar into the `mods` folder** there. Create the folder if it does not exist. Do not unpack the jar.
+5. **Start the launcher**, choose the profile **fabric-loader** next to the Play button, and play.
+6. Open a world and type `/shop`. If a window opens, everything works.
+
+Existing worlds are fine, and cheats do not have to be on. Still, make a backup of a world you care about before you add any mod.
+
+**Updating:** delete the old jar from `mods` and put the new one there. Your money and machines stay.
+
+**Another Minecraft version:** install Fabric Loader for it (step 2). The jar stays the same.
+
+### Which versions work
+
+| Minecraft | Works |
+| --- | --- |
+| 26.1 to 26.4.1 | Yes |
+| 1.14 to 1.21.11, every release in between | Yes |
+| Newer than 26.4.1 | The mod tries to load, but may need an update |
+| 1.13 and older, snapshots | No |
+
+| Also needed | |
+| --- | --- |
+| Fabric Loader | 0.15.0 or newer |
+| Fabric API | Not needed |
+| Forge, NeoForge | Not supported |
+
+The mod is made for singleplayer worlds. It has not been tested on multiplayer servers.
+
+### If something does not work
+
+- **`/shop` is an unknown command:** the game was started without Fabric, or the jar is in the wrong folder. Check that the main menu says "Modded" or "Fabric" at the bottom left.
+- **The game does not start:** remove your other mods and try again with only this one. If that helps, add them back one by one.
+- **Black and purple blocks:** press `F3 + T` to reload the textures.
+- **Still stuck?** [Open an issue](https://github.com/nikolastjepanovic/better-minecraft-mod/issues) with your Minecraft version and the file `logs/latest.log` from your Minecraft folder.
+
+## First steps
+
+1. Mine, chop and hunt as always. Type `/sell` and Shift-click what you do not need.
+2. Type `/shop` to buy blocks, food and tools with the money.
+3. Save $5,000 for a Fuel Generator and a Grid Exporter under **Electricity**. Feed it with coal you mined, and it earns money for you.
+4. From there on it is up to you: super tools, automatic mines and farms, a reactor, or a suit that flies.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `/shop` | Opens the shop, sorted into 12 categories |
+| `/shop <words>` | Searches, for example `/shop oak stairs` |
+| `/sell` | Opens a window to sell many items at once |
+| `/sell hand` | Sells the stack you are holding |
+| `/upgrade` | Buys enchantments for the item you are holding, beyond the normal maximum |
+| `/repair` | Repairs the super tool you are holding |
+| `/teleporter <x> <z>` | Sends you there, if you stand next to a charged teleporter |
+| `/balance` or `/bal` | Shows your money |
+
+**In the shop:** left-click buys one, Shift+left-click buys a stack, right-click sells one, Shift+right-click sells all you have. Click an item in your own inventory to look up its price.
+
+**In the sell window:** Shift-click items to move them in, or press the hopper to add everything except your hotbar. The emerald shows the total and completes the sale. Closing the window returns your items.
+
+## Super tools
+
+Black and green tools that are only sold in `/shop`, under **Super Tools**. They have twice the durability of netherite and come with Efficiency V and Unbreaking III.
+
+| | Price | What it does |
+| --- | --- | --- |
+| Super Axe | $30,000 | Cuts down the whole tree, leaves included |
+| Super Shovel | $20,000 / $30,000 / $50,000 / $90,000 | Digs 2x2 / 3x3 / 4x4 / 5x5 |
+| Super Pickaxe | $30,000 / $60,000 / $120,000 / $250,000 | Digs 2x2 / 3x3 / 4x4 / 5x5 |
+
+- **Sneak** to break a single block.
+- The axe only fells real trees. Log houses, and leaves you placed yourself, stay. Take care if a log house touches the leaves or trunk of a natural tree: then the axe sees one big tree.
+- Ores come along when you dig through stone. Harder blocks such as obsidian, and anything with contents, do not.
+- **Only `/repair` repairs them.** A full repair costs 10% of what the tool would cost new, including its enchantments. Anvils, crafting and Mending do not work.
+- They break when the durability runs out.
+
+## Stronger enchantments
+
+`/upgrade` sells enchantments level by level, for super tools and for ordinary tools, weapons and armor.
+
+| | Highest level | Price |
+| --- | --- | --- |
+| Efficiency | **XXV** | $6,000 for VI, $191,700 for XXV, $1,125,000 for all levels together |
+| Fortune | **VI** | $25,000 up to III, then $75,000, $150,000 and $300,000 |
+| Silk Touch | I | $15,000 |
+| Mending | I | $20,000 |
+| Everything else | normal | $1,000, $4,000, $9,000, $16,000, $25,000 per level (Unbreaking: $1,000, $2,000, $4,000) |
+
+Fortune ends at VI because VII would make it profitable to buy ore, mine it and sell the result.
+
+For comparison: with five different markets kept busy, a player earns a little under $9,000 an hour.
+
+## Electricity
+
+![The electricity page of the shop](docs/machines.png)
+
+Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then on build that machine there from your own materials. Nothing can be made in a crafting table. Energy is measured in E.
+
+| Produces | Blueprint | |
+| --- | --- | --- |
+| Fuel Generator | $2,500 | 10 E per second. Coal gives 100 E, charcoal 50 E, a coal block 900 E |
+| Solar Panel | $12,000 | 10 E per second in daylight, half in rain |
+| Wind Turbine | $15,000 | 2 to 12 E per second, more the higher it stands |
+| Water Turbine | $15,000 | 4 E per second for every side with flowing water, up to 16 |
+| Bioreactor | $20,000 | 30 E per second from crops, leaves and rotten flesh |
+| Geothermal Plant | $40,000 | 3 E per second for every lava source in the 3x3 below it, up to 27. The Nether is full of lava |
+| Lightning Collector | $80,000 | 100,000 E whenever lightning strikes it in a thunderstorm |
+| Nuclear Reactor | $400,000 | 1,000 E per second from Uranium Rods ($3,500 each, for half an hour). Needs water on three sides, or it overheats and **explodes** |
+
+| Stores and carries | Price | |
+| --- | --- | --- |
+| Small / Medium / Large Battery | $5,000 / $20,000 / $60,000 (blueprint) | 10,000 / 100,000 / 1,000,000 E |
+| Power Vault | $250,000 (blueprint) | 21,600,000 E, as much as 40 double chests of portable batteries |
+| Battery Station | $25,000 (blueprint) | Charges portable batteries, weapons and suits in the chests beside it, or empties batteries into the network |
+| Portable Battery | $1,500, ready-made | 10,000 E in your inventory. Fill and empty it in the window of a battery |
+| Power Conduit | $25, ready-made | A thin cable. Machines side by side need none |
+| Wireless Hub | $25,000 (blueprint) | Powers everything within 16 blocks, without cables. Hubs reach each other over 64 blocks |
+| Dimension Relay | $60,000 (blueprint) | All your relays are connected, at any distance and between dimensions |
+| Portable Wireless Link | $5,000, ready-made | Powers one machine of your choice within 16 blocks. Holds 10,000 E, also while you carry it |
+
+| Uses | Blueprint | |
+| --- | --- | --- |
+| Grid Exporter | $2,500 | Sells electricity. The price falls the more you sell, like any market |
+| Electric Lamp | $100, ready-made | 1 E per second |
+| Electric Furnace | $8,000 | 20 E per item, five times as fast as a furnace |
+| Auto Miner | $40,000 | 20 E per second. Every 10 seconds it has a chance to find the ore you chose |
+| Auto Farm | $30,000 | 20 E per second. Sows, grows and harvests the 9x9 field around it |
+| Item Magnet | $30,000 | 3 E per second. Puts items within 8 blocks into the chests beside it |
+| Repair Station | $60,000 | 10 E per second. Repairs worn items in a chest beside it or on players nearby, but not super tools |
+| Defense Turret | $90,000 | 100 E per shot. Shoots monsters it can see within 12 blocks, but not named ones |
+| Energy Shield | $250,000 | 50 E per second. Keeps monsters 24 blocks away and stops creepers near it from exploding |
+| Radar | $30,000 | 5 E per second. Warns you of monsters within 48 blocks and makes them glow through walls |
+| Control Screen | $15,000 | Shows everything in its network and switches it on or off |
+| Electric Fence | $150, ready-made | 1 E per second. Hurts everything that touches it, you included |
+| Elevator | $20,000 | 10 E per ride. One on every floor, above each other: jump to go up, sneak to go down |
+| Teleporter | $150,000 | 1 E per block, stores 500,000 E. You get a remote; right-click it to return to the teleporter, once |
+
+| Weapons | Price | |
+| --- | --- | --- |
+| Raygun | $150,000 | 12 damage at up to 40 blocks, 200 E per shot, holds 20,000 E |
+| Stunner | $50,000 | Freezes the target for five seconds, 100 E per shot, holds 5,000 E |
+| Electric Arrows | $400 for 16 | Stun what they hit for five seconds. For any bow or crossbow |
+
+Charge weapons in the window of a battery. Right-click to shoot.
+
+### Power suit
+
+Buy the helmet ($60,000), chestplate ($120,000), leggings ($70,000) and boots ($50,000), and charge the chestplate in the window of a battery. It holds 100,000 E. With all four parts on you can fly (press jump twice), run faster, jump higher and fall without harm. Flying takes 40 E per second, so a full suit flies for about 40 minutes. The suit protects like netherite and never wears out. If the energy runs out in the air, you glide down.
+
+### Good to know
+
+- **Names and switches.** Right-click a machine to give it a name or to switch it off. The window of a hub lists everything around it, so you can switch it all from one place.
+- **Chests.** Furnaces, miners and farms put what they make into a chest next to them. A furnace takes its input from a chest on top.
+- **Breaking** a machine keeps its energy in the item. An explosion drops it with half.
+- **Fuel.** Generators, bioreactors and reactors also take their fuel from a chest next to them.
+- **Power plants never sleep.** Everything connected to a machine that makes electricity keeps running wherever you are, in any dimension. Other machines work while you are in the area.
+- Buying coal to sell the electricity does not pay. Mine it, or grow trees for charcoal.
+- If you remove the mod, its blocks and items disappear from the world. Run `/forceload remove all` first in each dimension with power plants, so that their chunks can unload.
+
+A good start is one generator and a Grid Exporter, which pay for themselves in about 7 hours if you mine the coal. Solar panels need about 16 hours, an Auto Miner or Auto Farm about 30, and a reactor about 70.
+
+## How the economy works
+
+You start with $100.
+
+- **Almost everything has a price.** That is over 1,500 items in the newest version. Creative-only things such as bedrock and spawn eggs are not traded.
+- **Prices follow the recipes.** Raw materials have a set price, and a crafted item costs what its cheapest recipe costs, plus 5%.
+- **Selling pays 35% of the buy price,** so trading supports your survival world instead of replacing it.
+- **Markets fill up.** The more you sell of one material, the less it pays, down to 10%. Half of the surplus disappears every Minecraft day (20 minutes). One giant farm is never the only thing worth having.
+- **Materials share a market.** Iron ingots, blocks and tools all count as iron, so crafting does not get around a full market.
+- **Daily demand.** Three goods, and most things made from them, pay 50% more each day.
+- **No money loops.** The price generator follows every recipe from every version and fails if buying, crafting and selling could make a profit.
+
+Damaged items sell for less. Enchantments do not add value, and super tools cannot be sold. Containers with something inside cannot be sold, so you cannot lose their contents by accident. Potions, tipped arrows and enchanted books can be sold but not bought.
+
+Your balance is stored inside the world folder, in `better-minecraft-mod/economy.properties`. Machines and blueprints are in `electricity.tsv` next to it.
+
+## Compatibility
+
+- **Loader:** Fabric. Forge and NeoForge are not supported.
+- **Versions:** all 50 releases from 1.14 to 26.4.1. The mod also tries to load on newer versions, which may or may not work until it is updated.
+- **Items from other mods** are not traded yet.
+
+## Building
+
+You need a JDK 25; Gradle downloads everything else.
+
+```
+./gradlew build
+```
+
+The finished file is `build/libs/better-minecraft-mod-<version>.jar`. See [CONTRIBUTING.md](CONTRIBUTING.md) for how the project supports so many versions at once.
+
+## License
+
+[MIT](LICENSE)
+
+Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.
