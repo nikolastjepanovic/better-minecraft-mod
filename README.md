@@ -12,6 +12,7 @@ Free and open source · Minecraft Java 1.14 to 26.4.1 · One file for every vers
 
 [![Downloads](https://img.shields.io/github/downloads/nikolastjepanovic/better-minecraft-mod/total)](https://github.com/nikolastjepanovic/better-minecraft-mod/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal-no%20detections-2ea44f)](https://www.virustotal.com/gui/file/7f09a49321d98835018bb883c81967294e7678547f65392aace8f6a2bab556f8)
 ![Minecraft](https://img.shields.io/badge/minecraft-1.14%20to%2026.4.1-3C8527)
 ![Loader](https://img.shields.io/badge/loader-Fabric-DBB69B)
 
@@ -31,7 +32,9 @@ Free and open source · Minecraft Java 1.14 to 26.4.1 · One file for every vers
 
 ### Verify your download
 
-Every release lists the **SHA-256** hash of the file in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
+Every release lists the **SHA-256** hash of the file and a link to its **VirusTotal** scan in the release notes. Version 1.4.0: [no security vendors flagged it](https://www.virustotal.com/gui/file/7f09a49321d98835018bb883c81967294e7678547f65392aace8f6a2bab556f8).
+
+To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
 Get-FileHash .\better-minecraft-mod-1.4.0.jar -Algorithm SHA256

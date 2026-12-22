@@ -60,4 +60,4 @@ python tools/generate_prices.py <folder with the client jars>
 
 ## Releasing
 
-Set `mod.version` in `stonecutter.properties.toml`, update `CHANGELOG.md`, and push a tag such as `v1.0.0`. Then build the jar with `./gradlew build` and attach it to a new release for that tag, or start the **Release** workflow on the Actions page and choose the tag there.
+Set `mod.version` in `stonecutter.properties.toml`, update `CHANGELOG.md`, and push a tag such as `v1.0.0`. Then build the jar with `./gradlew build` and attach it to a new release for that tag together with its SHA-256 hash and VirusTotal link (also in the README badge), or start the **Release** workflow on the Actions page and choose the tag there.
