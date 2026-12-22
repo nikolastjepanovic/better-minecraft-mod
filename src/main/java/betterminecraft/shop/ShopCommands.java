@@ -15,6 +15,7 @@ import betterminecraft.power.PowerGrid;
 import betterminecraft.power.Teleporter;
 import betterminecraft.tools.Enchants;
 import java.io.IOException;
+import java.math.BigDecimal;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
@@ -47,13 +48,22 @@ public final class ShopCommands {
                 return 1;
             }))
             .then(literal("hand").executes(c -> run(c, ShopCommands::sellHand))));
+        dispatcher.register(literal("loan")
+            .executes(c -> run(c, (source, player, economy) -> {
+                Screens.openLoan(player, source.getServer());
+                return 1;
+            }))
+            .then(literal("borrow").then(argument("amount", Compat.restOfLine())
+                .executes(c -> run(c, (source, player, economy) -> loan(source, player, economy, true, c.getArgument("amount", String.class))))))
+            .then(literal("repay").then(argument("amount", Compat.restOfLine())
+                .executes(c -> run(c, (source, player, economy) -> loan(source, player, economy, false, c.getArgument("amount", String.class)))))));
         dispatcher.register(literal("upgrade").executes(c -> run(c, ShopCommands::upgrade)));
         dispatcher.register(literal("repair").executes(c -> run(c, ShopCommands::repair)));
         dispatcher.register(literal("teleporter").then(argument("x z", Compat.restOfLine())
             .executes(c -> run(c, (source, player, economy) -> teleport(source, player, c.getArgument("x z", String.class))))));
         for (String name : new String[] {"balance", "bal"}) {
             dispatcher.register(literal(name).executes(c -> run(c, (source, player, economy) -> {
-                Compat.reply(source, Compat.text("Balance: " + Money.format(economy.balance(player.getUUID())), ChatFormatting.GOLD));
+                Compat.reply(source, Screens.balance(economy, player));
                 return 1;
             })));
         }
@@ -69,6 +79,33 @@ public final class ShopCommands {
             source.sendFailure(Compat.text("The economy save of this world cannot be read. See the log for details."));
             return 0;
         }
+    }
+
+    private static int loan(CommandSourceStack source, ServerPlayer player, Economy economy, boolean borrow, String text) {
+        String[] words = text.trim().split(" +");
+        String number = words[0].replaceAll("[$,]", "");
+        int installments = Economy.USUAL_INSTALLMENTS;
+        if (borrow && words.length == 2) {
+            installments = words[1].matches("\\d{1,2}") ? Integer.parseInt(words[1]) : 0;
+            if (!Economy.INSTALLMENTS.contains(installments)) {
+                source.sendFailure(Compat.text("You can repay in 3, 5, 7 or 10 installments, for example /loan borrow 5000 10"));
+                return 0;
+            }
+        }
+        boolean all = number.equalsIgnoreCase("all");
+        if (words.length > (borrow ? 2 : 1) || !all && !number.matches("\\d{1,9}(\\.\\d{1,2})?")) {
+            source.sendFailure(Compat.text("Type an amount, for example /loan " + (borrow ? "borrow" : "repay") + " 5000, or all"));
+            return 0;
+        }
+        long cents = all ? Long.MAX_VALUE : new BigDecimal(number).movePointRight(2).longValue();
+        LoanMenu.Result result = borrow ? LoanMenu.borrow(economy, player.getUUID(), cents, installments, Compat.now(source.getServer()))
+            : LoanMenu.repay(economy, player.getUUID(), cents);
+        if (!result.done) {
+            source.sendFailure(Compat.text(result.message));
+            return 0;
+        }
+        Compat.reply(source, Compat.text(result.message, ChatFormatting.GREEN));
+        return 1;
     }
 
     private static int teleport(CommandSourceStack source, ServerPlayer player, String target) {
@@ -124,9 +161,9 @@ public final class ShopCommands {
         long paid = quote.add(Goods.price(stack.getItem()), count, Goods.condition(stack));
         ItemStack sold = stack.copy();
         stack.setCount(0);
-        quote.accept(player.getUUID());
-        Compat.reply(source, Compat.join(Compat.text("Sold " + count + " x ", ChatFormatting.GREEN), sold.getHoverName(),
-            Compat.text(" for " + Money.format(paid), ChatFormatting.GREEN)));
+        long kept = quote.accept(player.getUUID());
+        Compat.reply(source, Screens.afterBank(Compat.join(Compat.text("Sold " + count + " x ", ChatFormatting.GREEN), sold.getHoverName(),
+            Compat.text(" for " + Money.format(paid), ChatFormatting.GREEN)), kept));
         return count;
     }
 }

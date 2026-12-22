@@ -3,6 +3,7 @@ package betterminecraft.shop;
 import betterminecraft.BetterMinecraftMod;
 import betterminecraft.Compat;
 import betterminecraft.economy.Economy;
+import betterminecraft.economy.Money;
 import betterminecraft.power.Device;
 import betterminecraft.power.PowerGrid;
 import java.io.IOException;
@@ -35,6 +36,12 @@ public final class Screens {
         Economy economy = BetterMinecraftMod.economy(server);
         player.openMenu(new SimpleMenuProvider(
             (id, inventory, p) -> new SellMenu(id, inventory, player, server, economy), Compat.text("Sell items")));
+    }
+
+    public static void openLoan(ServerPlayer player, MinecraftServer server) throws IOException {
+        Economy economy = BetterMinecraftMod.economy(server);
+        player.openMenu(new SimpleMenuProvider(
+            (id, inventory, p) -> new LoanMenu(id, inventory, player, server, economy), Compat.text("Bank loan")));
     }
 
     static void openTools(ServerPlayer player, MinecraftServer server) throws IOException {
@@ -81,6 +88,18 @@ public final class Screens {
             lines.add(line);
         }
         return Compat.icon(new ItemStack(item), name, lines);
+    }
+
+    /** The balance, and the debt if there is one. */
+    static Component balance(Economy economy, ServerPlayer player) {
+        Component balance = Compat.text("Balance: " + Money.format(economy.balance(player.getUUID())), ChatFormatting.GOLD);
+        long debt = economy.debt(player.getUUID());
+        return debt == 0 ? balance : Compat.join(balance, Compat.text("  Debt: " + Money.format(debt), ChatFormatting.RED));
+    }
+
+    /** Adds what the bank kept to the message about a sale. */
+    static Component afterBank(Component sold, long kept) {
+        return kept == 0 ? sold : Compat.join(sold, Compat.text(", " + Money.format(kept) + " of it went to the bank", ChatFormatting.RED));
     }
 
     static Component gray(String text) {

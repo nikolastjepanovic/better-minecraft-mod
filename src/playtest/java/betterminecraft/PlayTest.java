@@ -72,8 +72,9 @@ public final class PlayTest implements ClientModInitializer {
                     superTools();
                     electricity();
                     defenses();
+                    expansion();
                 }
-                expansion();
+                loans();
                 checkLog();
                 if (everything) {
                     saveFile();
@@ -237,6 +238,80 @@ public final class PlayTest implements ClientModInitializer {
         });
         Economy saved = new Economy(Compat.worldFolder(server).resolve("better-minecraft-mod/economy.properties"));
         check(saved.balance(player().getUUID()) == before, "the balance is saved together with the world");
+        check(saved.debt(player().getUUID()) == 1_000_00, "and so is the debt");
+    }
+
+    private void loans() throws Exception {
+        clear();
+        long before = balance();
+        open("loan");
+        check(debt() == 0, "nobody starts with a debt");
+        screenshot("no-loan");
+        click(23, 0, "PICKUP");
+        check(debt() == 0, "the first limit is below $20,000");
+        click(15, 0, "PICKUP");
+        screenshot("ten-installments");
+        click(25, 0, "PICKUP");
+        check(onServer(() -> economy().nextPayment(player().getUUID())) == 1_000_00, "in ten installments");
+        check(debt() == Economy.FIRST_LIMIT && balance() == before + Economy.FIRST_LIMIT, "the last button lends all of it");
+        for (String type : CLICK_TYPES) {
+            click(19, 0, type);
+        }
+        check(debt() == Economy.FIRST_LIMIT && count(null) == 0, "one loan at a time");
+        screenshot("loan");
+        click(34, 0, "PICKUP");
+        check(debt() == 0 && balance() == before, "repaying early costs nothing");
+        close();
+
+        command("loan borrow 10,000.01");
+        command("loan borrow -5");
+        check(debt() == 0, "no loans beyond the limit or below zero");
+        borrowADayAgo(false);
+        waitFor("the first installment", 5, () -> debt() == 8_000_00);
+        command("loan repay all");
+        check(debt() == 0 && onServer(() -> economy().limit(player().getUUID())) == 11_000_00, "an installment paid on time raises the limit");
+
+        borrowADayAgo(true);
+        waitFor("the interest", 5, () -> onServer(() -> economy().overdue(player().getUUID())) > 0);
+        for (int i = 0; i < 9; i++) {
+            put(i, new ItemStack(Items.GOLD_INGOT, 2));
+        }
+        long owed = debt();
+        command("sell hand");
+        check(debt() < owed && debt() > owed - 100_00, "the bank keeps a part of the sale");
+        open("loan");
+        screenshot("overdue");
+        close();
+        earn(30_000_00);
+        command("loan repay all");
+        check(debt() == 0, "/loan repay all repays everything");
+        command("loan borrow 1000 4");
+        check(debt() == 0, "four installments are not offered");
+        command("loan borrow $1,000 10");
+        check(debt() == 1_000_00 && onServer(() -> economy().nextPayment(player().getUUID())) == 100_00, "/loan borrow lends money");
+        open("shop");
+        screenshot("shop-with-debt");
+        click(52, 0, "PICKUP");
+        waitFor("the loan window", 5, () -> title().equals("Bank loan"));
+        close();
+        clear();
+    }
+
+    /** The first installment is due at once. */
+    private void borrowADayAgo(boolean spendEverything) throws Exception {
+        onServer(() -> {
+            java.util.UUID id = player().getUUID();
+            economy().borrow(id, Economy.FIRST_LIMIT, 5, Compat.now(client.getSingleplayerServer()) - Economy.DAY);
+            return spendEverything && economy().pay(id, economy().balance(id));
+        });
+    }
+
+    private Economy economy() throws java.io.IOException {
+        return BetterMinecraftMod.economy(client.getSingleplayerServer());
+    }
+
+    private long debt() throws Exception {
+        return onServer(() -> economy().debt(player().getUUID()));
     }
 
     private void superTools() throws Exception {

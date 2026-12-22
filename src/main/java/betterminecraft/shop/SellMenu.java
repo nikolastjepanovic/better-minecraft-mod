@@ -172,8 +172,8 @@ final class SellMenu extends ChestMenu {
             Compat.playSound(player, SoundEvents.VILLAGER_NO, 1);
             return;
         }
-        quote.accept(player.getUUID());
-        status = Compat.text("Sold " + count + " items for " + Money.format(total), ChatFormatting.GREEN);
+        long kept = quote.accept(player.getUUID());
+        status = Screens.afterBank(Compat.text("Sold " + count + " items for " + Money.format(total), ChatFormatting.GREEN), kept);
         Compat.playSound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2F);
     }
 
@@ -189,7 +189,7 @@ final class SellMenu extends ChestMenu {
             : Compat.text(rejected + " stacks cannot be sold (not traded, or not empty)", ChatFormatting.RED);
         slots.setItem(CONFIRM, button(Items.EMERALD,
             Compat.text("Sell for " + Money.format(quote().total()), ChatFormatting.GREEN),
-            Compat.text("Balance: " + Money.format(economy.balance(player.getUUID())), ChatFormatting.GOLD), note));
+            Screens.balance(economy, player), note));
     }
 
     @Override

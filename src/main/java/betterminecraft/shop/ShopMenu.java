@@ -31,6 +31,7 @@ final class ShopMenu extends ButtonMenu {
     private static final int PREVIOUS = 48;
     private static final int STATUS = 49;
     private static final int NEXT = 50;
+    private static final int LOAN = 52;
     private static final int SELL = 53;
     private static final int SUPER_TOOLS = 3;
     private static final int ELECTRICITY = 5;
@@ -94,6 +95,8 @@ final class ShopMenu extends ButtonMenu {
             } catch (IOException e) {
                 BetterMinecraftMod.LOGGER.error("Could not open the sell window", e);
             }
+        } else if (slot == LOAN) {
+            open(() -> Screens.openLoan(player, server));
         } else if (goods == null) {
             clickStartPage(slot);
         } else if (slot < PAGE_SIZE) {
@@ -179,8 +182,8 @@ final class ShopMenu extends ButtonMenu {
         inventory.setChanged();
         Economy.Quote quote = economy.quote(Compat.now(server));
         long paid = quote.add(Goods.price(item), count, 1);
-        quote.accept(player.getUUID());
-        status = done("Sold " + count + " x ", item, paid);
+        long kept = quote.accept(player.getUUID());
+        status = Screens.afterBank(done("Sold " + count + " x ", item, paid), kept);
         Compat.playSound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2F);
     }
 
@@ -225,6 +228,8 @@ final class ShopMenu extends ButtonMenu {
             drawGoods();
         }
         slots.setItem(STATUS, button(Items.GOLD_INGOT, balance(), status));
+        slots.setItem(LOAN, button(Items.EMERALD, Compat.text("Bank loan", ChatFormatting.GREEN),
+            gray("Up to " + Money.format(economy.limit(player.getUUID())) + ", repaid in daily installments"), gray("Same as /loan")));
         slots.setItem(SELL, button(Items.HOPPER, Compat.text("Sell items", ChatFormatting.GREEN),
             gray("Opens a window to sell many items at once"), gray("Same as /sell")));
     }

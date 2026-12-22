@@ -12,7 +12,7 @@ Free and open source · Minecraft Java 1.14 to 26.4.1 · One file for every vers
 
 [![Downloads](https://img.shields.io/github/downloads/nikolastjepanovic/better-minecraft-mod/total)](https://github.com/nikolastjepanovic/better-minecraft-mod/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
-[![VirusTotal](https://img.shields.io/badge/VirusTotal-no%20detections-2ea44f)](https://www.virustotal.com/gui/file/7f09a49321d98835018bb883c81967294e7678547f65392aace8f6a2bab556f8)
+[![VirusTotal](https://img.shields.io/badge/VirusTotal%201.4.0-no%20detections-2ea44f)](https://www.virustotal.com/gui/file/7f09a49321d98835018bb883c81967294e7678547f65392aace8f6a2bab556f8)
 ![Minecraft](https://img.shields.io/badge/minecraft-1.14%20to%2026.4.1-3C8527)
 ![Loader](https://img.shields.io/badge/loader-Fabric-DBB69B)
 
@@ -32,15 +32,15 @@ Free and open source · Minecraft Java 1.14 to 26.4.1 · One file for every vers
 
 ### Verify your download
 
-Every release lists the **SHA-256** hash of the file and a link to its **VirusTotal** scan in the release notes. Version 1.4.0: [no security vendors flagged it](https://www.virustotal.com/gui/file/7f09a49321d98835018bb883c81967294e7678547f65392aace8f6a2bab556f8).
+Every release lists the **SHA-256** hash of the file in the release notes. VirusTotal scan of version 1.4.0: [no security vendors flagged it](https://www.virustotal.com/gui/file/7f09a49321d98835018bb883c81967294e7678547f65392aace8f6a2bab556f8).
 
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.4.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.5.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.4.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.4.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.5.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.5.0.jar`
 
 ## Installation
 
@@ -104,7 +104,10 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 | `/upgrade` | Buys enchantments for the item you are holding, beyond the normal maximum |
 | `/repair` | Repairs the super tool you are holding |
 | `/teleporter <x> <z>` | Sends you there, if you stand next to a charged teleporter |
-| `/balance` or `/bal` | Shows your money |
+| `/loan` | Opens the bank, where you borrow and repay money |
+| `/loan borrow <amount> <installments>` | Borrows without the window, for example `/loan borrow 5000 10`. Without the second number it is 5 installments |
+| `/loan repay <amount>` | Repays without the window. `/loan repay all` repays everything |
+| `/balance` or `/bal` | Shows your money and your debt |
 
 **In the shop:** left-click buys one, Shift+left-click buys a stack, right-click sells one, Shift+right-click sells all you have. Click an item in your own inventory to look up its price.
 
@@ -226,6 +229,16 @@ You start with $100.
 Damaged items sell for less. Enchantments do not add value, and super tools cannot be sold. Containers with something inside cannot be sold, so you cannot lose their contents by accident. Potions, tipped arrows and enchanted books can be sold but not bought.
 
 Your balance is stored inside the world folder, in `better-minecraft-mod/economy.properties`. Machines and blueprints are in `electricity.tsv` next to it.
+
+### Loans
+
+`/loan` lends you up to $10,000 at first, and the next loan only after this one is repaid.
+
+- **You repay in 3, 5, 7 or 10 equal installments,** one every Minecraft day (20 minutes): the first after one day, the second after two, and so on. The bank takes them from your balance on its own. For $10,000 in 5 installments that is $2,000 a day.
+- **Loans repaid on time cost nothing and raise your limit** by half of the loan: $15,000, then $22,500, up to $100,000. You can repay early, but only installments that fell due raise the limit.
+- **If the money is not there on the day, it gets expensive.** The bank takes what you have, adds 10% interest to the whole debt, and does so again every day. Half of every sale goes to the bank until you have caught up, including the electricity you sell. That loan does not raise your limit.
+- You get a warning five minutes before an installment you cannot pay.
+- Time only counts while the world is open, and a debt stops growing at $1,000,000.
 
 ## Compatibility
 

@@ -3,7 +3,6 @@ package betterminecraft.shop;
 import betterminecraft.BetterMinecraftMod;
 import betterminecraft.Compat;
 import betterminecraft.economy.Economy;
-import betterminecraft.economy.Money;
 import java.io.IOException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -101,7 +100,7 @@ abstract class ButtonMenu extends ChestMenu {
     }
 
     protected final Component balance() {
-        return Compat.text("Balance: " + Money.format(economy.balance(player.getUUID())), ChatFormatting.GOLD);
+        return Screens.balance(economy, player);
     }
 
     protected final void succeed(Component message) {

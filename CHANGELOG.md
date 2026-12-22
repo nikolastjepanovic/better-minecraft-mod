@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- Bank loans with `/loan`: up to $10,000 at first, repaid in 3, 5, 7 or 10 daily installments
+- Loans repaid on time raise the limit, up to $100,000
+- Missing an installment costs 10% interest on the whole debt every day, and half of every sale goes to the bank
+
 ## 1.4.0
 
 - Bioreactor, Geothermal Plant, Lightning Collector and Nuclear Reactor

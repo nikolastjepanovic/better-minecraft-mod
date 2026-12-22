@@ -4,7 +4,9 @@ import betterminecraft.economy.Economy;
 import betterminecraft.power.PowerGrid;
 import betterminecraft.power.Suit;
 import java.io.IOException;
+import net.minecraft.ChatFormatting;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -47,6 +49,7 @@ public final class BetterMinecraftMod {
 
     public static void tick(MinecraftServer current) {
         SUIT.tick(current);
+        collectLoans(current);
         PowerGrid grid = power(current);
         if (grid != null) {
             try {
@@ -55,6 +58,18 @@ public final class BetterMinecraftMod {
                 powerServer = current;
                 power = null;
                 LOGGER.error("Could not load the economy. Electricity is off in this world.", e);
+            }
+        }
+    }
+
+    private static void collectLoans(MinecraftServer current) {
+        if (server != current) {
+            return; // Nothing has needed the economy yet. What falls due until then is collected later.
+        }
+        for (Economy.Notice notice : economy.collect(Compat.now(current))) {
+            ServerPlayer player = current.getPlayerList().getPlayer(notice.player);
+            if (player != null) {
+                Compat.tell(player, Compat.text(notice.text, notice.good ? ChatFormatting.GREEN : ChatFormatting.RED));
             }
         }
     }

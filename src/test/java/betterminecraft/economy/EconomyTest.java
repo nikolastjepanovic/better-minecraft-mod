@@ -66,6 +66,162 @@ class EconomyTest {
         assertTrue(economy.rate(IRON, now + 10 * Economy.DAY) > 0.99);
     }
 
+    /** Spends everything, so that no installment can be paid. */
+    private void spendAll() {
+        economy.pay(PLAYER, economy.balance(PLAYER));
+        assertEquals(0, economy.balance(PLAYER));
+    }
+
+    @Test
+    void loansStopAtTheLimit() {
+        assertFalse(economy.borrow(PLAYER, 0, 5, 0));
+        assertFalse(economy.borrow(PLAYER, -5, 5, 0), "negative loans must not take money");
+        assertFalse(economy.borrow(PLAYER, 10_000_01, 5, 0));
+        assertEquals(0, economy.debt(PLAYER));
+        assertTrue(economy.borrow(PLAYER, 4_000_00, 5, 0));
+        assertFalse(economy.borrow(PLAYER, 1_000_00, 5, 0), "one loan at a time");
+        assertEquals(10000 + 4_000_00, economy.balance(PLAYER));
+    }
+
+    @Test
+    void installmentsAreTakenDailyAndRaiseTheLimit() {
+        economy.borrow(PLAYER, 10_000_00, 5, 500);
+        assertTrue(economy.collect(500 + Economy.DAY - 1).isEmpty());
+        assertEquals(1, economy.untilPayment(PLAYER, 500 + Economy.DAY - 1));
+        for (int day = 1; day <= 5; day++) {
+            assertEquals(2_000_00, economy.nextPayment(PLAYER));
+            assertTrue(economy.collect(500 + day * Economy.DAY).get(0).good);
+            assertTrue(economy.collect(500 + day * Economy.DAY).isEmpty(), "only once");
+            assertEquals(10_000_00 - day * 2_000_00, economy.debt(PLAYER));
+            assertEquals(day < 5 ? 10_000_00 : 15_000_00, economy.limit(PLAYER));
+        }
+        assertEquals(10000, economy.balance(PLAYER), "a loan repaid on time costs nothing");
+        for (int i = 0; i < 20; i++) {
+            long start = (100 + 10 * i) * Economy.DAY;
+            assertTrue(economy.borrow(PLAYER, economy.limit(PLAYER), 5, start));
+            economy.collect(start + 5 * Economy.DAY);
+        }
+        assertEquals(Economy.HIGHEST_LIMIT, economy.limit(PLAYER));
+    }
+
+    @Test
+    void thePlayerChoosesTheInstallments() {
+        assertFalse(economy.borrow(PLAYER, 10_000_00, 4, 0));
+        assertFalse(economy.borrow(PLAYER, 10_000_00, 0, 0));
+        long start = 0;
+        for (int count : Economy.INSTALLMENTS) {
+            long limit = economy.limit(PLAYER);
+            assertTrue(economy.borrow(PLAYER, 10_000_00, count, start));
+            economy.collect(start + (count - 1) * Economy.DAY);
+            assertTrue(economy.debt(PLAYER) > 0);
+            start += count * Economy.DAY;
+            economy.collect(start);
+            assertEquals(0, economy.debt(PLAYER));
+            assertEquals(limit + 5_000_00, economy.limit(PLAYER));
+            assertEquals(10000, economy.balance(PLAYER));
+        }
+    }
+
+    @Test
+    void repayingAtOnceDoesNotRaiseTheLimit() {
+        economy.borrow(PLAYER, 10_000_00, 5, 0);
+        assertEquals(10_000_00, economy.repay(PLAYER, Long.MAX_VALUE));
+        assertEquals(Economy.FIRST_LIMIT, economy.limit(PLAYER));
+        economy.borrow(PLAYER, 10_000_00, 5, 0);
+        economy.collect(Economy.DAY);
+        economy.repay(PLAYER, Long.MAX_VALUE);
+        assertEquals(11_000_00, economy.limit(PLAYER), "only the installment that fell due counts");
+    }
+
+    @Test
+    void payingAheadCoversTheNextInstallment() {
+        economy.borrow(PLAYER, 10_000_00, 5, 0);
+        economy.repay(PLAYER, 2_500_00);
+        spendAll();
+        assertTrue(economy.collect(Economy.DAY).isEmpty(), "nothing to pay and nothing missed");
+        assertEquals(7_500_00, economy.debt(PLAYER));
+        assertEquals(0, economy.overdue(PLAYER));
+        assertEquals(1_500_00, economy.nextPayment(PLAYER));
+    }
+
+    @Test
+    void missedInstallmentsCostInterestOnTheWholeDebt() {
+        economy.borrow(PLAYER, 10_000_00, 5, 0);
+        spendAll();
+        assertEquals(1, economy.collect(Economy.DAY - Economy.WARNING).size(), "a warning five minutes before");
+        assertFalse(economy.collect(Economy.DAY).get(0).good);
+        assertEquals(11_000_00, economy.debt(PLAYER));
+        assertEquals(3_000_00, economy.overdue(PLAYER));
+        economy.collect(7 * Economy.DAY);
+        assertEquals(19_487_18, economy.debt(PLAYER), 2);
+        assertEquals(economy.debt(PLAYER), economy.overdue(PLAYER));
+        economy.collect(1000 * Economy.DAY);
+        assertEquals(Economy.HIGHEST_DEBT, economy.debt(PLAYER));
+        assertEquals(0, economy.balance(PLAYER), "never below zero");
+    }
+
+    @Test
+    void theBankTakesWhatThereIsAndLateLoansDoNotRaiseTheLimit() {
+        economy.borrow(PLAYER, 10_000_00, 5, 0);
+        economy.pay(PLAYER, 9_100_00);
+        economy.collect(Economy.DAY);
+        assertEquals(0, economy.balance(PLAYER));
+        assertEquals(9_900_00, economy.debt(PLAYER), "$1,000 paid, then 10% of the remaining $9,000");
+        Economy.Quote quote = economy.quote(quietDay());
+        quote.add(ELYTRA, 10, 1);
+        quote.accept(PLAYER);
+        economy.repay(PLAYER, Long.MAX_VALUE);
+        assertEquals(0, economy.debt(PLAYER));
+        assertEquals(Economy.FIRST_LIMIT, economy.limit(PLAYER));
+    }
+
+    @Test
+    void repayingTakesNoMoreThanTheDebtOrTheBalance() {
+        assertEquals(0, economy.repay(PLAYER, 500));
+        economy.borrow(PLAYER, 1_000_00, 5, 0);
+        assertEquals(0, economy.repay(PLAYER, -500));
+        assertEquals(400_00, economy.repay(PLAYER, 400_00));
+        assertEquals(600_00, economy.repay(PLAYER, Long.MAX_VALUE));
+        assertEquals(10000, economy.balance(PLAYER));
+        economy.borrow(PLAYER, 1_000_00, 5, 0);
+        economy.pay(PLAYER, 1_050_00);
+        assertEquals(50_00, economy.repay(PLAYER, Long.MAX_VALUE));
+        assertEquals(950_00, economy.debt(PLAYER));
+    }
+
+    @Test
+    void theBankKeepsHalfOfSalesWhileAnInstallmentIsOverdue() {
+        long now = quietDay();
+        economy.borrow(PLAYER, 10_000_00, 5, now);
+        spendAll();
+        Economy.Quote quote = economy.quote(now);
+        quote.add(IRON, 64, 1);
+        assertEquals(0, quote.accept(PLAYER), "nothing is overdue yet");
+        spendAll();
+        economy.collect(now + Economy.DAY);
+        quote = economy.quote(now);
+        long total = quote.add(IRON, 64, 1);
+        assertEquals(total / 2, quote.accept(PLAYER));
+        assertEquals(total - total / 2, economy.balance(PLAYER));
+        assertEquals(11_000_00 - total / 2, economy.debt(PLAYER));
+    }
+
+    @Test
+    void loansSurviveARestart() throws IOException {
+        economy.borrow(PLAYER, 10_000_00, 5, 0);
+        economy.collect(5 * Economy.DAY);
+        economy.borrow(PLAYER, 15_000_00, 5, 0);
+        economy.collect(Economy.DAY);
+        economy.save();
+        Economy loaded = new Economy(dir.resolve("data/economy.properties"));
+        assertEquals(12_000_00, loaded.debt(PLAYER));
+        assertEquals(15_000_00, loaded.limit(PLAYER));
+        assertEquals(3_000_00, loaded.nextPayment(PLAYER));
+        assertEquals(Economy.DAY, loaded.untilPayment(PLAYER, Economy.DAY));
+        loaded.collect(5 * Economy.DAY);
+        assertEquals(22_500_00, loaded.limit(PLAYER), "the first installment still counts");
+    }
+
     @Test
     void convertingGoodsDoesNotDodgeAFloodedMarket() {
         long now = quietDay();

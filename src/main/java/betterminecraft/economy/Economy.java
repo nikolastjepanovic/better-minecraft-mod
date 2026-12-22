@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -36,11 +37,51 @@ public final class Economy {
     static final double MARKET_DEPTH_ITEMS = 4;
     static final double LOWEST_RATE = 0.1;
 
+    /** What a new customer can borrow. Loans that are repaid on time raise it, up to {@link #HIGHEST_LIMIT}. */
+    public static final long FIRST_LIMIT = 10_000_00;
+    public static final long HIGHEST_LIMIT = 100_000_00;
+    /** A loan is repaid in equal parts, one every Minecraft day. The player chooses how many. */
+    public static final List<Integer> INSTALLMENTS = Collections.unmodifiableList(Arrays.asList(3, 5, 7, 10));
+    public static final int USUAL_INSTALLMENTS = 5;
+    /** Added to the whole debt on every day on which an installment cannot be paid. */
+    static final double INTEREST = 0.10;
+    /** Interest stops here, so that a forgotten loan stays a number one can read. */
+    static final long HIGHEST_DEBT = 1_000_000_00;
+    /** Ticks before an installment at which a player without enough money is warned. */
+    static final long WARNING = 6000;
+
     private final Path file;
+    private final Map<UUID, Loan> loans = new HashMap<>();
+    private final Map<UUID, Long> limits = new HashMap<>();
+    private long lastCollection = -1;
     private final Map<UUID, Long> balances = new HashMap<>();
     private final Map<String, Supply> supplies = new HashMap<>();
     private long salt = new Random().nextLong();
     private boolean dirty;
+
+    private static final class Loan {
+        long debt;
+        /** What the debt may still be until the next installment. Anything above it is overdue. */
+        long planned;
+        long installment;
+        long due;
+        /** Installments that were paid when they were due. They raise the limit in the end. */
+        long onTime;
+        boolean wasLate;
+    }
+
+    /** Something the bank tells a player. */
+    public static final class Notice {
+        public final UUID player;
+        public final String text;
+        public final boolean good;
+
+        Notice(UUID player, String text, boolean good) {
+            this.player = player;
+            this.text = text;
+            this.good = good;
+        }
+    }
 
     /** How far a market is flooded, in cents of buy price, as of a point in time. */
     private static final class Supply {
@@ -76,6 +117,134 @@ public final class Economy {
     private void add(UUID player, long cents) {
         balances.put(player, balance(player) + cents);
         dirty = true;
+    }
+
+    // --- loans
+
+    public long debt(UUID player) {
+        Loan loan = loans.get(player);
+        return loan == null ? 0 : loan.debt;
+    }
+
+    /** The largest loan the player can get when there is no debt. */
+    public long limit(UUID player) {
+        return limits.getOrDefault(player, FIRST_LIMIT);
+    }
+
+    /** What the player can borrow now: one loan at a time. */
+    public long credit(UUID player) {
+        return loans.containsKey(player) ? 0 : limit(player);
+    }
+
+    /** Debt from missed installments. While there is any, half of every sale goes to the bank. */
+    public long overdue(UUID player) {
+        Loan loan = loans.get(player);
+        return loan == null ? 0 : Math.max(0, loan.debt - loan.planned);
+    }
+
+    /** What the bank will take at the next installment, together with everything overdue. */
+    public long nextPayment(UUID player) {
+        Loan loan = loans.get(player);
+        return loan == null ? 0 : Math.max(0, loan.debt - Math.max(0, loan.planned - loan.installment));
+    }
+
+    /** Ticks until the next installment. */
+    public long untilPayment(UUID player, long now) {
+        Loan loan = loans.get(player);
+        return loan == null ? DAY : Math.max(0, loan.due - now);
+    }
+
+    /** What has to be paid every day for a loan. */
+    public static long installment(long cents, int installments) {
+        return (cents + installments - 1) / installments;
+    }
+
+    /** Returns false and changes nothing if the bank does not lend this much. */
+    public boolean borrow(UUID player, long cents, int installments, long now) {
+        if (!INSTALLMENTS.contains(installments) || cents <= 0 || cents > credit(player)) {
+            return false;
+        }
+        Loan loan = new Loan();
+        loan.debt = cents;
+        loan.planned = cents;
+        loan.installment = installment(cents, installments);
+        loan.due = now + DAY;
+        loans.put(player, loan);
+        add(player, cents);
+        return true;
+    }
+
+    /** Pays back up to {@code cents}, limited by the debt and the balance. Returns what was paid. */
+    public long repay(UUID player, long cents) {
+        long paid = Math.max(0, Math.min(cents, Math.min(debt(player), balance(player))));
+        if (paid > 0) {
+            add(player, -paid);
+            reduceDebt(player, paid);
+        }
+        return paid;
+    }
+
+    private void reduceDebt(UUID player, long cents) {
+        Loan loan = loans.get(player);
+        loan.debt -= cents;
+        if (loan.debt <= 0) {
+            loans.remove(player);
+            raiseLimit(player, loan);
+        }
+        dirty = true;
+    }
+
+    /** Only installments that fell due count, so borrowing and repaying at once does not raise the limit. */
+    private void raiseLimit(UUID player, Loan loan) {
+        if (!loan.wasLate) {
+            long raised = limit(player) + loan.onTime / 2;
+            limits.put(player, Math.min(HIGHEST_LIMIT, raised - raised % 100_00));
+        }
+    }
+
+    /** Takes the installments that are due, or adds interest where the money is missing. Call it every tick. */
+    public List<Notice> collect(long now) {
+        List<Notice> notices = new ArrayList<>();
+        if (now == lastCollection) {
+            return notices; // the time can be frozen
+        }
+        lastCollection = now;
+        for (UUID player : new ArrayList<>(loans.keySet())) {
+            while (loans.containsKey(player) && loans.get(player).due <= now) {
+                collect(player, notices);
+            }
+            if (untilPayment(player, now) == WARNING && nextPayment(player) > balance(player)) {
+                notices.add(new Notice(player, "The bank wants " + Money.format(nextPayment(player)) + " in 5 minutes, and you have only "
+                    + Money.format(balance(player)), false));
+            }
+        }
+        return notices;
+    }
+
+    private void collect(UUID player, List<Notice> notices) {
+        Loan loan = loans.get(player);
+        long wanted = nextPayment(player);
+        loan.planned = Math.max(0, loan.planned - loan.installment);
+        loan.due += DAY;
+        dirty = true;
+        if (balance(player) >= wanted) {
+            loan.onTime += loan.installment;
+            repay(player, wanted);
+            if (!loans.containsKey(player)) {
+                notices.add(new Notice(player, "The last installment of " + Money.format(wanted) + " is paid. You can now borrow "
+                    + Money.format(limit(player)), true));
+            } else if (wanted > 0) {
+                notices.add(new Notice(player, "Paid the loan installment of " + Money.format(wanted) + ". You still owe "
+                    + Money.format(loan.debt), true));
+            }
+            return;
+        }
+        repay(player, wanted);
+        long interest = Math.max(0, Math.min((long) Math.ceil(loan.debt * INTEREST), HIGHEST_DEBT - loan.debt));
+        loan.debt += interest;
+        loan.wasLate = true;
+        notices.add(new Notice(player, "You could not pay the installment of " + Money.format(wanted) + ". The bank added "
+            + Money.format(interest) + " interest. You owe " + Money.format(loan.debt) + ", and half of every sale goes to the bank", false));
     }
 
     // --- buying
@@ -153,14 +322,23 @@ public final class Economy {
             return total;
         }
 
-        /** Pays the player and lowers the market prices. */
-        public void accept(UUID player) {
+        /**
+         * Pays the player and lowers the market prices.
+         *
+         * @return what the bank kept, which is up to half while the player is behind with a loan
+         */
+        public long accept(UUID player) {
             for (Map.Entry<String, Double> e : supply.entrySet()) {
                 supplies.put(e.getKey(), new Supply(e.getValue(), now));
             }
             supply.clear();
-            Economy.this.add(player, total);
+            long kept = Math.min(total / 2, overdue(player));
+            if (kept > 0) {
+                reduceDebt(player, kept);
+            }
+            Economy.this.add(player, total - kept);
             total = 0;
+            return kept;
         }
     }
 
@@ -196,6 +374,18 @@ public final class Economy {
                     salt = Long.parseLong(value);
                 } else if (key.startsWith("balance.")) {
                     balances.put(UUID.fromString(key.substring("balance.".length())), Long.parseLong(value));
+                } else if (key.startsWith("loan.")) {
+                    String[] parts = value.split("@");
+                    Loan loan = new Loan();
+                    loan.debt = Long.parseLong(parts[0]);
+                    loan.planned = Long.parseLong(parts[1]);
+                    loan.installment = Long.parseLong(parts[2]);
+                    loan.due = Long.parseLong(parts[3]);
+                    loan.onTime = Long.parseLong(parts[4]);
+                    loan.wasLate = Boolean.parseBoolean(parts[5]);
+                    loans.put(UUID.fromString(key.substring("loan.".length())), loan);
+                } else if (key.startsWith("limit.")) {
+                    limits.put(UUID.fromString(key.substring("limit.".length())), Long.parseLong(value));
                 } else if (key.startsWith("supply.")) {
                     String[] parts = value.split("@");
                     supplies.put(key.substring("supply.".length()), new Supply(Double.parseDouble(parts[0]), Long.parseLong(parts[1])));
@@ -214,6 +404,9 @@ public final class Economy {
         Properties p = new Properties();
         p.setProperty("salt", Long.toString(salt));
         balances.forEach((id, cents) -> p.setProperty("balance." + id, Long.toString(cents)));
+        loans.forEach((id, loan) -> p.setProperty("loan." + id, loan.debt + "@" + loan.planned + "@" + loan.installment
+            + "@" + loan.due + "@" + loan.onTime + "@" + loan.wasLate));
+        limits.forEach((id, cents) -> p.setProperty("limit." + id, Long.toString(cents)));
         supplies.forEach((market, s) -> p.setProperty("supply." + market, s.amount + "@" + s.time));
         Files.createDirectories(file.getParent());
         Path temp = file.resolveSibling(file.getFileName() + ".tmp");
