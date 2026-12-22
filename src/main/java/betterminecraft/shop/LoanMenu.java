@@ -19,6 +19,7 @@ import net.minecraft.world.item.Items;
 final class LoanMenu extends ButtonMenu {
     private static final int INFO = 4;
     private static final int[] CHOICES = {11, 12, 14, 15};
+    private static final int TIMER = 13;
     private static final int BORROW = 19;
     private static final int REPAY = 28;
     private static final int BACK = 45;
@@ -39,6 +40,9 @@ final class LoanMenu extends ButtonMenu {
     protected void handle(int slot, boolean left, boolean shift) {
         if (slot == BACK) {
             open(() -> Screens.openShop(player, server, null));
+        } else if (slot == TIMER && economy.debt(id) > 0) {
+            economy.switchTimer(id);
+            succeed(gray(economy.isTimerShown(id) ? "The countdown is at the top of your screen" : "The countdown is hidden"));
         } else if (economy.debt(id) == 0 && choice(slot) >= 0) {
             installments = Economy.INSTALLMENTS.get(choice(slot));
             succeed(gray("You repay in " + installments + " installments"));
@@ -47,7 +51,7 @@ final class LoanMenu extends ButtonMenu {
             show(borrow(economy, id, i < AMOUNTS.length ? AMOUNTS[i] : Long.MAX_VALUE, installments, Compat.now(server)));
         } else if (slot >= REPAY && slot <= REPAY + AMOUNTS.length) {
             int i = slot - REPAY;
-            show(repay(economy, id, i < AMOUNTS.length ? AMOUNTS[i] : Long.MAX_VALUE));
+            show(repay(economy, id, i < AMOUNTS.length ? AMOUNTS[i] : Long.MAX_VALUE, Compat.now(server)));
         }
     }
 
@@ -95,7 +99,7 @@ final class LoanMenu extends ButtonMenu {
     }
 
     /** @param cents what to repay, or Long.MAX_VALUE for as much as possible */
-    static Result repay(Economy economy, UUID player, long cents) {
+    static Result repay(Economy economy, UUID player, long cents, long now) {
         if (economy.debt(player) == 0) {
             return new Result(false, "You have no debt");
         }
@@ -108,7 +112,8 @@ final class LoanMenu extends ButtonMenu {
             return new Result(false, "You do not have any money");
         }
         long left = economy.debt(player);
-        return new Result(true, "Repaid " + Money.format(paid) + (left > 0 ? ". You still owe " + Money.format(left)
+        return new Result(true, "Repaid " + Money.format(paid) + (left > 0 ? ". You still owe " + Money.format(left) + ", the next "
+            + Money.format(economy.nextPayment(player)) + " in " + LoanTimer.time(economy, player, now)
             : economy.limit(player) > limit ? ". You can now borrow " + Money.format(economy.limit(player)) : ". You are free of debt"));
     }
 
@@ -119,7 +124,7 @@ final class LoanMenu extends ButtonMenu {
         long debt = economy.debt(id);
         long credit = economy.credit(id);
         long overdue = economy.overdue(id);
-        long seconds = economy.untilPayment(id, Compat.now(server)) / 20;
+        String time = LoanTimer.time(economy, id, Compat.now(server));
         slots.setItem(INFO, debt == 0
             ? button(Items.PAPER, Compat.text("You can borrow up to " + Money.format(credit), ChatFormatting.GREEN),
                 gray("You repay in " + installments + " installments,"),
@@ -130,11 +135,18 @@ final class LoanMenu extends ButtonMenu {
                 Compat.text("and half of every sale goes to the bank.", ChatFormatting.RED))
             : button(Items.PAPER, Compat.text("You owe " + Money.format(debt), ChatFormatting.RED),
                 Compat.text("Next installment: " + Money.format(economy.nextPayment(id)) + " in "
-                    + String.format("%d:%02d", seconds / 60, seconds % 60), ChatFormatting.YELLOW),
+                    + time, ChatFormatting.YELLOW),
                 overdue > 0 ? Compat.text("Overdue: " + Money.format(overdue) + ". Half of every sale goes to the bank", ChatFormatting.RED)
                     : gray("Have the money ready, or 10% interest is added"),
                 gray("Your limit: " + Money.format(economy.limit(id)))));
 
+        if (debt > 0) {
+            ItemStack clock = button(Items.CLOCK, Compat.text(time + " left", ChatFormatting.YELLOW),
+                gray("Then the bank takes " + Money.format(economy.nextPayment(id)) + " from your balance"),
+                gray(economy.isTimerShown(id) ? "Click to hide the countdown on your screen" : "Click to show the countdown on your screen"));
+            clock.setCount((int) Math.max(1, Math.min(64, economy.untilPayment(id, Compat.now(server)) / 1200)));
+            slots.setItem(TIMER, clock);
+        }
         for (int i = 0; i < CHOICES.length && debt == 0; i++) {
             int count = Economy.INSTALLMENTS.get(i);
             ItemStack icon = button(Goods.item(count == installments ? "lime_dye" : "gray_dye"),

@@ -134,14 +134,26 @@ class EconomyTest {
     }
 
     @Test
-    void payingAheadCoversTheNextInstallment() {
+    void payingAheadMovesTheNextInstallment() {
         economy.borrow(PLAYER, 10_000_00, 5, 0);
+        economy.repay(PLAYER, 500_00);
+        assertEquals(1_500_00, economy.nextPayment(PLAYER), "a part of it: the same day, less to pay");
+        assertEquals(Economy.DAY, economy.untilPayment(PLAYER, 0));
+        economy.repay(PLAYER, 1_500_00);
+        assertEquals(2_000_00, economy.nextPayment(PLAYER));
+        assertEquals(2 * Economy.DAY, economy.untilPayment(PLAYER, 0), "one installment ahead: a day more");
         economy.repay(PLAYER, 2_500_00);
+        assertEquals(1_500_00, economy.nextPayment(PLAYER));
+        assertEquals(3 * Economy.DAY, economy.untilPayment(PLAYER, 0), "two ahead: two days more");
         spendAll();
         assertTrue(economy.collect(Economy.DAY).isEmpty(), "nothing to pay and nothing missed");
-        assertEquals(7_500_00, economy.debt(PLAYER));
+        assertTrue(economy.collect(2 * Economy.DAY).isEmpty());
+        assertEquals(Economy.DAY, economy.untilPayment(PLAYER, 2 * Economy.DAY));
+        assertEquals(5_500_00, economy.debt(PLAYER));
         assertEquals(0, economy.overdue(PLAYER));
-        assertEquals(1_500_00, economy.nextPayment(PLAYER));
+        assertFalse(economy.collect(3 * Economy.DAY).get(0).good);
+        assertEquals(6_050_00, economy.debt(PLAYER));
+        assertEquals(Economy.DAY, economy.untilPayment(PLAYER, 3 * Economy.DAY));
     }
 
     @Test
@@ -211,8 +223,11 @@ class EconomyTest {
         economy.borrow(PLAYER, 10_000_00, 5, 0);
         economy.collect(5 * Economy.DAY);
         economy.borrow(PLAYER, 15_000_00, 5, 0);
+        assertTrue(economy.isTimerShown(PLAYER));
+        economy.switchTimer(PLAYER);
         economy.collect(Economy.DAY);
         economy.save();
+        assertFalse(new Economy(dir.resolve("data/economy.properties")).isTimerShown(PLAYER));
         Economy loaded = new Economy(dir.resolve("data/economy.properties"));
         assertEquals(12_000_00, loaded.debt(PLAYER));
         assertEquals(15_000_00, loaded.limit(PLAYER));

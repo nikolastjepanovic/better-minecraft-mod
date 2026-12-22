@@ -3,6 +3,7 @@ package betterminecraft;
 import betterminecraft.economy.Economy;
 import betterminecraft.power.PowerGrid;
 import betterminecraft.power.Suit;
+import betterminecraft.shop.LoanTimer;
 import java.io.IOException;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.MinecraftServer;
@@ -20,6 +21,7 @@ public final class BetterMinecraftMod {
     private static MinecraftServer powerServer;
     private static PowerGrid power;
     private static final Suit SUIT = new Suit();
+    public static final LoanTimer LOAN_TIMER = new LoanTimer();
 
     private BetterMinecraftMod() {
     }
@@ -72,6 +74,7 @@ public final class BetterMinecraftMod {
                 Compat.tell(player, Compat.text(notice.text, notice.good ? ChatFormatting.GREEN : ChatFormatting.RED));
             }
         }
+        LOAN_TIMER.tick(current, economy);
     }
 
     /** Runs whenever Minecraft saves the world. */

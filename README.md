@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.5.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.5.1.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.5.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.5.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.5.1.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.5.1.jar`
 
 ## Installation
 
@@ -235,15 +235,17 @@ Your balance is stored inside the world folder, in `better-minecraft-mod/economy
 `/loan` lends you up to $10,000 at first, and the next loan only after this one is repaid.
 
 - **You repay in 3, 5, 7 or 10 equal installments,** one every Minecraft day (20 minutes): the first after one day, the second after two, and so on. The bank takes them from your balance on its own. For $10,000 in 5 installments that is $2,000 a day.
-- **Loans repaid on time cost nothing and raise your limit** by half of the loan: $15,000, then $22,500, up to $100,000. You can repay early, but only installments that fell due raise the limit.
+- **Loans repaid on time cost nothing and raise your limit** by half of the loan: $15,000, then $22,500, up to $100,000. You can also pay ahead, and every whole installment gives you another day. Only installments whose day has come raise the limit, so repaying everything at once does not.
 - **If the money is not there on the day, it gets expensive.** The bank takes what you have, adds 10% interest to the whole debt, and does so again every day. Half of every sale goes to the bank until you have caught up, including the electricity you sell. That loan does not raise your limit.
-- You get a warning five minutes before an installment you cannot pay.
+- **A bar at the top of the screen counts down** to the next installment. It turns red if you do not have enough money. The clock in `/loan` hides it.
+- You also get a warning five minutes before an installment you cannot pay.
 - Time only counts while the world is open, and a debt stops growing at $1,000,000.
 
 ## Compatibility
 
 - **Loader:** Fabric. Forge and NeoForge are not supported.
 - **Versions:** all 50 releases from 1.14 to 26.4.1. The mod also tries to load on newer versions, which may or may not work until it is updated.
+- **1.5.1 is the last version for Minecraft older than 26.4.1.** It stays available under [Releases](https://github.com/nikolastjepanovic/better-minecraft-mod/releases), but new features come only to 26.4.1 and newer.
 - **Items from other mods** are not traded yet.
 
 ## Building

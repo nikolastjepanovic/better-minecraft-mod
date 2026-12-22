@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.1
+
+- A bar at the top of the screen counts down to the next loan installment and warns you if money is missing
+- Paying an installment ahead moves the countdown to the one after it
+- The clock in `/loan` counts down as well, and hides or shows the bar
+
 ## 1.5.0
 
 - Bank loans with `/loan`: up to $10,000 at first, repaid in 3, 5, 7 or 10 daily installments

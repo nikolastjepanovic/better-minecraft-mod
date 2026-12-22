@@ -99,7 +99,7 @@ public final class ShopCommands {
         }
         long cents = all ? Long.MAX_VALUE : new BigDecimal(number).movePointRight(2).longValue();
         LoanMenu.Result result = borrow ? LoanMenu.borrow(economy, player.getUUID(), cents, installments, Compat.now(source.getServer()))
-            : LoanMenu.repay(economy, player.getUUID(), cents);
+            : LoanMenu.repay(economy, player.getUUID(), cents, Compat.now(source.getServer()));
         if (!result.done) {
             source.sendFailure(Compat.text(result.message));
             return 0;

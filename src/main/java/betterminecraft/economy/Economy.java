@@ -10,10 +10,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -53,6 +55,7 @@ public final class Economy {
     private final Path file;
     private final Map<UUID, Loan> loans = new HashMap<>();
     private final Map<UUID, Long> limits = new HashMap<>();
+    private final Set<UUID> hiddenTimers = new HashSet<>();
     private long lastCollection = -1;
     private final Map<UUID, Long> balances = new HashMap<>();
     private final Map<String, Supply> supplies = new HashMap<>();
@@ -142,16 +145,37 @@ public final class Economy {
         return loan == null ? 0 : Math.max(0, loan.debt - loan.planned);
     }
 
-    /** What the bank will take at the next installment, together with everything overdue. */
-    public long nextPayment(UUID player) {
-        Loan loan = loans.get(player);
-        return loan == null ? 0 : Math.max(0, loan.debt - Math.max(0, loan.planned - loan.installment));
+    /** How many installments ahead the next one is that still needs money. Usually 0; more if the player has paid ahead. */
+    private static int paidAhead(Loan loan) {
+        int days = 0;
+        while (loan.debt <= loan.planned - (days + 1) * loan.installment) {
+            days++;
+        }
+        return days;
     }
 
-    /** Ticks until the next installment. */
+    /** What the bank will take at the next installment that is not paid yet, together with everything overdue. */
+    public long nextPayment(UUID player) {
+        Loan loan = loans.get(player);
+        return loan == null ? 0 : loan.debt - Math.max(0, loan.planned - (paidAhead(loan) + 1) * loan.installment);
+    }
+
+    /** Whether the player wants to see the countdown to the next installment all the time. */
+    public boolean isTimerShown(UUID player) {
+        return !hiddenTimers.contains(player);
+    }
+
+    public void switchTimer(UUID player) {
+        if (!hiddenTimers.remove(player)) {
+            hiddenTimers.add(player);
+        }
+        dirty = true;
+    }
+
+    /** Ticks until the next installment that is not paid yet. */
     public long untilPayment(UUID player, long now) {
         Loan loan = loans.get(player);
-        return loan == null ? DAY : Math.max(0, loan.due - now);
+        return loan == null ? DAY : Math.max(0, loan.due + paidAhead(loan) * DAY - now);
     }
 
     /** What has to be paid every day for a loan. */
@@ -223,7 +247,7 @@ public final class Economy {
 
     private void collect(UUID player, List<Notice> notices) {
         Loan loan = loans.get(player);
-        long wanted = nextPayment(player);
+        long wanted = Math.max(0, loan.debt - Math.max(0, loan.planned - loan.installment));
         loan.planned = Math.max(0, loan.planned - loan.installment);
         loan.due += DAY;
         dirty = true;
@@ -384,6 +408,8 @@ public final class Economy {
                     loan.onTime = Long.parseLong(parts[4]);
                     loan.wasLate = Boolean.parseBoolean(parts[5]);
                     loans.put(UUID.fromString(key.substring("loan.".length())), loan);
+                } else if (key.startsWith("hidden-timer.")) {
+                    hiddenTimers.add(UUID.fromString(key.substring("hidden-timer.".length())));
                 } else if (key.startsWith("limit.")) {
                     limits.put(UUID.fromString(key.substring("limit.".length())), Long.parseLong(value));
                 } else if (key.startsWith("supply.")) {
@@ -406,6 +432,7 @@ public final class Economy {
         balances.forEach((id, cents) -> p.setProperty("balance." + id, Long.toString(cents)));
         loans.forEach((id, loan) -> p.setProperty("loan." + id, loan.debt + "@" + loan.planned + "@" + loan.installment
             + "@" + loan.due + "@" + loan.onTime + "@" + loan.wasLate));
+        hiddenTimers.forEach(id -> p.setProperty("hidden-timer." + id, "true"));
         limits.forEach((id, cents) -> p.setProperty("limit." + id, Long.toString(cents)));
         supplies.forEach((market, s) -> p.setProperty("supply." + market, s.amount + "@" + s.time));
         Files.createDirectories(file.getParent());

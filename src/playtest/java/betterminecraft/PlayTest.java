@@ -258,9 +258,21 @@ public final class PlayTest implements ClientModInitializer {
             click(19, 0, type);
         }
         check(debt() == Economy.FIRST_LIMIT && count(null) == 0, "one loan at a time");
+        waitFor("the countdown", 5, this::isTimerShown);
+        click(13, 0, "PICKUP");
+        waitFor("the countdown to hide", 5, () -> !isTimerShown());
+        click(13, 0, "PICKUP");
+        waitFor("the countdown to come back", 5, this::isTimerShown);
+        click(28, 0, "PICKUP");
+        check(onServer(() -> economy().untilPayment(player().getUUID(), Compat.now(client.getSingleplayerServer()))) > Economy.DAY,
+            "an installment paid ahead gives another day");
+        close();
+        screenshot("countdown");
+        open("loan");
         screenshot("loan");
         click(34, 0, "PICKUP");
         check(debt() == 0 && balance() == before, "repaying early costs nothing");
+        waitFor("the countdown to end", 5, () -> !isTimerShown());
         close();
 
         command("loan borrow 10,000.01");
@@ -279,6 +291,8 @@ public final class PlayTest implements ClientModInitializer {
         long owed = debt();
         command("sell hand");
         check(debt() < owed && debt() > owed - 100_00, "the bank keeps a part of the sale");
+        pause(1200);
+        screenshot("overdue-bar");
         open("loan");
         screenshot("overdue");
         close();
@@ -304,6 +318,10 @@ public final class PlayTest implements ClientModInitializer {
             economy().borrow(id, Economy.FIRST_LIMIT, 5, Compat.now(client.getSingleplayerServer()) - Economy.DAY);
             return spendEverything && economy().pay(id, economy().balance(id));
         });
+    }
+
+    private boolean isTimerShown() throws Exception {
+        return onServer(() -> BetterMinecraftMod.LOAN_TIMER.isShown(player().getUUID()));
     }
 
     private Economy economy() throws java.io.IOException {
@@ -635,8 +653,10 @@ public final class PlayTest implements ClientModInitializer {
         BlockPos plant = lab.offset(2, 0, 0);
         BlockPos empty = lab.offset(3, 0, 0);
         onServer(() -> {
-            set(plant.below(), Blocks.FARMLAND.defaultBlockState());
-            set(empty.below(), Blocks.FARMLAND.defaultBlockState());
+            // Dry farmland without a plant can turn to dirt before the farm gets to it.
+            BlockState wet = Blocks.FARMLAND.defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7);
+            set(plant.below(), wet);
+            set(empty.below(), wet);
             set(plant, ((net.minecraft.world.level.block.CropBlock) Blocks.WHEAT).getStateForAge(7));
             return null;
         });
