@@ -1,16 +1,43 @@
+<div align="center">
+
+<img src="docs/icon.png" width="96" alt="Better Minecraft Mod icon" />
+
 # Better Minecraft Mod
 
-A survival economy for Minecraft: sell what you gather, buy what you need, save up for tools that dig 5x5 or cut down a whole tree, and build a power grid that mines, farms, defends your base, teleports you and lets you fly.
+**A survival economy for Minecraft: sell what you gather, buy what you need, save up for tools that dig 5x5 or cut down a whole tree, and build a power grid that mines, farms, defends your base, teleports you and lets you fly.**
 
-One jar works on **every release from 1.14 to 26.4.1**. It needs Fabric Loader and nothing else, not even Fabric API.
+Free and open source · Minecraft Java 1.14 to 26.4.1 · One file for every version · Only needs Fabric Loader
+
+[![Download](https://img.shields.io/github/v/release/nikolastjepanovic/better-minecraft-mod?style=for-the-badge&label=download&color=2ea44f)](https://github.com/nikolastjepanovic/better-minecraft-mod/releases/latest)
+
+[![Downloads](https://img.shields.io/github/downloads/nikolastjepanovic/better-minecraft-mod/total)](https://github.com/nikolastjepanovic/better-minecraft-mod/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+![Minecraft](https://img.shields.io/badge/minecraft-1.14%20to%2026.4.1-3C8527)
+![Loader](https://img.shields.io/badge/loader-Fabric-DBB69B)
+
+**[Download](#download)** · [Installation](#installation) · [Commands](#commands) · [Super tools](#super-tools) · [Electricity](#electricity) · [Economy](#how-the-economy-works) · [Compatibility](#compatibility) · [License](#license)
 
 | `/shop` | Super Tools | `/sell` |
 | --- | --- | --- |
 | ![The shop](docs/shop.png) | ![The super tools page](docs/tools.png) | ![The sell window](docs/sell.png) |
 
+</div>
+
+---
+
 ## Download
 
 **[Download the newest version](https://github.com/nikolastjepanovic/better-minecraft-mod/releases/latest)**. Under *Assets*, click `better-minecraft-mod-x.y.z.jar`. That one file is for every supported Minecraft version. You do not need the "Source code" files.
+
+### Verify your download
+
+Every release lists the **SHA-256** hash of the file in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
+
+```powershell
+Get-FileHash .\better-minecraft-mod-1.4.0.jar -Algorithm SHA256
+```
+
+On Linux: `sha256sum better-minecraft-mod-1.4.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.4.0.jar`
 
 ## Installation
 
