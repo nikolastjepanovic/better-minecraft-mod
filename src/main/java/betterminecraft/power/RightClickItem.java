@@ -7,9 +7,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-//? if <1.21.2 {
-/*import net.minecraft.world.InteractionResultHolder;
-*///?}
 
 /** An item that does something on the server when it is used. */
 abstract class RightClickItem extends Item {
@@ -25,17 +22,9 @@ abstract class RightClickItem extends Item {
         }
     }
 
-    //? if >=1.21.2 {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         used(player, hand);
         return InteractionResult.SUCCESS;
     }
-    //?} else {
-    /*@Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
-        used(player, hand);
-        return new InteractionResultHolder<>(InteractionResult.SUCCESS, player.getItemInHand(hand));
-    }
-    *///?}
 }

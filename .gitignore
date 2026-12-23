@@ -42,6 +42,4 @@ replay_*.log
 # python
 __pycache__/
 
-# made by Stonecutter
-/versions/
 logs/

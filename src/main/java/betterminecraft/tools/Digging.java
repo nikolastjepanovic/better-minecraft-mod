@@ -215,7 +215,7 @@ public final class Digging {
         return Math.max(0, Math.min(used, tool.getMaxDamage() - 1 - damage));
     }
 
-    /** Before 1.20.5 the durability of an item is fixed, so a super tool ignores a share of the damage instead. */
+    /** Always true, except for a tool from an old world with the durability of a netherite tool. It ignores a share of the damage instead. */
     public static boolean losesDurability(ItemStack stack) {
         return RANDOM.nextInt(SuperTool.DURABILITY) < stack.getMaxDamage();
     }

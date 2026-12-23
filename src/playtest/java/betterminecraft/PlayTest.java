@@ -22,12 +22,14 @@ import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -36,18 +38,10 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
-//? if >=26.1 {
-import net.minecraft.world.inventory.ContainerInput;
-//?} else {
-/*import net.minecraft.world.inventory.ClickType;
-*///?}
-//? if >=1.21.9 {
-import net.minecraft.client.input.KeyEvent;
-//?}
 
 /**
  * Plays the game: creates a world through the menus, trades, tries to cheat, and checks the save file.
- * Run it with "gradlew :1.16.5:playTest", or "gradlew playTest" for all builds.
+ * Run it with "gradlew playTest".
  */
 public final class PlayTest implements ClientModInitializer {
     private static final int INVENTORY = 54;
@@ -114,11 +108,7 @@ public final class PlayTest implements ClientModInitializer {
     private void createWorld() throws Exception {
         pause(1000);
         waitFor("the game to load", 240, () -> onClient(() -> {
-            //? if >=26.3 {
             return client.gui.screen() != null && client.gui.overlay() == null;
-            //?} else {
-            /*return client.screen != null && client.getOverlay() == null;
-            *///?}
         }));
         waitFor("a new world", 240, () -> {
             if (client.player != null && client.getSingleplayerServer() != null) {
@@ -751,21 +741,13 @@ public final class PlayTest implements ClientModInitializer {
         pause(1500);
         check(onServer(() -> Compat.feet(player()) - high.getY()) < 1.1, "the player stands on the upper floor");
         onServer(() -> {
-            //? if >=1.15 {
             player().setShiftKeyDown(true);
-            //?} else {
-            /*player().setSneaking(true);
-            *///?}
             return null;
         });
         waitFor("the ride down", 5, () -> onServer(() -> Compat.feet(player()) - low.getY() < 2));
         check(device(low).energy >= 490 && device(high).energy >= 490, "a ride takes 10 E");
         onServer(() -> {
-            //? if >=1.15 {
             player().setShiftKeyDown(false);
-            //?} else {
-            /*player().setSneaking(false);
-            *///?}
             return null;
         });
         face(10.5, 0, 12.5, 180);
@@ -977,11 +959,7 @@ public final class PlayTest implements ClientModInitializer {
 
     private void thirdPerson(boolean on) throws Exception {
         onClient(() -> {
-            //? if >=1.16 {
             client.options.setCameraType(on ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
-            //?} else {
-            /*client.options.thirdPersonView = on ? 2 : 0;
-            *///?}
             return null;
         });
     }
@@ -1009,11 +987,7 @@ public final class PlayTest implements ClientModInitializer {
     private net.minecraft.world.entity.monster.Creeper creeper(int x, int z, boolean named) throws Exception {
         return onServer(() -> {
             net.minecraft.world.entity.monster.Creeper creeper = new net.minecraft.world.entity.monster.Creeper(
-                //? if >=26.3 {
                 net.minecraft.world.entity.EntityTypes.CREEPER,
-                //?} else {
-                /*net.minecraft.world.entity.EntityType.CREEPER,
-                *///?}
                 Compat.level(player()));
             creeper.setNoAi(true);
             creeper.setPos(lab.getX() + x + 0.5, lab.getY(), lab.getZ() + z + 0.5);
@@ -1028,11 +1002,7 @@ public final class PlayTest implements ClientModInitializer {
     private void face(double x, double y, double z, float yaw) throws Exception {
         onServer(() -> {
             net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) Compat.level(player());
-            //? if >=1.21.2 {
             player().teleportTo(level, lab.getX() + x, lab.getY() + y, lab.getZ() + z, java.util.Collections.emptySet(), yaw, 10, true);
-            //?} else {
-            /*player().teleportTo(level, lab.getX() + x, lab.getY() + y, lab.getZ() + z, yaw, 10);
-            *///?}
             return null;
         });
     }
@@ -1089,13 +1059,7 @@ public final class PlayTest implements ClientModInitializer {
         onClient(() -> {
             net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(
                 new net.minecraft.world.phys.Vec3(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5), net.minecraft.core.Direction.UP, pos, false);
-            //? if >=1.19 {
             client.gameMode.useItemOn(client.player, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-            //?} elif >=1.17 {
-            /*client.gameMode.useItemOn(client.player, client.level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-            *///?} else {
-            /*client.gameMode.useItemOn(client.player, client.level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
-            *///?}
             return null;
         });
         pause(300);
@@ -1117,11 +1081,7 @@ public final class PlayTest implements ClientModInitializer {
         onServer(() -> {
             Compat.level(player()).getBlockState(lab);
             net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) Compat.level(player());
-            //? if >=1.21.2 {
             player().teleportTo(level, lab.getX() + 5.5, lab.getY(), lab.getZ() + 2.8, java.util.Collections.emptySet(), 180, -12, true);
-            //?} else {
-            /*player().teleportTo(level, lab.getX() + 5.5, lab.getY(), lab.getZ() + 2.8, 180, -12);
-            *///?}
             return null;
         });
         pause(2500);
@@ -1139,11 +1099,7 @@ public final class PlayTest implements ClientModInitializer {
 
     private String title() throws Exception {
         return onClient(() -> {
-            //? if >=26.3 {
             Screen screen = client.gui.screen();
-            //?} else {
-            /*Screen screen = client.screen;
-            *///?}
             return screen == null ? "" : screen.getTitle().getString();
         });
     }
@@ -1179,11 +1135,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     private BlockPos position() {
-        //? if >=1.16 {
         return player().blockPosition();
-        //?} else {
-        /*return new BlockPos(player().getEyePosition(1));
-        *///?}
     }
 
     private boolean isAir(BlockPos pos) {
@@ -1201,17 +1153,9 @@ public final class PlayTest implements ClientModInitializer {
                 }
             }
             plate.forEach(p -> set(p, block.defaultBlockState()));
-            //? if >=1.15 {
             player().setShiftKeyDown(sneaking);
-            //?} else {
-            /*player().setSneaking(sneaking);
-            *///?}
             player().gameMode.destroyBlock(center);
-            //? if >=1.15 {
             player().setShiftKeyDown(false);
-            //?} else {
-            /*player().setSneaking(false);
-            *///?}
             int gone = 0;
             for (BlockPos p : plate) {
                 gone += isAir(p) ? 1 : 0;
@@ -1265,15 +1209,7 @@ public final class PlayTest implements ClientModInitializer {
     private void screenshot(String name) throws Exception {
         onClient(() -> {
             java.io.File folder = new java.io.File(".");
-            //? if >=26.3 {
             Screenshot.grab(client, false);
-            //?} elif >=1.21.5 {
-            /*Screenshot.grab(folder, name + ".png", client.getMainRenderTarget(), 1, message -> { });
-            *///?} elif >=1.17 {
-            /*Screenshot.grab(folder, name + ".png", client.getMainRenderTarget(), message -> { });
-            *///?} else {
-            /*Screenshot.grab(folder, name + ".png", 0, 0, client.getMainRenderTarget(), message -> { });
-            *///?}
             return null;
         });
         pause(500);
@@ -1293,60 +1229,38 @@ public final class PlayTest implements ClientModInitializer {
             return null;
         });
         pause(250);
+        settle();
     }
 
     private void command(String command) throws Exception {
         onClient(() -> {
-            //? if >=1.19.3 {
             client.player.connection.sendCommand(command);
-            //?} elif >=1.19 {
-            /*client.player.commandUnsigned(command);
-            *///?} else {
-            /*client.player.chat("/" + command);
-            *///?}
             return null;
         });
         pause(250);
+        settle();
     }
 
     private void click(int slot, int button, String type) throws Exception {
         onClient(() -> {
-            //? if >=26.1 {
             client.gameMode.handleContainerInput(client.player.containerMenu.containerId, slot, button, ContainerInput.valueOf(type), client.player);
-            //?} else {
-            /*client.gameMode.handleInventoryMouseClick(client.player.containerMenu.containerId, slot, button, ClickType.valueOf(type), client.player);
-            *///?}
             return null;
         });
         pause(150);
-        onServer(() -> null); // a busy server may not have got to the click yet
+        settle();
     }
 
     private boolean press(String label) {
-        //? if >=26.3 {
         Screen screen = client.gui.screen();
-        //?} else {
-        /*Screen screen = client.screen;
-        *///?}
         if (screen == null) {
             return false;
         }
         for (GuiEventListener child : screen.children()) {
             if (child instanceof Button) {
                 Button button = (Button) child;
-                //? if >=1.16 {
                 String text = button.getMessage().getString();
-                //?} else {
-                /*String text = button.getMessage();
-                *///?}
                 if (text.equals(label) && button.active) {
-                    //? if >=26.4 {
                     button.onPress(new KeyEvent(257, 0, 0, false));
-                    //?} elif >=1.21.9 {
-                    /*button.onPress(new KeyEvent(257, 0, 0));
-                    *///?} else {
-                    /*button.onPress();
-                    *///?}
                     return true;
                 }
             }
@@ -1447,6 +1361,17 @@ public final class PlayTest implements ClientModInitializer {
             check(System.nanoTime() < end, "timed out waiting for " + what);
             pause(50);
         }
+    }
+
+    /** Waits until the server has worked on what was sent and the answer has arrived. A busy computer needs longer than usual. */
+    private void settle() throws Exception {
+        MinecraftServer server = client.getSingleplayerServer();
+        int start = server.getTickCount();
+        for (int i = 0; i < 200 && server.getTickCount() < start + 3; i++) {
+            pause(25);
+        }
+        onClient(() -> null);
+        pause(50);
     }
 
     private static void pause(long millis) throws InterruptedException {

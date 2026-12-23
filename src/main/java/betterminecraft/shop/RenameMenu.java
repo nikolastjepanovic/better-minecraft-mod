@@ -10,14 +10,10 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-//? if >=26.1 {
-import net.minecraft.world.inventory.ContainerInput;
-//?} else {
-/*import net.minecraft.world.inventory.ClickType;
-*///?}
 
 /** Uses the text field of an anvil to name a machine. Costs nothing and takes no items. */
 final class RenameMenu extends AnvilMenu {
@@ -41,20 +37,12 @@ final class RenameMenu extends AnvilMenu {
     }
 
     /** Called for every letter the player types. */
-    //? if >=1.20 {
     @Override
     public boolean setItemName(String name) {
         text = name;
         createResult();
         return true;
     }
-    //?} else {
-    /*@Override
-    public void setItemName(String name) {
-        text = name;
-        createResult();
-    }
-    *///?}
 
     @Override
     public void createResult() {
@@ -66,23 +54,10 @@ final class RenameMenu extends AnvilMenu {
         }
     }
 
-    //? if >=26.1 {
     @Override
     public void clicked(int slot, int button, ContainerInput type, Player who) {
         click(slot);
     }
-    //?} elif >=1.17 {
-    /*@Override
-    public void clicked(int slot, int button, ClickType type, Player who) {
-        click(slot);
-    }
-    *///?} else {
-    /*@Override
-    public ItemStack clicked(int slot, int button, ClickType type, Player who) {
-        click(slot);
-        return ItemStack.EMPTY;
-    }
-    *///?}
 
     private void click(int slot) {
         if (slot == RESULT) {

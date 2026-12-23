@@ -6,14 +6,14 @@
 
 **A survival economy for Minecraft: sell what you gather, buy what you need, save up for tools that dig 5x5 or cut down a whole tree, and build a power grid that mines, farms, defends your base, teleports you and lets you fly.**
 
-Free and open source · Minecraft Java 1.14 to 26.4.1 · One file for every version · Only needs Fabric Loader
+Free and open source · Minecraft Java 26.4.1 and newer · Only needs Fabric Loader
 
 [![Download](https://img.shields.io/github/v/release/nikolastjepanovic/better-minecraft-mod?style=for-the-badge&label=download&color=2ea44f)](https://github.com/nikolastjepanovic/better-minecraft-mod/releases/latest)
 
 [![Downloads](https://img.shields.io/github/downloads/nikolastjepanovic/better-minecraft-mod/total)](https://github.com/nikolastjepanovic/better-minecraft-mod/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 [![VirusTotal](https://img.shields.io/badge/VirusTotal%201.4.0-no%20detections-2ea44f)](https://www.virustotal.com/gui/file/7f09a49321d98835018bb883c81967294e7678547f65392aace8f6a2bab556f8)
-![Minecraft](https://img.shields.io/badge/minecraft-1.14%20to%2026.4.1-3C8527)
+![Minecraft](https://img.shields.io/badge/minecraft-26.4.1%20and%20newer-3C8527)
 ![Loader](https://img.shields.io/badge/loader-Fabric-DBB69B)
 
 **[Download](#download)** · [Installation](#installation) · [Commands](#commands) · [Super tools](#super-tools) · [Electricity](#electricity) · [Economy](#how-the-economy-works) · [Compatibility](#compatibility) · [License](#license)
@@ -28,7 +28,7 @@ Free and open source · Minecraft Java 1.14 to 26.4.1 · One file for every vers
 
 ## Download
 
-**[Download the newest version](https://github.com/nikolastjepanovic/better-minecraft-mod/releases/latest)**. Under *Assets*, click `better-minecraft-mod-x.y.z.jar`. That one file is for every supported Minecraft version. You do not need the "Source code" files.
+**[Download the newest version](https://github.com/nikolastjepanovic/better-minecraft-mod/releases/latest)**. Under *Assets*, click `better-minecraft-mod-x.y.z.jar`. You do not need the "Source code" files.
 
 ### Verify your download
 
@@ -37,17 +37,17 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.5.1.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.6.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.5.1.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.5.1.jar`
+On Linux: `sha256sum better-minecraft-mod-1.6.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.6.0.jar`
 
 ## Installation
 
 You need **Minecraft: Java Edition**. The mod does not work on Bedrock Edition, consoles or phones.
 
-1. **Start Minecraft once** in the version you want to play, then close the game and the launcher.
-2. **Install Fabric Loader.** Download the installer from [fabricmc.net](https://fabricmc.net/use/installer/), open it, choose your Minecraft version and press **Install**.
+1. **Start Minecraft 26.4.1 once**, then close the game and the launcher.
+2. **Install Fabric Loader.** Download the installer from [fabricmc.net](https://fabricmc.net/use/installer/), open it, choose Minecraft 26.4.1 and press **Install**.
 3. **Open your Minecraft folder.**
    - Windows: press `Win + R`, type `%APPDATA%\.minecraft` and press Enter
    - macOS: in Finder press `Cmd + Shift + G` and enter `~/Library/Application Support/minecraft`
@@ -60,15 +60,15 @@ Existing worlds are fine, and cheats do not have to be on. Still, make a backup 
 
 **Updating:** delete the old jar from `mods` and put the new one there. Your money and machines stay.
 
-**Another Minecraft version:** install Fabric Loader for it (step 2). The jar stays the same.
+**Older Minecraft versions:** use [version 1.5.1](https://github.com/nikolastjepanovic/better-minecraft-mod/releases/tag/v1.5.1). It works on everything from 1.14 to 26.4.1.
 
 ### Which versions work
 
 | Minecraft | Works |
 | --- | --- |
-| 26.1 to 26.4.1 | Yes |
-| 1.14 to 1.21.11, every release in between | Yes |
+| 26.4.1 | Yes |
 | Newer than 26.4.1 | The mod tries to load, but may need an update |
+| 1.14 to 26.3 | Only [version 1.5.1](https://github.com/nikolastjepanovic/better-minecraft-mod/releases/tag/v1.5.1) |
 | 1.13 and older, snapshots | No |
 
 | Also needed | |
@@ -244,7 +244,7 @@ Your balance is stored inside the world folder, in `better-minecraft-mod/economy
 ## Compatibility
 
 - **Loader:** Fabric. Forge and NeoForge are not supported.
-- **Versions:** all 50 releases from 1.14 to 26.4.1. The mod also tries to load on newer versions, which may or may not work until it is updated.
+- **Versions:** 26.4.1. The mod also tries to load on newer versions, which may or may not work until it is updated.
 - **1.5.1 is the last version for Minecraft older than 26.4.1.** It stays available under [Releases](https://github.com/nikolastjepanovic/better-minecraft-mod/releases), but new features come only to 26.4.1 and newer.
 - **Items from other mods** are not traded yet.
 
@@ -256,7 +256,7 @@ You need a JDK 25; Gradle downloads everything else.
 ./gradlew build
 ```
 
-The finished file is `build/libs/better-minecraft-mod-<version>.jar`. See [CONTRIBUTING.md](CONTRIBUTING.md) for how the project supports so many versions at once.
+The finished file is `build/libs/better-minecraft-mod-<version>.jar`. See [CONTRIBUTING.md](CONTRIBUTING.md) for where things are and how to test them.
 
 ## License
 

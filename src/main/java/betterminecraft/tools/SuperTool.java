@@ -14,7 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 /**
- * A tool that is only sold by the shop. To the game it is a netherite tool (diamond before 1.16) with a mark on it,
+ * A tool that is only sold by the shop. To the game it is a netherite tool with a mark on it,
  * so worlds stay intact when the mod is removed.
  */
 public final class SuperTool {
@@ -24,27 +24,20 @@ public final class SuperTool {
     public static final int DURABILITY = 4062;
 
     public enum Kind {
-        AXE("axe", "Super Axe", 7301),
-        SHOVEL("shovel", "Super Shovel", 7302),
-        PICKAXE("pickaxe", "Super Pickaxe", 7303);
+        AXE("axe", "Super Axe"),
+        SHOVEL("shovel", "Super Shovel"),
+        PICKAXE("pickaxe", "Super Pickaxe");
 
         public final String key;
         final String title;
-        /** Selects the texture before 1.21.2. */
-        final int model;
 
-        Kind(String key, String title, int model) {
+        Kind(String key, String title) {
             this.key = key;
             this.title = title;
-            this.model = model;
         }
 
         private Item item() {
-            //? if >=1.16 {
             return this == AXE ? Items.NETHERITE_AXE : this == SHOVEL ? Items.NETHERITE_SHOVEL : Items.NETHERITE_PICKAXE;
-            //?} else {
-            /*return this == AXE ? Items.DIAMOND_AXE : this == SHOVEL ? Items.DIAMOND_SHOVEL : Items.DIAMOND_PICKAXE;
-            *///?}
         }
     }
 
@@ -89,7 +82,7 @@ public final class SuperTool {
     }
 
     private void mark(ItemStack stack) {
-        Compat.markSuperTool(stack, kind.key + ":" + size, "super_" + kind.key, kind.model, DURABILITY);
+        Compat.markSuperTool(stack, kind.key + ":" + size, "super_" + kind.key, DURABILITY);
     }
 
     /** Brings a tool from a world of an older Minecraft version up to date. */

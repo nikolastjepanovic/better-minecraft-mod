@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Tests the finished universal jar against real Minecraft releases, without opening a window.
+"""Tests the finished jar against real Minecraft releases, without opening a window.
 
-usage: python test_versions.py <work folder> [version ...]     (default: every release since 1.14)
+usage: python test_versions.py <work folder> [version ...]     (default: every release since 26.4.1)
 
 For each version this downloads the official client and Fabric Loader into the work folder, then
   1. starts the game's production launcher with the jar in the mods folder and runs SelfTest, and
   2. checks that every Minecraft class, method and field used by the mod exists in that version.
-Set JAVA_25 and JAVA_17 to JDK folders, or have both "java" 25+ on the path.
+Set JAVA_25 to a JDK folder, or have "java" 25 or newer on the path.
 """
 import collections
 import concurrent.futures as cf
@@ -28,7 +28,7 @@ import zipfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 MANIFEST = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json"
 FABRIC = "https://meta.fabricmc.net/v2/versions/loader"
-OLDEST = "2019-04-23"  # 1.14, the first version with Fabric
+OLDEST = "26.4.1"
 OS = {"Windows": "windows", "Darwin": "osx"}.get(platform.system(), "linux")
 # Creative-only and technical items. Anything else without a price is a mistake.
 UNTRADED = re.compile(
@@ -100,8 +100,7 @@ def launch(version, work, jar, loader):
         rel = f"{group.replace('.', '/')}/{name}/{ver}/{name}-{ver}.jar"
         path[f"{group}:{name}"] = fetch(lib["url"].rstrip("/") + "/" + rel, os.path.join(work, "libraries", rel))
 
-    needs = info.get("javaVersion", {}).get("majorVersion", 8)
-    home = os.environ.get("JAVA_17" if needs <= 17 else "JAVA_25")
+    home = os.environ.get("JAVA_25")
     java = os.path.join(home, "bin", "java") if home else "java"
     args = [java, "-Xmx1G", "-cp", os.pathsep.join([*path.values(), client]),
             "net.fabricmc.loader.impl.launch.knot.KnotClient",
@@ -109,8 +108,7 @@ def launch(version, work, jar, loader):
     run = subprocess.run(args, cwd=game, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
     with open(os.path.join(game, "output.txt"), "w", encoding="utf-8") as f:
         f.write(run.stdout + run.stderr)
-    remapped = glob.glob(os.path.join(game, ".fabric", "remappedJars", "**", "*intermediary*.jar"), recursive=True)
-    return run.stdout + run.stderr, remapped[0] if remapped else client
+    return run.stdout + run.stderr, client
 
 
 # --- 2. check references
@@ -160,10 +158,6 @@ class ClassFile:
         self.refs = {(name(c[1]), cp[cp[c[2]][1]], cp[cp[c[2]][2]]) for c in cp if isinstance(c, tuple) and c[0] in (9, 10, 11)}
 
 
-# RepairItemRecipe was added in 1.14.3. Its mixin is skipped before that.
-OPTIONAL = {(v, "class net/minecraft/class_4317") for v in ("1.14", "1.14.1", "1.14.2")}
-
-
 def check_references(own_jar, game_jar):
     own = {}
     for n in own_jar.namelist():
@@ -202,7 +196,7 @@ def check_references(own_jar, game_jar):
                         problems.add(f"{owner}.{member[0]}{member[1]} (used by {c.name.split('/')[-1]})")
             if c.name.endswith("Menu"):  # these must really override, or clicks would move icons around
                 for member in c.members:
-                    if re.fullmatch(r"method_\d+|clicked|quickMoveStack|removed", member[0]):
+                    if re.fullmatch(r"clicked|quickMoveStack|removed", member[0]):
                         checked += 1
                         if not any(has(p, member) for p in c.parents if p != "java/lang/Object"):
                             problems.add(f"{c.name}.{member[0]}{member[1]} overrides nothing")
@@ -219,24 +213,20 @@ def test(version, work, jar, loader):
     problems = []
     if "SELFTEST OK" not in out:
         problems.append("self-test failed, see run/" + version["id"] + "/output.txt")
-    chosen = re.search(r"better-minecraft-mod-mc([\d-]+) ", out)
-    if not chosen:
-        return version["id"], problems + ["Fabric loaded none of the nested builds"], ""
-    build = chosen[1].replace("-", ".")
     with zipfile.ZipFile(jar) as z:
-        nested = next(n for n in z.namelist() if f"-mc{build}-" in n)
-        checked, missing = check_references(zipfile.ZipFile(io.BytesIO(z.read(nested))), game_jar)
-    problems += sorted("missing: " + m for m in missing if (version["id"], m) not in OPTIONAL)
+        checked, missing = check_references(z, game_jar)
+    problems += sorted("missing: " + m for m in missing)
     untraded = re.search(r"SELFTEST UNTRADED(.*)", out)
     problems += ["no price: " + i for i in (untraded[1].split() if untraded else []) if not UNTRADED.fullmatch(i)]
     priced = re.search(r"SELFTEST PRICED (\d+)", out)
-    return version["id"], problems, f"build {build}, {priced[1] if priced else '?'} items priced, {checked} references"
+    return version["id"], problems, f"{priced[1] if priced else '?'} items priced, {checked} references"
 
 
 def main():
     work, wanted = os.path.abspath(sys.argv[1]), sys.argv[2:]
     jar = max(glob.glob(os.path.join(ROOT, "build", "libs", "better-minecraft-mod-*.jar")), key=os.path.getmtime)
-    versions = [v for v in get_json(MANIFEST)["versions"] if v["type"] == "release" and v["releaseTime"][:10] >= OLDEST]
+    releases = [v for v in get_json(MANIFEST)["versions"] if v["type"] == "release"]  # the newest comes first
+    versions = releases[:next(i for i, v in enumerate(releases) if v["id"] == OLDEST) + 1]
     if wanted:
         versions = [v for v in versions if v["id"] in wanted]
     loader = next(v["version"] for v in get_json(FABRIC) if v["stable"])

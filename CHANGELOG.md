@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0
+
+- Only for Minecraft 26.4.1 and newer. 1.5.1 stays available for older versions
+- The jar is much smaller, because it no longer contains 16 builds
+
 ## 1.5.1
 
 - A bar at the top of the screen counts down to the next loan installment and warns you if money is missing

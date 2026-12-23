@@ -17,14 +17,10 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-//? if >=26.1 {
-import net.minecraft.world.inventory.ContainerInput;
-//?} else {
-/*import net.minecraft.world.inventory.ClickType;
-*///?}
 
 /** The /sell window: works like a chest, and nothing is sold until the button is clicked. */
 final class SellMenu extends ChestMenu {
@@ -60,7 +56,6 @@ final class SellMenu extends ChestMenu {
         this.economy = economy;
     }
 
-    //? if >=26.1 {
     @Override
     public void clicked(int slot, int button, ContainerInput type, Player who) {
         if (isButton(slot)) {
@@ -70,28 +65,6 @@ final class SellMenu extends ChestMenu {
             draw();
         }
     }
-    //?} elif >=1.17 {
-    /*@Override
-    public void clicked(int slot, int button, ClickType type, Player who) {
-        if (isButton(slot)) {
-            press(slot, type == ClickType.PICKUP);
-        } else {
-            super.clicked(slot, button, type, who);
-            draw();
-        }
-    }
-    *///?} else {
-    /*@Override
-    public ItemStack clicked(int slot, int button, ClickType type, Player who) {
-        if (isButton(slot)) {
-            press(slot, type == ClickType.PICKUP);
-            return ItemStack.EMPTY;
-        }
-        ItemStack result = super.clicked(slot, button, type, who);
-        draw();
-        return result;
-    }
-    *///?}
 
     private static boolean isButton(int slot) {
         return slot >= ITEM_SLOTS && slot < Screens.SIZE;
@@ -119,7 +92,7 @@ final class SellMenu extends ChestMenu {
     @Override
     public ItemStack quickMoveStack(Player who, int slot) {
         if (slot >= Screens.SIZE && !Goods.canSell(getItems().get(slot))) {
-            // The client has already moved it on its own, and before 1.17 the game does not notice the difference.
+            // The client has already moved it on its own.
             Compat.resync(this, player);
             return ItemStack.EMPTY;
         }

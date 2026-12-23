@@ -19,12 +19,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-//? if <1.20 {
-/*import net.minecraft.world.level.material.PushReaction;
-*///?}
-//? if <1.20.5 {
-/*import net.minecraft.world.InteractionHand;
-*///?}
 
 /** The block of a machine. It only passes on what happens to it; the work is done by {@link PowerGrid}. */
 public class PowerBlock extends Block {
@@ -67,22 +61,10 @@ public class PowerBlock extends Block {
         }
     }
 
-    //? if >=1.20.5 {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         return use(level, pos, player);
     }
-    //?} elif >=1.15 {
-    /*@Override
-    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return use(level, pos, player);
-    }
-    *///?} else {
-    /*@Override
-    public boolean use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
-        return use(level, pos, player) == InteractionResult.SUCCESS;
-    }
-    *///?}
 
     private InteractionResult use(Level level, BlockPos pos, Player player) {
         if (!machine.hasMenu()) {
@@ -94,20 +76,6 @@ public class PowerBlock extends Block {
         }
         return InteractionResult.SUCCESS;
     }
-
-    //? if <1.20 {
-    /*@Override
-    public PushReaction getPistonPushReaction(BlockState state) {
-        return PushReaction.BLOCK;
-    }
-    *///?}
-
-    //? if <1.16 {
-    /*@Override
-    public int getLightEmission(BlockState state) {
-        return machine == Machine.LAMP && state.getValue(LIT) ? 15 : 0;
-    }
-    *///?}
 
     /** A thin cable with an arm towards each neighbor it is connected to. */
     static class Conduit extends PowerBlock {

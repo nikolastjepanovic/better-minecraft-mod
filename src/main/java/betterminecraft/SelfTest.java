@@ -1,37 +1,26 @@
 package betterminecraft;
 
-import com.mojang.brigadier.CommandDispatcher;
 import betterminecraft.economy.PriceTable;
 import betterminecraft.power.Machine;
 import betterminecraft.power.PowerItems;
 import betterminecraft.shop.Goods;
 import betterminecraft.shop.ShopCommands;
+import com.mojang.brigadier.CommandDispatcher;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
+import net.minecraft.SharedConstants;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.SerializableArgument;
 import net.minecraft.server.Bootstrap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayerGameMode;
+import net.minecraft.server.packs.repository.PackRepository;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.RepairItemRecipe;
-//? if <1.20.5 {
-/*import net.minecraft.world.item.ItemStack;
-*///?}
-//? if >=1.16 {
-import net.minecraft.server.packs.repository.PackRepository;
-//?} else {
-/*import net.minecraft.server.packs.resources.SimpleReloadableResourceManager;
-*///?}
-//? if >=1.17 {
-import net.minecraft.SharedConstants;
-//?}
-//? if >=26.4 {
-import net.minecraft.commands.arguments.SerializableArgument;
-//?}
 
 /**
  * Checks the released jar inside a real Minecraft version, without opening a window. Players never run this:
@@ -52,9 +41,7 @@ public final class SelfTest implements PreLaunchEntrypoint {
     }
 
     private static void run() throws Exception {
-        //? if >=1.17 {
         SharedConstants.tryDetectVersion();
-        //?}
         Bootstrap.bootStrap();
 
         // Loading a class applies the mixins to it, and fails if they do not fit.
@@ -73,19 +60,8 @@ public final class SelfTest implements PreLaunchEntrypoint {
             }
         }
         requireMixin(GrindstoneMenu.class);
-        try {
-            requireMixin(RepairItemRecipe.class);
-        } catch (NoClassDefFoundError e) {
-            System.out.println("SELFTEST no repair recipe in this version"); // see OPTIONAL in test_versions.py
-        }
-        //? if <1.20.5 {
-        /*requireMixin(ItemStack.class);
-        *///?}
-        //? if >=1.16 {
+        requireMixin(RepairItemRecipe.class);
         requireMixin(PackRepository.class);
-        //?} else {
-        /*requireMixin(SimpleReloadableResourceManager.class);
-        *///?}
         ModResources.open().close();
         if (!Files.exists(ModResources.folder().resolve("assets/bmm/textures/item/super_axe.png"))) {
             throw new IllegalStateException("The textures are missing");
@@ -99,10 +75,8 @@ public final class SelfTest implements PreLaunchEntrypoint {
             }
         }
 
-        //? if >=26.4 {
         // The game sends the command list to the client and crashes on arguments it does not know.
         SerializableArgument.castOrThrow(Compat.restOfLine());
-        //?}
 
         int priced = 0;
         StringBuilder untraded = new StringBuilder();

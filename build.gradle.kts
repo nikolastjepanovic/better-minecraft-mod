@@ -1,25 +1,15 @@
 plugins {
-    id("dev.kikugie.loom-back-compat")
+    id("net.fabricmc.fabric-loom") version "1.20.2"
 }
 
-val minecraftVersion = sc.current.version
-val modVersion: String = sc.properties["mod.version"]
+val modVersion = providers.gradleProperty("mod_version").get()
+val minecraftVersion = providers.gradleProperty("minecraft_version").get()
 version = modVersion
-base.archivesName = "better-minecraft-mod-mc$minecraftVersion"
-
-// The bytecode level each Minecraft version runs on. Everything is compiled by one JDK.
-val javaRelease = when {
-    sc.current.parsed >= "26.1" -> 25
-    sc.current.parsed >= "1.20.5" -> 21
-    sc.current.parsed >= "1.18" -> 17
-    sc.current.parsed >= "1.17" -> 16
-    else -> 8
-}
+base.archivesName = "better-minecraft-mod"
 
 dependencies {
     minecraft("com.mojang:minecraft:$minecraftVersion")
-    loomx.applyMojangMappings()
-    modImplementation("net.fabricmc:fabric-loader:${sc.properties["deps.fabric_loader"]}")
+    implementation("net.fabricmc:fabric-loader:${providers.gradleProperty("fabric_loader").get()}")
 
     testImplementation(platform("org.junit:junit-bom:5.13.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
@@ -30,37 +20,27 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 tasks {
     withType<JavaCompile>().configureEach {
-        options.release = javaRelease
+        options.release = 25
         options.encoding = "UTF-8"
-        options.compilerArgs.add("-Xlint:-options")
     }
+
+    withType<Jar>().configureEach {
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
+
+    jar { from("LICENSE") }
 
     processResources {
-        val values = mapOf(
-            // Every build has its own id, because one jar contains all of them
-            "id" to "better-minecraft-mod-mc" + minecraftVersion.replace('.', '-'),
-            "version" to modVersion,
-            "range" to sc.properties["mod.minecraft"],
-            "java" to javaRelease.toString(),
-        )
+        val values = mapOf("version" to modVersion, "range" to providers.gradleProperty("minecraft_range").get())
         inputs.properties(values)
-        filesMatching(listOf("fabric.mod.json", "*.mixins.json")) { expand(values) }
+        filesMatching("fabric.mod.json") { expand(values) }
 
-        // The resource pack with the textures. Its folder is separate to keep paths short enough for Windows.
-        from(rootProject.file("src/pack")) {
-            into("pack")
-            // Newer versions choose the model by the item itself and do not need changed vanilla models
-            if (sc.current.parsed >= "1.21.2") exclude("assets/minecraft/models/**")
-            if (sc.current.parsed < "1.16") exclude("**/netherite_*")
-        }
+        // The resource pack with the textures
+        from("src/pack") { into("pack") }
     }
 
-    // The tests cover only version-independent code, so running them once is enough
-    named<JavaCompile>("compileTestJava") { enabled = sc.current.isActive }
-    test {
-        enabled = sc.current.isActive
-        useJUnitPlatform()
-    }
+    test { useJUnitPlatform() }
 }
 
 // Plays the game for real, see PlayTest.java
@@ -93,16 +73,9 @@ tasks.matching { it.name == "runPlayTest" }.configureEach {
         val text = if (result.exists()) result.readText() else "the game stopped early"
         if (text != "OK") throw GradleException("Play test: $text")
     }
-    javaLauncher = javaToolchains.launcherFor {
-        languageVersion = JavaLanguageVersion.of(if (javaRelease <= 17) 17 else 25)
-    }
 }
 tasks.register("playTest") {
     group = "verification"
     description = "Opens the game, creates a world and trades in it"
     dependsOn("runPlayTest")
 }
-
-// Hands the finished jar to the root project, which packs all versions into one file
-val nestedJar by configurations.consumable("nestedJar")
-artifacts.add(nestedJar.name, loomx.modJar.flatMap { it.archiveFile }) { builtBy(loomx.modJar) }

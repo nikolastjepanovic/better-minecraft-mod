@@ -1,20 +1,18 @@
 {
   "required": true,
   "package": "betterminecraft.mixin",
-  "compatibilityLevel": "JAVA_${java}",
+  "compatibilityLevel": "JAVA_25",
   "mixins": [
     "AnvilMenuMixin",
     "BlocksMixin",
     "CommandsMixin",
     "GrindstoneMenuMixin",
-    "ItemStackMixin",
     "ItemsMixin",
     "MinecraftServerMixin",
     "RepairItemRecipeMixin",
     "ServerPlayerGameModeMixin"
   ],
   "client": [
-    "ItemGlintMixin",
     "ResourcePacksMixin"
   ],
   "injectors": {

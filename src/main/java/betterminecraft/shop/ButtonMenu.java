@@ -13,13 +13,8 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
-import net.minecraft.world.inventory.MenuType;
-import net.minecraft.world.item.ItemStack;
-//? if >=26.1 {
 import net.minecraft.world.inventory.ContainerInput;
-//?} else {
-/*import net.minecraft.world.inventory.ClickType;
-*///?}
+import net.minecraft.world.inventory.MenuType;
 
 /** A window in which every slot is a button, including the player's own inventory. Nothing can be moved. */
 abstract class ButtonMenu extends ChestMenu {
@@ -56,23 +51,10 @@ abstract class ButtonMenu extends ChestMenu {
         Screens.fillEmpty(slots, 0, Screens.SIZE);
     }
 
-    //? if >=26.1 {
     @Override
     public void clicked(int slot, int button, ContainerInput type, Player who) {
         click(slot, button, type == ContainerInput.PICKUP, type == ContainerInput.QUICK_MOVE);
     }
-    //?} elif >=1.17 {
-    /*@Override
-    public void clicked(int slot, int button, ClickType type, Player who) {
-        click(slot, button, type == ClickType.PICKUP, type == ClickType.QUICK_MOVE);
-    }
-    *///?} else {
-    /*@Override
-    public ItemStack clicked(int slot, int button, ClickType type, Player who) {
-        click(slot, button, type == ClickType.PICKUP, type == ClickType.QUICK_MOVE);
-        return ItemStack.EMPTY;
-    }
-    *///?}
 
     private void click(int slot, int button, boolean plain, boolean shift) {
         if (slot >= 0 && slot < getItems().size() && (plain || shift)) {

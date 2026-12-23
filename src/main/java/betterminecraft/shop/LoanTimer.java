@@ -20,11 +20,7 @@ public final class LoanTimer {
 
         Bar(ServerPlayer player) {
             this.player = player;
-            //? if >=26.1 {
             event = new ServerBossEvent(UUID.randomUUID(), Compat.text(""), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS);
-            //?} else {
-            /*event = new ServerBossEvent(Compat.text(""), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS);
-            *///?}
             event.addPlayer(player);
         }
     }
@@ -76,11 +72,7 @@ public final class LoanTimer {
         bar.setName(Compat.text(text, missing > 0 ? ChatFormatting.RED : ChatFormatting.WHITE));
         bar.setColor(missing > 0 ? BossEvent.BossBarColor.RED : overdue ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.GREEN);
         float left = Math.min(1, economy.untilPayment(id, now) / (float) Economy.DAY);
-        //? if >=1.17 {
         bar.setProgress(left);
-        //?} else {
-        /*bar.setPercent(left);
-        *///?}
     }
 
     /** Minutes and seconds until the next installment. */

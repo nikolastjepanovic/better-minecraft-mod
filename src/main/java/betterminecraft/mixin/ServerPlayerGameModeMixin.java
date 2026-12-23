@@ -15,13 +15,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /** Lets super tools break more than one block, and machines keep their energy. */
 @Mixin(ServerPlayerGameMode.class)
 abstract class ServerPlayerGameModeMixin {
-    //? if >=1.17 {
     @Shadow
     protected ServerPlayer player;
-    //?} else {
-    /*@Shadow
-    public ServerPlayer player;
-    *///?}
 
     @Unique
     private Digging betterMinecraftMod$digging;
