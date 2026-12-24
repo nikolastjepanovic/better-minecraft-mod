@@ -10,10 +10,11 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Abilities;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
-/** What the power suit does for a player who wears all four parts: flying, running, jumping, and no fall damage. */
+/** What the power suit does for a player who wears all four parts: flying, running, jumping, and no fall damage. Its weapon is the {@link Repulsor}. */
 public final class Suit {
     private static final int SECOND = 20;
     private static final int FLYING_USE = 40;
@@ -25,11 +26,14 @@ public final class Suit {
 
     public void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            boolean complete = isComplete(player);
+            if (complete) {
+                Repulsor.tick(player);
+            }
             if (player.isCreative() || player.isSpectator()) {
                 powered.remove(player.getUUID());
                 continue;
             }
-            boolean complete = isComplete(player);
             ItemStack chestplate = player.getItemBySlot(SuitPiece.Kind.CHESTPLATE.slot);
             long energy = complete ? PowerItems.energy(chestplate) : 0;
             if (energy > 0) {
@@ -40,7 +44,7 @@ public final class Suit {
         }
     }
 
-    static boolean isComplete(ServerPlayer player) {
+    public static boolean isComplete(Player player) {
         for (SuitPiece.Kind kind : SuitPiece.Kind.values()) {
             ItemStack stack = player.getItemBySlot(kind.slot);
             if (stack.isEmpty() || !(stack.getItem() instanceof SuitPiece)) {

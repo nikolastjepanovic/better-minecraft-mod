@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.7.0
+
+- The power suit shoots: right-click with an empty hand fires a beam out of the palm. 10 damage at up to 40 blocks
+- The hand holds 20 shots and has a charge of its own, so shooting does not shorten the flight
+- An empty hand loads a portable battery from the inventory by itself. Or right-click with the battery, or charge the suit at a battery or Battery Station
+- The arm of the suit shows in first person
+
 ## 1.6.1
 
 - Machines that run on batteries or on a wireless link keep working wherever you are, like those connected to a power plant

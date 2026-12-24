@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.6.1.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.7.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.6.1.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.6.1.jar`
+On Linux: `sha256sum better-minecraft-mod-1.7.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.7.0.jar`
 
 ## Installation
 
@@ -201,6 +201,8 @@ Charge weapons in the window of a battery. Right-click to shoot.
 ### Power suit
 
 Buy the helmet ($60,000), chestplate ($120,000), leggings ($70,000) and boots ($50,000), and charge the chestplate in the window of a battery. It holds 100,000 E. With all four parts on you can fly (press jump twice), run faster, jump higher and fall without harm. Flying takes 40 E per second, so a full suit flies for about 40 minutes. The suit protects like netherite and never wears out. If the energy runs out in the air, you glide down.
+
+**Repulsor.** With all four parts on, right-click with an empty hand to shoot a beam out of your palm: 10 damage at up to 40 blocks, also while flying. The hand holds 20 shots (6,000 E), apart from the energy for flying. When it is empty, the next click loads a portable battery from your inventory, which takes two seconds; a full one is good for 33 shots. You can also right-click with a portable battery, or charge the hand together with the chestplate. Chests, doors and machines open as always.
 
 ### Good to know
 

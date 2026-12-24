@@ -57,8 +57,37 @@ public final class EnergyWeapon extends RightClickItem {
             return;
         }
         ServerLevel level = (ServerLevel) Compat.level(player);
+        Shot shot = aim(player, kind.range);
+        if (shot.target != null) {
+            Compat.shock(level, shot.target, player, kind.damage);
+            if (kind.stuns) {
+                Compat.stun(shot.target);
+            }
+        }
+        Compat.sparks(level, shot.from.add(0, -0.3, 0), shot.to);
+        Compat.playSound(player, SoundEvents.FIREWORK_ROCKET_BLAST, 2);
+        PowerItems.charge(stack, energy - kind.use);
+        Compat.cooldown(player, stack, kind.cooldown);
+    }
+
+    /** From the eyes of a player to what they look at. */
+    static final class Shot {
+        final Vec3 from;
+        final Vec3 to;
+        /** Null if there is only a wall, or nothing. */
+        final LivingEntity target;
+
+        private Shot(Vec3 from, Vec3 to, LivingEntity target) {
+            this.from = from;
+            this.to = to;
+            this.target = target;
+        }
+    }
+
+    static Shot aim(ServerPlayer player, int range) {
+        ServerLevel level = (ServerLevel) Compat.level(player);
         Vec3 from = player.getEyePosition(1);
-        Vec3 to = from.add(player.getViewVector(1).scale(kind.range));
+        Vec3 to = from.add(player.getViewVector(1).scale(range));
         HitResult wall = level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         if (wall.getType() != HitResult.Type.MISS) {
             to = wall.getLocation();
@@ -71,15 +100,6 @@ public final class EnergyWeapon extends RightClickItem {
                 to = hit.get();
             }
         }
-        if (target != null) {
-            Compat.shock(level, target, player, kind.damage);
-            if (kind.stuns) {
-                Compat.stun(target);
-            }
-        }
-        Compat.sparks(level, from.add(0, -0.3, 0), to);
-        Compat.playSound(player, SoundEvents.FIREWORK_ROCKET_BLAST, 2);
-        PowerItems.charge(stack, energy - kind.use);
-        Compat.cooldown(player, stack, kind.cooldown);
+        return new Shot(from, to, target);
     }
 }

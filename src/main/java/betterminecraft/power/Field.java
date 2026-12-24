@@ -162,7 +162,7 @@ final class Field {
     static ItemStack uncharged(ServerLevel level, Device device) {
         for (Container container : containers(level, device.pos)) {
             for (int i = 0; i < container.getContainerSize(); i++) {
-                if (missing(container.getItem(i)) > 0) {
+                if (PowerItems.missing(container.getItem(i)) > 0) {
                     return container.getItem(i);
                 }
             }
@@ -170,14 +170,10 @@ final class Field {
         return ItemStack.EMPTY;
     }
 
-    static long missing(ItemStack stack) {
-        return Math.max(0, PowerItems.capacity(stack) - PowerItems.energy(stack));
-    }
-
     static void charge(ServerLevel level, Device device) {
         ItemStack stack = uncharged(level, device);
         if (!stack.isEmpty()) {
-            PowerItems.charge(stack, PowerItems.energy(stack) + device.need);
+            PowerItems.add(stack, device.need);
             containers(level, device.pos).forEach(Container::setChanged);
         }
     }

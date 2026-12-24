@@ -1,10 +1,13 @@
 package betterminecraft.power;
 
 import betterminecraft.Compat;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -13,6 +16,8 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Registers the blocks and items. Called at the end of the game's own lists, before the registries are closed. */
 public final class PowerItems {
+    private static final String ENERGY = "energy:";
+    private static final String REPULSOR = ";repulsor:";
     private static final Map<Machine, PowerBlock> BLOCKS = new EnumMap<>(Machine.class);
     private static final Map<Machine, Item> ITEMS = new EnumMap<>(Machine.class);
     private static final Map<EnergyWeapon.Kind, Item> WEAPONS = new EnumMap<>(EnergyWeapon.Kind.class);
@@ -54,7 +59,7 @@ public final class PowerItems {
             item.registerBlocks(Item.BY_BLOCK, item);
             ITEMS.put(machine, item);
         }
-        portableBattery = new Item(Compat.itemProperties("portable_battery", false).stacksTo(1));
+        portableBattery = new PortableBattery(Compat.itemProperties("portable_battery", false).stacksTo(1));
         Compat.register("portable_battery", portableBattery);
         returnRemote = new ReturnRemote(Compat.itemProperties("return_remote", false).stacksTo(1));
         Compat.register("return_remote", returnRemote);
@@ -111,7 +116,7 @@ public final class PowerItems {
 
     /** How much energy an item can carry around, 0 if it is not made for that. */
     public static int capacity(ItemStack stack) {
-        if (!stack.isEmpty() && stack.getItem() == SUIT.get(SuitPiece.Kind.CHESTPLATE)) {
+        if (hasRepulsor(stack)) {
             return SuitPiece.CAPACITY;
         }
         return isPortable(stack) ? Machine.PORTABLE_CAPACITY
@@ -123,16 +128,50 @@ public final class PowerItems {
     }
 
     private static ItemStack charged(ItemStack stack, long energy) {
+        return charged(stack, energy, repulsor(stack));
+    }
+
+    private static ItemStack charged(ItemStack stack, long energy, long repulsor) {
         if (energy > 0 || capacity(stack) > 0) {
-            Compat.setMark(stack, "energy:" + energy);
-            Compat.icon(stack, null, Collections.singletonList(Compat.text("Stored: " + format(energy), ChatFormatting.GREEN)));
+            List<Component> lore = new ArrayList<>(Collections.singletonList(Compat.text("Stored: " + format(energy), ChatFormatting.GREEN)));
+            if (hasRepulsor(stack)) {
+                lore.add(Compat.text("Repulsor: " + repulsor / Repulsor.USE + " of " + Repulsor.SHOTS + " shots", ChatFormatting.AQUA));
+            }
+            Compat.setMark(stack, ENERGY + energy + (repulsor > 0 ? REPULSOR + repulsor : ""));
+            Compat.icon(stack, null, lore);
         }
         return stack;
     }
 
     public static long energy(ItemStack stack) {
         String mark = Compat.mark(stack);
-        return mark.startsWith("energy:") ? Long.parseLong(mark.substring("energy:".length())) : 0;
+        return mark.startsWith(ENERGY) ? Long.parseLong(mark.substring(ENERGY.length()).split(REPULSOR)[0]) : 0;
+    }
+
+    private static boolean hasRepulsor(ItemStack stack) {
+        return !stack.isEmpty() && stack.getItem() == SUIT.get(SuitPiece.Kind.CHESTPLATE);
+    }
+
+    /** The energy in the weapon of the suit, which the chestplate keeps apart from its own. */
+    public static long repulsor(ItemStack stack) {
+        String mark = Compat.mark(stack);
+        int start = mark.indexOf(REPULSOR);
+        return start < 0 ? 0 : Long.parseLong(mark.substring(start + REPULSOR.length()));
+    }
+
+    static void chargeRepulsor(ItemStack stack, long repulsor) {
+        charged(stack, energy(stack), repulsor);
+    }
+
+    /** How much energy fits into an item, with the weapon of the suit. */
+    public static long missing(ItemStack stack) {
+        return Math.max(0, capacity(stack) - energy(stack)) + (hasRepulsor(stack) ? Math.max(0, Repulsor.CAPACITY - repulsor(stack)) : 0);
+    }
+
+    /** Fills an item. The weapon of the suit comes first. */
+    public static void add(ItemStack stack, long energy) {
+        long weapon = hasRepulsor(stack) ? Math.min(energy, Repulsor.CAPACITY - repulsor(stack)) : 0;
+        charged(stack, energy(stack) + energy - weapon, repulsor(stack) + weapon);
     }
 
     public static String format(long energy) {

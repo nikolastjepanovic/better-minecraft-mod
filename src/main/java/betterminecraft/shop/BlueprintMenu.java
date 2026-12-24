@@ -10,6 +10,7 @@ import betterminecraft.power.EnergyWeapon;
 import betterminecraft.power.Machine;
 import betterminecraft.power.PowerGrid;
 import betterminecraft.power.PowerItems;
+import betterminecraft.power.Repulsor;
 import betterminecraft.power.SuitPiece;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -165,6 +166,8 @@ final class BlueprintMenu extends ButtonMenu {
         for (SuitPiece.Kind kind : SuitPiece.Kind.values()) {
             slots.setItem(SUIT + kind.ordinal(), Compat.icon(PowerItems.create(kind, 0), null, java.util.Arrays.asList(
                 gray("Wear all four parts to fly, run fast,"), gray("jump high and fall without harm"),
+                gray("Right-click with an empty hand to shoot: " + Repulsor.DAMAGE + " damage, " + Repulsor.SHOTS + " shots"),
+                gray("A portable battery in the inventory loads it again"),
                 gray(kind == SuitPiece.Kind.CHESTPLATE ? "Holds " + PowerItems.format(SuitPiece.CAPACITY) + ". Charge it in the window of a battery"
                     : "Uses the energy in the chestplate"),
                 Compat.text("Price: " + Money.format(kind.cents), ChatFormatting.GOLD))));

@@ -176,11 +176,10 @@ final class MachineMenu extends ButtonMenu {
         for (int i = 0; i < 40; i++) { // with what the player wears
             ItemStack stack = inventory.getItem(i);
             if (fill ? PowerItems.capacity(stack) > 0 : PowerItems.isPortable(stack)) {
-                long inside = PowerItems.energy(stack);
-                long amount = fill ? Math.min(device.energy, PowerItems.capacity(stack) - inside) : -Math.min(inside, capacity - device.energy);
+                long amount = fill ? Math.min(device.energy, PowerItems.missing(stack)) : -Math.min(PowerItems.energy(stack), capacity - device.energy);
                 if (amount != 0) {
                     device.energy -= amount;
-                    PowerItems.charge(stack, inside + amount);
+                    PowerItems.add(stack, amount);
                     inventory.setChanged();
                     moved += Math.abs(amount);
                 }

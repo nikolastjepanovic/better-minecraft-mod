@@ -10,9 +10,13 @@
     "ItemsMixin",
     "MinecraftServerMixin",
     "RepairItemRecipeMixin",
+    "ServerGamePacketListenerImplMixin",
     "ServerPlayerGameModeMixin"
   ],
   "client": [
+    "FirstPersonHandsAndItemsRendererMixin",
+    "HumanoidModelMixin",
+    "MinecraftMixin",
     "ResourcePacksMixin"
   ],
   "injectors": {

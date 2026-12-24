@@ -218,6 +218,15 @@ public final class Compat {
         player.sendSystemMessage(message);
     }
 
+    /** A line above the hotbar that goes away by itself. */
+    public static void hint(ServerPlayer player, Component message) {
+        player.sendOverlayMessage(message);
+    }
+
+    public static boolean isRightHanded(Player player) {
+        return player.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT;
+    }
+
     public static void cooldown(Player player, ItemStack stack, int ticks) {
         player.getCooldowns().addCooldown(stack, ticks);
     }
@@ -318,6 +327,19 @@ public final class Compat {
             Vec3 at = from.add(to.subtract(from).scale(i / (double) count));
             level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y, at.z, 1, 0, 0, 0, 0);
         }
+    }
+
+    /** A line of sparks that bursts at its end. */
+    public static void beam(ServerLevel level, Vec3 from, Vec3 to) {
+        sparks(level, from, to);
+        level.sendParticles(ParticleTypes.END_ROD, true, true, to.x, to.y, to.z, 12, 0, 0, 0, 0.12);
+        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, true, true, to.x, to.y, to.z, 16, 0.2, 0.2, 0.2, 0.3);
+    }
+
+    /** Throws somebody back, unless they are too heavy. */
+    public static void push(LivingEntity target, Vec3 direction, double strength) {
+        double left = strength * (1 - target.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.KNOCKBACK_RESISTANCE));
+        target.setDeltaMovement(target.getDeltaMovement().add(direction.x * left, 0.2 * left, direction.z * left));
     }
 
     /** Height of the player's feet. */

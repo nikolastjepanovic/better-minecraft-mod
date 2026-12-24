@@ -67,9 +67,10 @@ public final class PlayTest implements ClientModInitializer {
                     electricity();
                     defenses();
                     expansion();
+                    farAway();
+                    loans();
                 }
-                farAway();
-                loans();
+                repulsor();
                 checkLog();
                 if (everything) {
                     saveFile();
@@ -1014,6 +1015,160 @@ public final class PlayTest implements ClientModInitializer {
         for (int i = 36; i < 40; i++) {
             put(i, ItemStack.EMPTY);
         }
+    }
+
+    /** Shots out of the hand of the suit, a battery to load it again, and clicks that must not shoot. */
+    private void repulsor() throws Exception {
+        onServer(() -> {
+            lab = position().above(40);
+            for (int x = -8; x <= 8; x++) {
+                for (int z = -16; z <= 4; z++) {
+                    set(lab.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+                }
+            }
+            return null;
+        });
+        clear();
+        face(0.5, 0, 0.5, 180);
+        betterminecraft.power.SuitPiece.Kind[] kinds = betterminecraft.power.SuitPiece.Kind.values();
+        net.minecraft.world.entity.monster.zombie.Zombie zombie = onServer(() -> {
+            net.minecraft.world.entity.monster.zombie.Zombie one = new net.minecraft.world.entity.monster.zombie.Husk( // does not burn in the sun
+                net.minecraft.world.entity.EntityTypes.HUSK, Compat.level(player()));
+            one.setNoAi(true);
+            one.setPos(lab.getX() + 0.5, lab.getY(), lab.getZ() - 9.5);
+            one.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH).setBaseValue(200);
+            one.setHealth(200);
+            Compat.level(player()).addFreshEntity(one);
+            return one;
+        });
+        pause(1000);
+        aim(0);
+        for (int i = 1; i < 4; i++) {
+            put(39 - i, PowerItems.create(kinds[i], 0));
+        }
+        use();
+        check(onServer(zombie::getHealth) == 200, "three parts do not shoot");
+        put(39, PowerItems.create(kinds[0], 0));
+        use();
+        pause(1500);
+        check(onServer(zombie::getHealth) == 200 && PowerItems.repulsor(worn()) == 0, "an empty repulsor does not shoot");
+
+        // It loads itself from a battery
+        put(9, PowerItems.createPortable(10_000));
+        use();
+        pause(500);
+        check(onServer(() -> PowerItems.repulsor(worn())) == 0, "loading takes a moment");
+        waitFor("the battery to load", 5, () -> onServer(() -> PowerItems.repulsor(worn()) == 6000));
+        check(onServer(() -> PowerItems.energy(Compat.inventory(player()).getItem(9))) == 4000, "the battery pays for it");
+        check(onServer(() -> PowerItems.energy(worn())) == 0, "the energy for flying stays apart");
+
+        screenshot("repulsor-idle");
+        use();
+        pause(20);
+        screenshot("repulsor-shot");
+        pause(400);
+        screenshot("repulsor-after");
+        float hurt = 200 - onServer(zombie::getHealth);
+        check(hurt > 8 && hurt <= 10, "a shot does about 10 damage, not " + hurt);
+        check(onServer(() -> PowerItems.repulsor(worn())) == 5700, "a shot takes 300 E");
+        check(onServer(zombie::getDeltaMovement) != null, "it is pushed");
+        thirdPerson(true);
+        pause(1000);
+        use();
+        pause(60);
+        screenshot("repulsor-front");
+        thirdPerson(false);
+        pause(700);
+
+        // The magazine is empty after 20 shots, however fast somebody clicks
+        long end = System.nanoTime() + 40_000_000_000L;
+        while (onServer(() -> PowerItems.repulsor(worn())) >= 300) {
+            check(System.nanoTime() < end, "it has to run out");
+            long before = onServer(() -> PowerItems.repulsor(worn()));
+            use();
+            use();
+            pause(100);
+            check(before - onServer(() -> PowerItems.repulsor(worn())) <= 300, "one shot at a time");
+            pause(450);
+        }
+        hurt = 200 - onServer(zombie::getHealth);
+        check(hurt > 170, "20 shots hit, with " + hurt + " damage");
+
+        // With the battery in the hand; what is left is not enough for all shots
+        pause(1000);
+        put(9, ItemStack.EMPTY);
+        put(0, PowerItems.createPortable(4000));
+        use();
+        waitFor("the battery in the hand to load", 5, () -> onServer(() -> PowerItems.repulsor(worn()) == 4000));
+
+        // Hands are busy with other things
+        clear();
+        put(0, new ItemStack(Items.STICK));
+        use();
+        pause(300);
+        check(onServer(() -> PowerItems.repulsor(worn())) == 4000, "only an empty hand shoots");
+        clear();
+        BlockPos chest = lab.offset(0, 0, -2);
+        onServer(() -> {
+            set(chest, Blocks.CHEST.defaultBlockState());
+            return null;
+        });
+        aim(30);
+        pause(500);
+        use();
+        waitFor("the chest", 5, () -> title().equals("Chest"));
+        close();
+        check(onServer(() -> PowerItems.repulsor(worn())) == 4000, "a chest opens as always");
+
+        // The window of a battery fills both
+        BlockPos battery = place(Machine.LARGE_BATTERY, 3, 0, 0, 500_000);
+        openMachine(battery);
+        click(20, 0, "PICKUP");
+        close();
+        check(onServer(() -> PowerItems.repulsor(worn()) == 6000 && PowerItems.energy(worn()) > 99_000), "a battery charges both");
+
+        // In the air, because flying ends on the ground
+        waitFor("the suit", 5, () -> onClient(() -> Compat.abilities(client.player).mayfly));
+        face(0.5, 6, 0.5, 180);
+        onClient(() -> {
+            Compat.abilities(client.player).flying = true;
+            client.player.onUpdateAbilities();
+            return null;
+        });
+        waitFor("the flight", 5, () -> onServer(() -> Compat.abilities(player()).flying));
+        use();
+        pause(300);
+        check(onServer(() -> PowerItems.repulsor(worn())) == 5700, "it shoots while flying");
+        onServer(() -> {
+            zombie.discard();
+            return null;
+        });
+        for (int i = 36; i < 40; i++) {
+            put(i, ItemStack.EMPTY);
+        }
+        pause(1500);
+    }
+
+    /** Looks north, and this many degrees down. */
+    private void aim(float down) throws Exception {
+        onClient(() -> {
+            client.player.setYRot(180);
+            client.player.setXRot(down);
+            return null;
+        });
+        pause(100);
+    }
+
+    /** What the right mouse button does. */
+    private void use() throws Exception {
+        onClient(() -> {
+            java.lang.reflect.Method method = Minecraft.class.getDeclaredMethod("startUseItem");
+            method.setAccessible(true);
+            client.hitResult = client.player.raycastHitResult(1, client.player);
+            method.invoke(client);
+            return null;
+        });
+        settle();
     }
 
     private ItemStack worn() {

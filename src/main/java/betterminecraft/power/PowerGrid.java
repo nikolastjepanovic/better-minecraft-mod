@@ -532,7 +532,7 @@ public final class PowerGrid {
             case RADAR:
                 return Machine.RADAR_USE;
             case CHARGER:
-                return (int) Math.min(Machine.CHARGER_SPEED, Field.missing(Field.uncharged(level, device)));
+                return (int) Math.min(Machine.CHARGER_SPEED, PowerItems.missing(Field.uncharged(level, device)));
             case REPAIR:
                 return Field.worn(level, device).isEmpty() ? 0 : Machine.REPAIR_USE;
             case TURRET:
