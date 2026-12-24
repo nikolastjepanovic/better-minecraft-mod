@@ -227,23 +227,38 @@ public final class PowerGrid {
         }
     }
 
-    /** Keeps every network with a power plant in it running while the player is somewhere else. */
-    private void keepLoaded(MinecraftServer server) {
+    /** The chunks of everything that can have electricity, by dimension. */
+    static Map<String, Set<Long>> powered(Map<String, Map<BlockPos, Device>> devices) {
         List<List<Device>> networks = new ArrayList<>();
         Map<Device, String> dimensions = new HashMap<>();
         devices.forEach((dimension, map) -> {
             networks.addAll(networks(map));
             map.values().forEach(device -> dimensions.put(device, dimension));
         });
-        Map<String, Set<Long>> wanted = new HashMap<>();
+        Map<String, Set<Long>> chunks = new HashMap<>();
         for (List<Device> network : join(networks)) {
-            if (network.stream().anyMatch(device -> device.machine.isPlant())) {
-                for (Device device : network) {
-                    wanted.computeIfAbsent(dimensions.get(device), d -> new HashSet<>())
-                        .add((long) (device.pos.getX() >> 4) << 32 | (device.pos.getZ() >> 4) & 0xFFFFFFFFL);
+            if (network.stream().noneMatch(device -> device.machine.isSource())) {
+                continue;
+            }
+            for (Device device : network) {
+                String dimension = dimensions.get(device);
+                Set<Long> found = chunks.computeIfAbsent(dimension, d -> new HashSet<>());
+                found.add(chunk(device));
+                if (device.machine == Machine.LINK && !device.choice.isEmpty()) { // its machine is not part of the network
+                    devices.get(dimension).values().stream().filter(device::isLinkedTo).forEach(target -> found.add(chunk(target)));
                 }
             }
         }
+        return chunks;
+    }
+
+    private static long chunk(Device device) {
+        return (long) (device.pos.getX() >> 4) << 32 | (device.pos.getZ() >> 4) & 0xFFFFFFFFL;
+    }
+
+    /** Keeps everything that can have electricity running while the player is somewhere else. */
+    private void keepLoaded(MinecraftServer server) {
+        Map<String, Set<Long>> wanted = powered(devices);
         for (ServerLevel level : server.getAllLevels()) {
             Set<Long> now = wanted.getOrDefault(Compat.dimension(level), Collections.emptySet());
             Set<Long> before = forced.getOrDefault(Compat.dimension(level), Collections.emptySet());
@@ -716,6 +731,7 @@ public final class PowerGrid {
     public void choose(Device device, String choice) {
         device.choice = choice;
         device.progress = 0;
+        layoutChanged |= device.machine == Machine.LINK;
         dirty = true;
     }
 

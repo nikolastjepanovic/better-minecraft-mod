@@ -184,9 +184,10 @@ public enum Machine {
         return this == GENERATOR || this == BIOREACTOR || this == REACTOR;
     }
 
-    /** Makes electricity. The chunks of its network stay loaded, wherever the player is. */
-    boolean isPlant() {
-        return burnsFuel() || this == SOLAR || this == WIND || this == WATER || this == GEOTHERMAL || this == LIGHTNING;
+    /** Makes or stores electricity. The chunks of its network stay loaded, wherever the player is. */
+    boolean isSource() {
+        return burnsFuel() || this == SOLAR || this == WIND || this == WATER || this == GEOTHERMAL || this == LIGHTNING
+            || isBattery() || this == LINK || this == CHARGER;
     }
 
     /** Can be powered by a wireless link. */

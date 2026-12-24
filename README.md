@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.6.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.6.1.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.6.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.6.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.6.1.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.6.1.jar`
 
 ## Installation
 
@@ -208,9 +208,9 @@ Buy the helmet ($60,000), chestplate ($120,000), leggings ($70,000) and boots ($
 - **Chests.** Furnaces, miners and farms put what they make into a chest next to them. A furnace takes its input from a chest on top.
 - **Breaking** a machine keeps its energy in the item. An explosion drops it with half.
 - **Fuel.** Generators, bioreactors and reactors also take their fuel from a chest next to them.
-- **Power plants never sleep.** Everything connected to a machine that makes electricity keeps running wherever you are, in any dimension. Other machines work while you are in the area.
+- **Electricity never sleeps.** Power plants, batteries and wireless links keep running wherever you are, in any dimension, and so does everything they power.
 - Buying coal to sell the electricity does not pay. Mine it, or grow trees for charcoal.
-- If you remove the mod, its blocks and items disappear from the world. Run `/forceload remove all` first in each dimension with power plants, so that their chunks can unload.
+- If you remove the mod, its blocks and items disappear from the world. Run `/forceload remove all` first in each dimension with machines, so that their chunks can unload.
 
 A good start is one generator and a Grid Exporter, which pay for themselves in about 7 hours if you mine the coal. Solar panels need about 16 hours, an Auto Miner or Auto Farm about 30, and a reactor about 70.
 

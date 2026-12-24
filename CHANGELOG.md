@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- Machines that run on batteries or on a wireless link keep working wherever you are, like those connected to a power plant
+
 ## 1.6.0
 
 - Only for Minecraft 26.4.1 and newer. 1.5.1 stays available for older versions

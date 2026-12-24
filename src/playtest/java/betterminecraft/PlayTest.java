@@ -68,6 +68,7 @@ public final class PlayTest implements ClientModInitializer {
                     defenses();
                     expansion();
                 }
+                farAway();
                 loans();
                 checkLog();
                 if (everything) {
@@ -905,6 +906,68 @@ public final class PlayTest implements ClientModInitializer {
         waitFor("the vault to be gone or saved", 5, () -> device(vault) == null || device(vault).energy > 0);
 
         suit(place(Machine.LARGE_BATTERY, 0, 0, 5, 500_000));
+    }
+
+    /** Everything that has electricity keeps working while the player is thousands of blocks away. */
+    private void farAway() throws Exception {
+        onServer(() -> {
+            BlockPos corner = position().above(40); // the platform starts at the edge of a chunk
+            lab = new BlockPos((corner.getX() >> 4) * 16 + 64, corner.getY(), (corner.getZ() >> 4) * 16);
+            for (int x = -2; x <= 24; x++) {
+                for (int z = 0; z <= 3; z++) {
+                    set(lab.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+                }
+            }
+            return null;
+        });
+        clear();
+        face(20, 0, 2.5, 180);
+        pause(1000);
+        // Far apart, because the game also loads what is next to a chunk that stays loaded
+        BlockPos generator = place(Machine.GENERATOR, 1, 0, 0, 0);
+        BlockPos generator2 = place(Machine.GENERATOR, 1, 1, 0, 0);
+        BlockPos stock = place(Machine.SMALL_BATTERY, 2, 0, 0, 0);
+        BlockPos battery = place(Machine.LARGE_BATTERY, 20, 0, 0, 900_000);
+        BlockPos charged = place(Machine.MINER, 21, 0, 0, 0);
+        BlockPos link = place(Machine.LINK, 136, 0, 0, 9000);
+        BlockPos linked = place(Machine.MINER, 145, 0, 0, 0);
+        BlockPos without = place(Machine.MINER, -100, 0, 0, 0);
+        onServer(() -> {
+            device(generator).fuel = 10_000;
+            device(generator2).fuel = 10_000;
+            grid().choose(device(charged), "coal");
+            grid().choose(device(linked), "coal");
+            grid().choose(device(without), "coal");
+            grid().link(device(link), device(linked));
+            return null;
+        });
+        pause(2500);
+        check(device(charged).isActive() && device(linked).isActive() && !device(without).isActive(), "both miners have power");
+        BlockPos home = lab;
+        onServer(() -> {
+            set(new BlockPos(home.getX() + 5000, 199, home.getZ()), Blocks.STONE.defaultBlockState());
+            Compat.teleport(player(), (net.minecraft.server.level.ServerLevel) Compat.level(player()), home.getX() + 5000.5, 200, home.getZ() + 0.5);
+            return null;
+        });
+        waitFor("the area without electricity to unload", 60, () -> onServer(() -> !Compat.level(player()).hasChunkAt(without)));
+        long[] before = {device(stock).energy, device(battery).energy, device(link).energy};
+        int coal = device(charged).out.getOrDefault("coal", 0) + device(linked).out.getOrDefault("coal", 0);
+        pause(30_000);
+        long[] after = {device(stock).energy, device(battery).energy, device(link).energy};
+        int mined = device(charged).out.getOrDefault("coal", 0) + device(linked).out.getOrDefault("coal", 0) - coal;
+        System.out.println("PLAYTEST far away: " + java.util.Arrays.toString(before) + " -> " + java.util.Arrays.toString(after) + ", coal " + mined);
+        check(onServer(() -> position().distManhattan(home)) > 4000, "the player is far away");
+        check(after[0] - before[0] >= 400, "the power plant keeps working");
+        check(before[1] - after[1] >= 400, "a miner with a battery keeps working");
+        check(before[2] - after[2] >= 400, "a miner with a wireless link keeps working");
+        check(mined > 0, "the miners find coal");
+        onServer(() -> {
+            set(link, Blocks.AIR.defaultBlockState());
+            return null;
+        });
+        waitFor("the miner without a link to unload", 60, () -> onServer(() -> !Compat.level(player()).hasChunkAt(linked)));
+        face(20, 0, 2.5, 180);
+        pause(3000);
     }
 
     private void suit(BlockPos battery) throws Exception {
