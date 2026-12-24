@@ -1,0 +1,161 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_leg"
+   },
+   "when": {
+    "north": "false",
+    "west": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side"
+   },
+   "when": {
+    "north": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side_left"
+   },
+   "when": {
+    "north": "false",
+    "west": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side_right"
+   },
+   "when": {
+    "north": "false",
+    "east": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_leg",
+    "y": 90
+   },
+   "when": {
+    "east": "false",
+    "north": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side",
+    "y": 90
+   },
+   "when": {
+    "east": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side_left",
+    "y": 90
+   },
+   "when": {
+    "east": "false",
+    "north": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side_right",
+    "y": 90
+   },
+   "when": {
+    "east": "false",
+    "south": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_leg",
+    "y": 180
+   },
+   "when": {
+    "south": "false",
+    "east": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side",
+    "y": 180
+   },
+   "when": {
+    "south": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side_left",
+    "y": 180
+   },
+   "when": {
+    "south": "false",
+    "east": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side_right",
+    "y": 180
+   },
+   "when": {
+    "south": "false",
+    "west": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_leg",
+    "y": 270
+   },
+   "when": {
+    "west": "false",
+    "south": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side",
+    "y": 270
+   },
+   "when": {
+    "west": "false"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side_left",
+    "y": 270
+   },
+   "when": {
+    "west": "false",
+    "south": "true"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_coffee_table_side_right",
+    "y": 270
+   },
+   "when": {
+    "west": "false",
+    "north": "true"
+   }
+  }
+ ]
+}

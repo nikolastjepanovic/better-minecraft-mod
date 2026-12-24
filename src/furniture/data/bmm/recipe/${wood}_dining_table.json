@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_dining_table",
+ "key": {
+  "F": "minecraft:${wood}_fence",
+  "S": "minecraft:${wood}_slab"
+ },
+ "pattern": [
+  "SSS",
+  "F F",
+  "F F"
+ ],
+ "result": {
+  "id": "bmm:${wood}_dining_table"
+ }
+}

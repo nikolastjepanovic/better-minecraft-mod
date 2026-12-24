@@ -67,7 +67,7 @@ public final class PlayTest implements ClientModInitializer {
             try {
                 client = Minecraft.getInstance();
                 createWorld();
-                // Everything, or one part of it, so that several games can share the work: trade, power, newest or jobs
+                // Everything, or one part of it, so that several games can share the work: trade, power, newest, jobs, home, slots or vehicles
                 String part = System.getenv().getOrDefault("PLAYTEST_PART", "all");
                 boolean everything = part.equals("all");
                 if (everything || part.equals("trade")) {
@@ -92,6 +92,18 @@ public final class PlayTest implements ClientModInitializer {
                 }
                 if (everything || part.equals("jobs")) {
                     jobs();
+                }
+                if (everything || part.equals("home")) {
+                    streetLights();
+                    furniture();
+                    wardrobe();
+                }
+                if (everything || part.equals("vehicles")) {
+                    helicopter();
+                    boat();
+                }
+                if (everything || part.equals("slots")) {
+                    extraSlots();
                 }
                 checkLog();
                 finish("OK");
@@ -1696,6 +1708,14 @@ public final class PlayTest implements ClientModInitializer {
         use();
         waitFor("the fourth flight", 5, this::isDrone);
         hold(client.options.keyUp, 1500);
+        rejoin();
+        check(!isDrone() && onServer(() -> player().position().distanceTo(left)) < 0.6, "the player is back in their body");
+        check(onServer(() -> !Compat.abilities(player()).mayfly && player().entityTags().isEmpty()) && bodies() == 0, "and there is only one of them");
+        clear();
+    }
+
+    /** Leaves the world and opens it again. */
+    private void rejoin() throws Exception {
         String world = Compat.worldFolder(client.getSingleplayerServer()).normalize().getFileName().toString();
         onClient(() -> {
             client.disconnectFromWorld(net.minecraft.network.chat.Component.empty());
@@ -1709,9 +1729,6 @@ public final class PlayTest implements ClientModInitializer {
         waitFor("the world again", 120, () -> client.player != null && client.getSingleplayerServer() != null
             && !client.getSingleplayerServer().getPlayerList().getPlayers().isEmpty() && client.gui.screen() == null);
         pause(1500);
-        check(!isDrone() && onServer(() -> player().position().distanceTo(left)) < 0.6, "the player is back in their body");
-        check(onServer(() -> !Compat.abilities(player()).mayfly && player().entityTags().isEmpty()) && bodies() == 0, "and there is only one of them");
-        clear();
     }
 
     private void select(int slot) throws Exception {
@@ -1785,6 +1802,626 @@ public final class PlayTest implements ClientModInitializer {
 
     private ItemStack worn() {
         return Compat.inventory(player()).getItem(38);
+    }
+
+    // --- street lights and furniture
+
+    private void console(String command) throws Exception {
+        onServer(() -> {
+            net.minecraft.server.MinecraftServer server = client.getSingleplayerServer();
+            server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+            return null;
+        });
+        pause(300);
+    }
+
+    /** Looks at a place on the platform from another one. */
+    private void view(String name, double x, double y, double z, double atX, double atY, double atZ) throws Exception {
+        double dx = atX - x;
+        double dy = atY - y - 1.62;
+        double dz = atZ - z;
+        onServer(() -> {
+            net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) Compat.level(player());
+            Compat.abilities(player()).mayfly = true;
+            Compat.abilities(player()).flying = true;
+            player().onUpdateAbilities();
+            player().teleportTo(level, lab.getX() + x, lab.getY() + y, lab.getZ() + z, java.util.Collections.emptySet(),
+                (float) Math.toDegrees(Math.atan2(-dx, dz)), (float) -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz))), true);
+            return null;
+        });
+        pause(1500);
+        screenshot(name);
+    }
+
+    private void platform(int up, int fromX, int toX, int fromZ, int toZ, Block floor) throws Exception {
+        onServer(() -> {
+            lab = position().above(up);
+            for (int x = fromX; x <= toX; x++) {
+                for (int z = fromZ; z <= toZ; z++) {
+                    set(lab.offset(x, -1, z), floor.defaultBlockState());
+                }
+            }
+            Compat.teleport(player(), (net.minecraft.server.level.ServerLevel) Compat.level(player()), lab.getX() + 0.5, lab.getY(), lab.getZ() + 0.5);
+            return null;
+        });
+        pause(1500);
+        clear();
+    }
+
+    /** With the item in hand and a real click on the ground. */
+    private void placeByHand(ItemStack stack, int x, int y, int z, float yaw) throws Exception {
+        select(0);
+        put(0, stack);
+        face(x + 0.5 + Math.sin(Math.toRadians(yaw)) * 2, y, z + 0.5 - Math.cos(Math.toRadians(yaw)) * 2, yaw);
+        onClient(() -> { // or it would open what it is placed on
+            client.options.keyShift.setDown(true);
+            return null;
+        });
+        pause(400);
+        clickBlock(lab.offset(x, y - 1, z));
+        onClient(() -> {
+            client.options.keyShift.setDown(false);
+            return null;
+        });
+        pause(150);
+    }
+
+    private void streetLights() throws Exception {
+        console("gamerule minecraft:advance_time false");
+        console("time set noon");
+        platform(60, -12, 20, -12, 12, Blocks.SMOOTH_STONE);
+        earn(2_000_000_00L);
+        long before = balance();
+        open("shop");
+        click(5, 0, "PICKUP");
+        waitFor("the electricity page", 10, () -> title().equals("Electricity"));
+        click(0, 0, "PICKUP");
+        click(1, 0, "PICKUP");
+        click(2, 0, "PICKUP");
+        screenshot("street-lights-shop");
+        close();
+        check(before - balance() == Machine.STREET_LIGHT.cents + Machine.DOUBLE_STREET_LIGHT.cents + Machine.PARK_LIGHT.cents,
+            "street lights are bought ready to use");
+        check(count(PowerItems.item(Machine.STREET_LIGHT)) == 1 && count(PowerItems.item(Machine.PARK_LIGHT)) == 1, "and arrive");
+        clear();
+
+        placeByHand(PowerItems.create(Machine.STREET_LIGHT, 0), -4, 0, -4, 0);
+        placeByHand(PowerItems.create(Machine.DOUBLE_STREET_LIGHT, 0), 2, 0, -4, 90);
+        placeByHand(PowerItems.create(Machine.PARK_LIGHT, 0), 7, 0, -4, 0);
+        BlockPos single = lab.offset(-4, 0, -4);
+        BlockPos twin = lab.offset(2, 0, -4);
+        BlockPos park = lab.offset(7, 0, -4);
+        check(onServer(() -> !isAir(single.above(7)) && !isAir(twin.above(7)) && !isAir(park.above(4)) && isAir(park.above(5))), "they are high");
+        check(count(null) == 0, "placing uses up the items");
+        onServer(() -> {
+            set(lab.offset(12, 5, -4), Blocks.STONE.defaultBlockState());
+            return null;
+        });
+        placeByHand(PowerItems.create(Machine.STREET_LIGHT, 0), 12, 0, -4, 0);
+        check(count(null) == 1 && onServer(() -> isAir(lab.offset(12, 0, -4))), "they need free height");
+        clear();
+        place(Machine.HUB, 0, 0, 6, 0);
+        BlockPos battery = place(Machine.LARGE_BATTERY, 1, 0, 6, 400_000);
+        pause(2500);
+        check(!property(single, BlockStateProperties.LIT), "dark at noon");
+        view("street-lights-day", 1, 1.2, 9, 1, 4, -4);
+        console("time set midnight");
+        waitFor("light at night", 10, () -> property(single, BlockStateProperties.LIT) && property(twin, BlockStateProperties.LIT)
+            && property(park, BlockStateProperties.LIT));
+        waitFor("light on the street", 10, () -> onServer(() -> Compat.level(player()).getBrightness(net.minecraft.world.level.LightLayer.BLOCK,
+            single.offset(0, 0, 1))) >= 10);
+        view("street-lights-night", 1, 1.2, 9, 1, 4, -4);
+        view("street-light-close", -4, 5, 4, -3.5, 7, -3);
+        view("street-light-double", 2.5, 5, 2, 2.5, 7, -3.5);
+        view("street-light-park", 7.5, 2.5, 0.5, 7.5, 4, -3.5);
+        // Breaking any part takes the whole light, and gives it back once
+        onServer(() -> {
+            player().gameMode.destroyBlock(single.above(5));
+            return null;
+        });
+        pause(500);
+        check(onServer(() -> {
+            for (int i = 0; i <= 7; i++) {
+                for (int z = 0; z <= 1; z++) {
+                    if (!isAir(single.offset(0, i, z)) || Compat.level(player()).getBlockState(single.offset(0, i, z)).is(Blocks.LIGHT)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }), "nothing is left of it");
+        check(lying(PowerItems.item(Machine.STREET_LIGHT)) == 1, "one item comes out");
+        onServer(() -> {
+            Compat.level(player()).explode(null, park.getX() + 0.5, park.getY() + 4, park.getZ() + 1.5, 3, net.minecraft.world.level.Level.ExplosionInteraction.TNT);
+            return null;
+        });
+        pause(2500);
+        check(onServer(() -> isAir(park) && isAir(park.above(4))), "an explosion takes all of it");
+        check(lying(PowerItems.item(Machine.PARK_LIGHT)) == 1, "and leaves the item");
+        console("time set noon");
+        waitFor("dark in the morning", 10, () -> !property(twin, BlockStateProperties.LIT));
+        check(device(battery).energy < 400_000, "light takes energy");
+    }
+
+    /** How many of an item lie on the platform. */
+    private int lying(Item item) throws Exception {
+        return onServer(() -> {
+            int count = 0;
+            for (net.minecraft.world.entity.item.ItemEntity entity : Compat.level(player()).getEntitiesOfClass(
+                    net.minecraft.world.entity.item.ItemEntity.class, new net.minecraft.world.phys.AABB(
+                        lab.getX() - 30, lab.getY() - 60, lab.getZ() - 30, lab.getX() + 30, lab.getY() + 15, lab.getZ() + 30))) {
+                count += entity.getItem().getItem() == item ? entity.getItem().getCount() : 0;
+            }
+            return count;
+        });
+    }
+
+    private void furniture() throws Exception {
+        platform(12, -4, 20, -12, 12, Blocks.SMOOTH_QUARTZ);
+        java.util.List<String> woods = betterminecraft.furniture.Furniture.WOODS;
+        betterminecraft.furniture.Furniture.Kind[] kinds = betterminecraft.furniture.Furniture.Kind.values();
+        // Every kind in a row, once per wood
+        onServer(() -> {
+            for (int w = 0; w < woods.size(); w++) {
+                for (int k = 0; k < kinds.length; k++) {
+                    BlockState state = betterminecraft.furniture.Furniture.block(woods.get(w), kinds[k]).defaultBlockState();
+                    set(lab.offset(k * 2, 0, -w), state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
+                        ? state.setValue(BlockStateProperties.HORIZONTAL_FACING, net.minecraft.core.Direction.SOUTH) : state);
+                }
+            }
+            return null;
+        });
+        view("furniture-front", 5, 1.4, 4.5, 6, 0.3, 0);
+        view("furniture-front-right", 12, 1.4, 4.5, 12.5, 0.3, 0);
+        view("furniture-all", 8.5, 7, 6, 8.5, 0, -5);
+        check(onServer(() -> {
+            for (String wood : woods) {
+                for (betterminecraft.furniture.Furniture.Kind kind : kinds) {
+                    net.minecraft.resources.Identifier id = Compat.modId(betterminecraft.furniture.Furniture.id(wood, kind));
+                    if (!client.getSingleplayerServer().getRecipeManager().byKey(net.minecraft.resources.ResourceKey.create(
+                            net.minecraft.core.registries.Registries.RECIPE, id)).isPresent()) {
+                        System.out.println("PLAYTEST no recipe for " + id);
+                        return false;
+                    }
+                    if (!betterminecraft.furniture.Furniture.block(wood, kind).defaultBlockState().is(net.minecraft.tags.BlockTags.MINEABLE_WITH_AXE)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }), "everything can be crafted, and an axe is the right tool");
+    }
+
+    private Item furnitureItem(String wood, betterminecraft.furniture.Furniture.Kind kind) {
+        return betterminecraft.furniture.Furniture.block(wood, kind).asItem();
+    }
+
+    private void wardrobe() throws Exception {
+        betterminecraft.furniture.Furniture.Kind kind = betterminecraft.furniture.Furniture.Kind.WARDROBE;
+        platform(12, -8, 8, -6, 8, Blocks.SMOOTH_STONE);
+        // Two on two of one wood become one piece
+        for (int x = 0; x <= 1; x++) {
+            for (int y = 0; y <= 1; y++) {
+                placeByHand(new ItemStack(furnitureItem("spruce", kind)), x, y, 0, 180);
+            }
+        }
+        placeByHand(new ItemStack(furnitureItem("birch", kind)), 3, 0, 0, 180);
+        for (int x = -4; x <= -2; x++) {
+            placeByHand(new ItemStack(furnitureItem("oak", betterminecraft.furniture.Furniture.Kind.DINING_TABLE)), x, 0, 0, 180);
+        }
+        BlockPos pos = lab;
+        check(onServer(() -> {
+            BlockState state = Compat.level(player()).getBlockState(pos);
+            return state.getValue(BlockStateProperties.HORIZONTAL_FACING) == net.minecraft.core.Direction.SOUTH && state.getValue(BlockStateProperties.UP);
+        }), "a wardrobe faces the player and joins the one above");
+        check(property(lab.offset(-3, 0, 0), BlockStateProperties.EAST) && property(lab.offset(-3, 0, 0), BlockStateProperties.WEST), "tables join");
+        clear();
+        Item[] things = {Items.DIAMOND_CHESTPLATE, Items.IRON_HELMET, Items.BREAD, Items.OAK_LOG, Items.DIAMOND, Items.BOOK, Items.TORCH, Items.GOLDEN_APPLE,
+            Items.CHEST, Items.EMERALD};
+        for (int i = 0; i < things.length; i++) {
+            put(9 + i, new ItemStack(things[i], Math.min(3, new ItemStack(things[i]).getMaxStackSize())));
+        }
+        select(0);
+        face(0.5, 0, 2.5, 180);
+        pause(300);
+        clickBlock(pos);
+        waitFor("the wardrobe", 10, () -> title().equals("Spruce Wardrobe"));
+        for (int i = 0; i < things.length; i++) {
+            click(54 + i, 0, "QUICK_MOVE");
+        }
+        check(count(null) == 0, "it takes things");
+        check(property(pos, BlockStateProperties.OPEN), "its door is open");
+        screenshot("wardrobe-window");
+        close();
+        waitFor("the closed door", 10, () -> !property(pos, BlockStateProperties.OPEN));
+        check(onClient(() -> client.level.getBlockEntity(pos) instanceof betterminecraft.furniture.WardrobeContents contents
+            && contents.visible().size() == betterminecraft.furniture.WardrobeContents.VISIBLE), "the client knows what is inside");
+        onServer(() -> {
+            for (int i = 0; i < 9; i++) {
+                chest(lab.offset(1, 0, 0)).setItem(i, new ItemStack(things[(i * 3 + 1) % things.length]));
+                chest(lab.offset(0, 1, 0)).setItem(i, new ItemStack(Items.LEATHER_BOOTS));
+                chest(lab.offset(1, 1, 0)).setItem(i, new ItemStack(new Item[] {Items.STICK, Items.SHIELD, Items.IRON_SWORD, Items.LANTERN, Items.BOW,
+                    Items.APPLE, Items.CAKE, Items.PAINTING, Items.BUCKET}[i]));
+            }
+            return null;
+        });
+        view("wardrobes", 1.6, 0.2, 3.4, 1, 1, 0);
+        view("wardrobe-close", 0.5, -0.8, 2.2, 0.5, 0.5, 0);
+        onServer(() -> {
+            Compat.level(player()).setBlock(pos, Compat.level(player()).getBlockState(pos).setValue(BlockStateProperties.OPEN, true), 3);
+            return null;
+        });
+        view("wardrobe-open", 1, 0, 3, 1, 1, 0);
+        view("tables-joined", -2.5, 0.6, 3.5, -2.5, 0.5, 0);
+        onServer(() -> {
+            player().gameMode.destroyBlock(pos);
+            return null;
+        });
+        pause(500);
+        check(lying(furnitureItem("spruce", kind)) == 1 && lying(Items.DIAMOND_CHESTPLATE) == 1 && lying(Items.EMERALD) == 3, "breaking it drops everything");
+    }
+
+    // --- vehicles
+
+    private <T extends net.minecraft.world.entity.Entity> T nearest(Class<T> type) {
+        java.util.List<T> found = Compat.level(player()).getEntitiesOfClass(type, player().getBoundingBox().inflate(60));
+        return found.isEmpty() ? null : found.get(0);
+    }
+
+    private void camera(net.minecraft.client.CameraType type) throws Exception {
+        onClient(() -> {
+            client.options.setCameraType(type);
+            return null;
+        });
+        pause(400);
+    }
+
+    private void helicopter() throws Exception {
+        console("gamerule minecraft:advance_time false");
+        console("time set noon");
+        platform(50, -14, 14, -14, 14, Blocks.SMOOTH_STONE);
+        earn(1_000_000_00L);
+        long before = balance();
+        open("shop");
+        click(5, 0, "PICKUP");
+        waitFor("the electricity page", 10, () -> title().equals("Electricity"));
+        click(7, 0, "PICKUP");
+        click(8, 0, "PICKUP");
+        screenshot("vehicles-shop");
+        close();
+        check(before - balance() == betterminecraft.vehicle.ElectricVehicle.Kind.HELICOPTER.cents + betterminecraft.vehicle.ElectricVehicle.Kind.BOAT.cents,
+            "both vehicles are sold there");
+        select(0);
+        face(0.5, 0, 0.5, 180);
+        aim(55);
+        use();
+        pause(500);
+        check(onServer(() -> nearest(betterminecraft.vehicle.Helicopter.class) == null), "there must be room for it");
+        aim(28);
+        use();
+        waitFor("a helicopter", 5, () -> onServer(() -> nearest(betterminecraft.vehicle.Helicopter.class) != null));
+        betterminecraft.vehicle.Helicopter helicopter = onServer(() -> nearest(betterminecraft.vehicle.Helicopter.class));
+        view("helicopter-side", helicopter.getX() - lab.getX() + 5.5, 1.2, helicopter.getZ() - lab.getZ() + 2.5, helicopter.getX() - lab.getX(), 1.2, helicopter.getZ() - lab.getZ());
+        view("helicopter-front", helicopter.getX() - lab.getX() - 2.5, 0.8, helicopter.getZ() - lab.getZ() - 5, helicopter.getX() - lab.getX(), 1.2, helicopter.getZ() - lab.getZ());
+
+        // Charged by a battery station
+        place(Machine.LARGE_BATTERY, 4, 0, 0, 400_000);
+        BlockPos station = place(Machine.CHARGER, 3, 0, 0, 0);
+        waitFor("the battery station", 20, () -> onServer(helicopter::energy) >= 4000);
+        onServer(() -> {
+            grid().toggle(device(station));
+            return null;
+        });
+        pause(1500);
+        onServer(() -> {
+            helicopter.setEnergy(0);
+            Compat.abilities(player()).flying = false;
+            Compat.abilities(player()).mayfly = false;
+            player().onUpdateAbilities();
+            return null;
+        });
+        clear();
+        face(helicopter.getX() - lab.getX() + 2, 0, helicopter.getZ() - lab.getZ(), 90);
+        pause(500);
+        put(9, PowerItems.createPortable(10_000));
+        ride(helicopter);
+        check(onServer(helicopter::energy) > 9_900 && onServer(() -> PowerItems.energy(Compat.inventory(player()).getItem(9))) == 0, "it takes the energy of portable batteries");
+        pause(2500);
+        screenshot("helicopter-cockpit");
+        camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        screenshot("helicopter-rotor");
+        double ground = onServer(helicopter::getY);
+        hold(client.options.keyJump, 2500);
+        double high = onServer(helicopter::getY);
+        check(high - ground > 10, "Space flies up, " + (high - ground));
+        pause(1200);
+        double hover = onServer(helicopter::getY);
+        pause(1000);
+        check(Math.abs(onServer(helicopter::getY) - hover) < 0.5, "it hovers");
+        net.minecraft.world.phys.Vec3 start = onServer(helicopter::position);
+        onClient(() -> {
+            client.options.keyUp.setDown(true);
+            client.options.keyLeft.setDown(true);
+            return null;
+        });
+        pause(1500);
+        screenshot("helicopter-turning");
+        onClient(() -> {
+            client.options.keyLeft.setDown(false);
+            return null;
+        });
+        pause(1500);
+        screenshot("helicopter-flying");
+        onClient(() -> {
+            client.options.keyUp.setDown(false);
+            return null;
+        });
+        double far = onServer(helicopter::position).distanceTo(start);
+        check(far > 15, "W flies ahead, " + far);
+        check(Math.abs(net.minecraft.util.Mth.wrapDegrees(onServer(helicopter::getYRot) - 180)) > 40, "A turns it");
+        check(onServer(() -> client.getSingleplayerServer().getPlayerList().getPlayers().size()) == 1 && onServer(() -> player().getVehicle() == helicopter), "nobody is thrown out");
+        long energy = onServer(helicopter::energy);
+        check(energy < 10_000 && energy > 8_500, "it uses energy, " + energy);
+        hold(client.options.keyShift, 500);
+        pause(300);
+        check(onServer(() -> player().getVehicle() == helicopter), "Shift does not throw anybody out in the air");
+        camera(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+        screenshot("helicopter-outside");
+        camera(net.minecraft.client.CameraType.FIRST_PERSON);
+        // Back over the platform, and down
+        onServer(() -> {
+            console0("tp @e[type=bmm:helicopter] " + (lab.getX() + 0.5) + " " + (lab.getY() + 6) + " " + (lab.getZ() + 5.5));
+            return null;
+        });
+        pause(500);
+        onClient(() -> {
+            client.options.keyShift.setDown(true);
+            return null;
+        });
+        waitFor("the landing", 20, () -> onServer(() -> player().getVehicle() == null));
+        onClient(() -> {
+            client.options.keyShift.setDown(false);
+            return null;
+        });
+        check(onServer(() -> player().getHealth()) == 20 && Math.abs(onServer(() -> player().getY()) - lab.getY()) < 1.1, "holding Shift lands and gets out unhurt");
+        // Empty in the air. The game lets nobody in again for three seconds
+        pause(3500);
+        ride(helicopter);
+        pause(2000);
+        hold(client.options.keyJump, 1500);
+        onServer(() -> {
+            helicopter.setEnergy(0);
+            return null;
+        });
+        waitFor("a soft landing", 30, () -> onServer(() -> helicopter.getY() - lab.getY() < 0.1));
+        check(onServer(() -> player().getHealth()) == 20, "an empty battery is not deadly");
+        pause(700);
+        hold(client.options.keyShift, 500);
+        waitFor("getting out", 10, () -> onServer(() -> player().getVehicle() == null));
+        // Picking it up
+        onServer(() -> {
+            helicopter.setEnergy(1234);
+            for (int i = 0; i < 6 && !helicopter.isRemoved(); i++) {
+                helicopter.hurtServer((net.minecraft.server.level.ServerLevel) Compat.level(player()), Compat.level(player()).damageSources().playerAttack(player()), 1);
+            }
+            return null;
+        });
+        waitFor("the item", 10, () -> countAll(betterminecraft.vehicle.Vehicles.item(betterminecraft.vehicle.ElectricVehicle.Kind.HELICOPTER))
+            + lying(betterminecraft.vehicle.Vehicles.item(betterminecraft.vehicle.ElectricVehicle.Kind.HELICOPTER)) == 1);
+        clear();
+    }
+
+    private void console0(String command) {
+        net.minecraft.server.MinecraftServer server = client.getSingleplayerServer();
+        server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
+    }
+
+    /** Right-clicks a vehicle. */
+    private void ride(net.minecraft.world.entity.Entity vehicle) throws Exception {
+        onClient(() -> {
+            net.minecraft.world.entity.Entity shown = client.level.getEntity(vehicle.getId());
+            client.gameMode.interact(client.player, shown, new net.minecraft.world.phys.EntityHitResult(shown), net.minecraft.world.InteractionHand.MAIN_HAND);
+            return null;
+        });
+        waitFor("getting in", 5, () -> onServer(() -> player().getVehicle() == vehicle) && onClient(() -> client.player.getVehicle() != null));
+    }
+
+    private void boat() throws Exception {
+        onServer(() -> { // a pool
+            lab = lab.above(30);
+            for (int x = -5; x <= 5; x++) {
+                for (int z = -40; z <= 5; z++) {
+                    set(lab.offset(x, -2, z), Blocks.SMOOTH_STONE.defaultBlockState());
+                    set(lab.offset(x, -1, z), Math.abs(x) == 5 || z == 5 || z == -40 ? Blocks.SMOOTH_STONE.defaultBlockState() : Blocks.WATER.defaultBlockState());
+                }
+            }
+            return null;
+        });
+        clear();
+        put(0, betterminecraft.vehicle.Vehicles.create(betterminecraft.vehicle.ElectricVehicle.Kind.BOAT, 5_000));
+        select(0);
+        face(0.5, 0, 5.5, 180);
+        aim(40);
+        pause(600);
+        use();
+        waitFor("a boat", 5, () -> onServer(() -> nearest(betterminecraft.vehicle.ElectricBoat.class) != null));
+        betterminecraft.vehicle.ElectricBoat boat = onServer(() -> nearest(betterminecraft.vehicle.ElectricBoat.class));
+        check(onServer(boat::energy) == 5_000 && count(null) == 0, "the energy moves into the boat");
+        pause(1200);
+        view("boat-side", boat.getX() - lab.getX() + 3.6, 0.3, boat.getZ() - lab.getZ() + 2.5, boat.getX() - lab.getX(), 0.2, boat.getZ() - lab.getZ());
+        view("boat-front", boat.getX() - lab.getX() - 2.2, 0.4, boat.getZ() - lab.getZ() - 4, boat.getX() - lab.getX(), 0.2, boat.getZ() - lab.getZ());
+        ride(boat);
+        pause(500);
+        screenshot("boat-inside");
+        camera(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
+        double from = onServer(boat::getZ);
+        hold(client.options.keyUp, 1500);
+        screenshot("boat-drives");
+        double fast = from - onServer(boat::getZ);
+        waitFor("energy to be used", 5, () -> onServer(boat::energy) < 5_000);
+        pause(1500);
+        onServer(() -> {
+            boat.setEnergy(0);
+            return null;
+        });
+        pause(300);
+        double middle = onServer(boat::getZ);
+        hold(client.options.keyUp, 1500);
+        double slow = middle - onServer(boat::getZ);
+        System.out.println("PLAYTEST boat: " + fast + " blocks with energy, " + slow + " without");
+        check(fast > 2 * slow && slow > 1, "the motor makes it fast");
+        camera(net.minecraft.client.CameraType.FIRST_PERSON);
+        hold(client.options.keyShift, 500);
+        waitFor("getting out", 10, () -> onServer(() -> player().getVehicle() == null));
+        rejoin();
+        check(onServer(() -> nearest(betterminecraft.vehicle.ElectricBoat.class) != null), "it is saved with the world");
+    }
+
+    // --- extra slots
+
+    private betterminecraft.inventory.ExtraSlots extra() {
+        return betterminecraft.inventory.ExtraSlots.of(player());
+    }
+
+    /** In the main inventory and the extra slots, on both sides. */
+    private int countAll(Item item) throws Exception {
+        pause(300);
+        int main = count(item);
+        int server = onServer(() -> extra().getItems().stream().filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum());
+        int shown = onClient(() -> betterminecraft.inventory.ExtraSlots.of(client.player).getItems().stream()
+            .filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum());
+        check(server == shown, "client shows " + shown + " x " + item + " in the extra slots, server has " + server);
+        return main + server;
+    }
+
+    private void extraSlots() throws Exception {
+        platform(30, -6, 6, -6, 6, Blocks.SMOOTH_STONE);
+        earn(400_000_00L);
+        long before = balance();
+        open("shop");
+        screenshot("shop-start");
+        click(13, 0, "PICKUP");
+        waitFor("the page", 10, () -> title().equals("Extra Inventory"));
+        click(20, 0, "PICKUP");
+        check(balance() == before, "columns are bought in order");
+        click(19, 0, "PICKUP");
+        click(19, 0, "PICKUP");
+        check(balance() == before - 50_000_00L && onServer(() -> extra().columns()) == 1, "the first one costs $50,000, once");
+        click(20, 0, "PICKUP");
+        click(21, 0, "PICKUP");
+        check(balance() == before - 300_000_00L, "then $100,000 and $150,000");
+        click(23, 0, "PICKUP");
+        check(onServer(() -> extra().columns()) == 3 && onClient(() -> betterminecraft.inventory.ExtraSlots.of(client.player).columns()) == 3, "both sides know");
+        pause(600);
+        screenshot("slots-page");
+        close();
+
+        // A full inventory
+        for (int i = 0; i < 36; i++) {
+            put(i, new ItemStack(Items.DIRT, 64));
+        }
+        onServer(() -> {
+            Compat.inventory(player()).add(new ItemStack(Items.DIAMOND, 40));
+            Compat.inventory(player()).add(new ItemStack(Items.DIAMOND, 40));
+            Compat.inventory(player()).add(new ItemStack(Items.IRON_PICKAXE));
+            return null;
+        });
+        check(countAll(Items.DIAMOND) == 80 && countAll(Items.IRON_PICKAXE) == 1, "what does not fit goes to the extra slots");
+        onClient(() -> {
+            client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player));
+            return null;
+        });
+        pause(800);
+        screenshot("slots-inventory");
+        // 46 is the first extra slot; to the hand and into another one
+        click(46, 0, "PICKUP");
+        click(46 + 26, 0, "PICKUP");
+        check(countAll(Items.DIAMOND) == 80 && onServer(() -> extra().getItem(26).getItem()) == Items.DIAMOND, "they work like all others");
+        click(46 + 26, 0, "PICKUP");
+        click(46 + 27, 0, "PICKUP");
+        check(onServer(() -> extra().getItem(27).isEmpty()), "but only those that were bought");
+        click(46 + 26, 0, "PICKUP");
+        click(46 + 26, 0, "QUICK_MOVE");
+        check(countAll(Items.DIAMOND) == 80, "nothing doubles");
+        close();
+
+        // Windows of blocks
+        onServer(() -> {
+            set(lab.offset(2, 0, 0), Blocks.CHEST.defaultBlockState());
+            set(lab.offset(3, 0, 2), Blocks.CRAFTING_TABLE.defaultBlockState());
+            chest(lab.offset(2, 0, 0)).setItem(0, new ItemStack(Items.EMERALD, 64));
+            chest(lab.offset(2, 0, 0)).setItem(1, new ItemStack(Items.EMERALD, 64));
+            return null;
+        });
+        face(2.5, 0, 2.5, 180);
+        select(0);
+        clickBlock(lab.offset(2, 0, 0));
+        waitFor("the chest", 10, () -> client.player.containerMenu.containerId != 0);
+        click(0, 0, "QUICK_MOVE");
+        click(1, 0, "QUICK_MOVE");
+        check(countAll(Items.EMERALD) == 128 && onServer(() -> chest(lab.offset(2, 0, 0)).isEmpty()), "shift-click fills the extra slots");
+        pause(500);
+        screenshot("slots-chest");
+        int emeralds = 27 + 36 + onServer(() -> {
+            for (int i = 0; i < 27; i++) {
+                if (extra().getItem(i).getItem() == Items.EMERALD) {
+                    return i;
+                }
+            }
+            return -1;
+        });
+        click(emeralds, 0, "QUICK_MOVE");
+        check(countAll(Items.EMERALD) == 64 && onServer(() -> chest(lab.offset(2, 0, 0)).getItem(0).getCount()) == 64, "and empties them");
+        close();
+        put(9, ItemStack.EMPTY);
+        clickBlock(lab.offset(2, 0, 0));
+        waitFor("the chest", 10, () -> client.player.containerMenu.containerId != 0);
+        click(0, 0, "QUICK_MOVE");
+        check(onServer(() -> Compat.inventory(player()).getItem(9).getItem()) == Items.EMERALD, "the normal inventory comes first");
+        close();
+        clickBlock(lab.offset(3, 0, 2));
+        waitFor("the crafting table", 10, () -> client.player.containerMenu.containerId != 0);
+        pause(500);
+        screenshot("slots-crafting");
+        close();
+        put(10, ItemStack.EMPTY);
+
+        // Kept over a restart, dropped by a death
+        rejoin();
+        check(countAll(Items.DIAMOND) == 80 && onServer(() -> extra().columns()) == 3 && onClient(() -> betterminecraft.inventory.ExtraSlots.of(client.player).columns()) == 3,
+            "they are saved");
+        die();
+        check(countAll(Items.DIAMOND) == 0, "a death empties them");
+        check(lying(Items.DIAMOND) == 80, "and drops what was in them, " + lying(Items.DIAMOND));
+        check(onServer(() -> extra().columns()) == 3 && onClient(() -> betterminecraft.inventory.ExtraSlots.of(client.player).columns()) == 3, "but not the slots");
+        console("gamerule minecraft:keep_inventory true");
+        clear();
+        onServer(() -> {
+            extra().insert(new ItemStack(Items.EMERALD, 5));
+            return null;
+        });
+        die();
+        check(countAll(Items.EMERALD) == 5, "keepInventory keeps them");
+        console("clear @a minecraft:emerald");
+        check(countAll(Items.EMERALD) == 0, "/clear clears them");
+        console("gamerule minecraft:keep_inventory false");
+    }
+
+    private void die() throws Exception {
+        onServer(() -> {
+            Compat.abilities(player()).invulnerable = false;
+            player().hurtServer((net.minecraft.server.level.ServerLevel) Compat.level(player()), Compat.level(player()).damageSources().genericKill(), Float.MAX_VALUE);
+            return null;
+        });
+        waitFor("the death", 10, () -> client.gui.screen() instanceof net.minecraft.client.gui.screens.DeathScreen);
+        pause(500);
+        onClient(() -> {
+            client.player.respawn();
+            client.gui.setScreen(null);
+            return null;
+        });
+        waitFor("a new life", 20, () -> client.player.isAlive() && onServer(() -> player().isAlive()));
+        pause(1500);
     }
 
     private void thirdPerson(boolean on) throws Exception {

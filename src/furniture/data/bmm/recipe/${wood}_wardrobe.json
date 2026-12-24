@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_wardrobe",
+ "key": {
+  "C": "minecraft:chest",
+  "G": "minecraft:glass_pane",
+  "P": "minecraft:${wood}_planks"
+ },
+ "pattern": [
+  "PGP",
+  "PCP",
+  "PGP"
+ ],
+ "result": {
+  "id": "bmm:${wood}_wardrobe"
+ }
+}

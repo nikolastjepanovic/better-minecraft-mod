@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "bmm:block/${wood}_nightstand"
+  },
+  "facing=east": {
+   "model": "bmm:block/${wood}_nightstand",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "bmm:block/${wood}_nightstand",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "bmm:block/${wood}_nightstand",
+   "y": 270
+  }
+ }
+}

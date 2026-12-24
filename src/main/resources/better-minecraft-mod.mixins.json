@@ -3,11 +3,15 @@
   "package": "betterminecraft.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AbstractContainerMenuMixin",
     "AnvilMenuMixin",
     "BlocksMixin",
     "BredAnimalsTriggerMixin",
     "CommandsMixin",
+    "EntityTypesMixin",
     "GrindstoneMenuMixin",
+    "InventoryMenuMixin",
+    "InventoryMixin",
     "ItemsMixin",
     "LootTableTriggerMixin",
     "MinecraftServerMixin",
@@ -19,6 +23,11 @@
     "TameAnimalTriggerMixin"
   ],
   "client": [
+    "AbstractContainerScreenMixin",
+    "BlockEntityRenderersMixin",
+    "CameraMixin",
+    "EffectsInInventoryMixin",
+    "EntityRenderersMixin",
     "FirstPersonHandsAndItemsRendererMixin",
     "HudMixin",
     "HumanoidModelMixin",

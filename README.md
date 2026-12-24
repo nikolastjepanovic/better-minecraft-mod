@@ -4,7 +4,7 @@
 
 # Better Minecraft Mod
 
-**A survival economy for Minecraft: sell what you gather, buy what you need, save up for tools that dig 5x5 or cut down a whole tree, and build a power grid that mines, farms, defends your base, teleports you and lets you fly.**
+**A survival economy for Minecraft: sell what you gather, buy what you need, save up for tools that dig 5x5 or cut down a whole tree, build a power grid that mines, farms and defends your base, fly your own helicopter, and furnish your house.**
 
 Free and open source · Minecraft Java 26.4.1 and newer · Only needs Fabric Loader
 
@@ -16,7 +16,7 @@ Free and open source · Minecraft Java 26.4.1 and newer · Only needs Fabric Loa
 ![Minecraft](https://img.shields.io/badge/minecraft-26.4.1%20and%20newer-3C8527)
 ![Loader](https://img.shields.io/badge/loader-Fabric-DBB69B)
 
-**[Download](#download)** · [Installation](#installation) · [Commands](#commands) · [Super tools](#super-tools) · [Electricity](#electricity) · [Economy](#how-the-economy-works) · [Compatibility](#compatibility) · [License](#license)
+**[Download](#download)** · [Installation](#installation) · [Commands](#commands) · [Super tools](#super-tools) · [Electricity](#electricity) · [Furniture](#furniture) · [Economy](#how-the-economy-works) · [Compatibility](#compatibility) · [License](#license)
 
 | `/shop` | Super Tools | `/sell` |
 | --- | --- | --- |
@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.9.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.10.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.9.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.9.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.10.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.10.0.jar`
 
 ## Installation
 
@@ -151,7 +151,7 @@ For comparison: with five different markets kept busy, a player earns a little u
 
 ![The electricity page of the shop](docs/machines.png)
 
-Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then on build that machine there from your own materials. Nothing can be made in a crafting table. Energy is measured in E.
+Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then on build that machine there from your own materials. Nothing electric can be made in a crafting table. Energy is measured in E.
 
 | Produces | Blueprint | |
 | --- | --- | --- |
@@ -168,7 +168,7 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 | --- | --- | --- |
 | Small / Medium / Large Battery | $5,000 / $20,000 / $60,000 (blueprint) | 10,000 / 100,000 / 1,000,000 E |
 | Power Vault | $250,000 (blueprint) | 21,600,000 E, as much as 40 double chests of portable batteries |
-| Battery Station | $25,000 (blueprint) | Charges portable batteries, weapons and suits in the chests beside it, or empties batteries into the network |
+| Battery Station | $25,000 (blueprint) | Charges portable batteries, weapons and suits in the chests beside it and vehicles within 6 blocks, or empties batteries into the network |
 | Portable Battery | $1,500, ready-made | 10,000 E in your inventory. Fill and empty it in the window of a battery |
 | Power Conduit | $25, ready-made | A thin cable. Machines side by side need none |
 | Wireless Hub | $25,000 (blueprint) | Powers everything within 16 blocks, without cables. Hubs reach each other over 64 blocks |
@@ -179,6 +179,9 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 | --- | --- | --- |
 | Grid Exporter | $2,500 | Sells electricity. The price falls the more you sell, like any market |
 | Electric Lamp | $100, ready-made | 1 E per second |
+| Street Light | $1,500, ready-made | 3 E per second at night. 8 blocks high, with an arm over the street |
+| Double Street Light | $2,500, ready-made | 6 E per second at night, with an arm on both sides |
+| Park Light | $800, ready-made | 2 E per second at night. 5 blocks high, for paths and gardens |
 | Electric Furnace | $8,000 | 20 E per item, five times as fast as a furnace |
 | Auto Miner | $40,000 | 20 E per second. Every 10 seconds it has a chance to find the ore you chose |
 | Auto Farm | $30,000 | 20 E per second. Sows, grows and harvests the 9x9 field around it |
@@ -208,8 +211,22 @@ Buy the helmet ($60,000), chestplate ($120,000), leggings ($70,000) and boots ($
 
 **Drone.** $40,000 and ready to use. Stand on the ground and right-click: you see through its camera and fly with W, A, S and D, up with Space, down with Shift, and faster with the sprint key. Your body stays behind with the controller in its hands. Another right-click brings you back to it, from any distance. A full drone (40,000 E) flies for 66 minutes; charge it in the window of a battery, or sneak and right-click to fill it from the portable batteries in your inventory. The drone cannot be hurt, but it cannot fight, dig or pick up anything either. Your body can be attacked: the first hit ends the flight and hurts you, so leave it in a safe place. When the drone runs out of energy, it returns by itself.
 
+### Helicopter and boat
+
+Both are ready to use and only sold on the electricity page. Right-click the ground or the water to place one, right-click it to get in, and hit it a few times to pick it up again. It keeps its energy.
+
+| | Price | Battery | |
+| --- | --- | --- | --- |
+| Electric Helicopter | $350,000 | 200,000 E, 55 minutes | For two. Up with Space, down with Shift, W and S to fly, A and D to turn, faster with the sprint key |
+| Electric Boat | $25,000 | 40,000 E, 66 minutes | For two. Twice as fast as other boats, and slow without energy |
+
+- They take their energy from the portable batteries you carry, when you get in and when they run low. Or park them within 6 blocks of a Battery Station.
+- Hold Shift to land the helicopter. You get out once it stands, not in the air.
+- If its battery runs out, the helicopter sinks slowly and nobody is hurt.
+
 ### Good to know
 
+- **Street lights** go on at night by themselves. They count as one machine: connect the bottom block with conduits, or put a hub near it. Breaking any part gives the whole light back.
 - **Names and switches.** Right-click a machine to give it a name or to switch it off. The window of a hub lists everything around it, so you can switch it all from one place.
 - **Chests.** Furnaces, miners and farms put what they make into a chest next to them. A furnace takes its input from a chest on top.
 - **Breaking** a machine keeps its energy in the item. An explosion drops it with half.
@@ -219,6 +236,29 @@ Buy the helmet ($60,000), chestplate ($120,000), leggings ($70,000) and boots ($
 - If you remove the mod, its blocks and items disappear from the world. Run `/forceload remove all` first in each dimension with machines, so that their chunks can unload.
 
 A good start is one generator and a Grid Exporter, which pay for themselves in about 7 hours if you mine the coal. Solar panels need about 16 hours, an Auto Miner or Auto Farm about 30, and a reactor about 70.
+
+## Furniture
+
+Made in a crafting table, in every wood of the game, with the look of its planks and logs. The recipe book shows how.
+
+| | |
+| --- | --- |
+| Dining Table, Coffee Table | Grow together on all sides, to any size |
+| Farmhouse Table, Console Table | Get longer with those beside them |
+| Round Table, Desk, Nightstand, Kitchen Counter | Stand on their own, or as a row of counters |
+| Wardrobe | As much room as a double chest in one block, behind a glass door that shows what is inside. Put them beside and on top of each other for one large wardrobe |
+
+Hoppers work with wardrobes, as with chests. Every block keeps its own things.
+
+## Extra inventory
+
+`/shop` sells more inventory slots under **Extra Inventory**: six columns of nine, for $50,000, $100,000, $150,000, $250,000, $400,000 and $600,000. They are to the right of your inventory and of every other window with it.
+
+- What you pick up goes there when the rest is full, and Shift-click uses them as well.
+- After a death their contents drop like everything else, but the slots stay yours.
+- They need room on the screen. If the recipe book is open or the GUI scale is very large, some columns are hidden until there is room again; what is in them stays safe.
+- `/sell` and the shop only look at your normal inventory. In creative mode the extra slots are hidden.
+- Take everything out before you remove the mod.
 
 ## How the economy works
 

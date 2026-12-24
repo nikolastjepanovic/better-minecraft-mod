@@ -1,0 +1,99 @@
+{
+ "textures": {
+  "dark": "bmm:item/heli_blade",
+  "metal": "bmm:item/heli_metal",
+  "particle": "bmm:item/heli_blade"
+ },
+ "elements": [
+  {
+   "from": [7.6, 3.4, 7.5],
+   "to": [8.0, 12.6, 8.5],
+   "faces": {
+    "north": {
+     "texture": "#dark",
+     "uv": [8.0, 3.4, 8.4, 12.6]
+    },
+    "south": {
+     "texture": "#dark",
+     "uv": [7.6, 3.4, 8.0, 12.6]
+    },
+    "east": {
+     "texture": "#dark",
+     "uv": [7.5, 3.4, 8.5, 12.6]
+    },
+    "west": {
+     "texture": "#dark",
+     "uv": [7.5, 3.4, 8.5, 12.6]
+    },
+    "up": {
+     "texture": "#dark",
+     "uv": [7.6, 7.5, 8.0, 8.5]
+    },
+    "down": {
+     "texture": "#dark",
+     "uv": [7.6, 7.5, 8.0, 8.5]
+    }
+   }
+  },
+  {
+   "from": [7.6, 7.5, 3.4],
+   "to": [8.0, 8.5, 12.6],
+   "faces": {
+    "north": {
+     "texture": "#dark",
+     "uv": [8.0, 7.5, 8.4, 8.5]
+    },
+    "south": {
+     "texture": "#dark",
+     "uv": [7.6, 7.5, 8.0, 8.5]
+    },
+    "east": {
+     "texture": "#dark",
+     "uv": [3.4, 7.5, 12.6, 8.5]
+    },
+    "west": {
+     "texture": "#dark",
+     "uv": [3.4, 7.5, 12.6, 8.5]
+    },
+    "up": {
+     "texture": "#dark",
+     "uv": [7.6, 3.4, 8.0, 12.6]
+    },
+    "down": {
+     "texture": "#dark",
+     "uv": [7.6, 3.4, 8.0, 12.6]
+    }
+   }
+  },
+  {
+   "from": [7.2, 7.3, 7.3],
+   "to": [8.4, 8.7, 8.7],
+   "faces": {
+    "north": {
+     "texture": "#metal",
+     "uv": [7.6, 7.3, 8.8, 8.7]
+    },
+    "south": {
+     "texture": "#metal",
+     "uv": [7.2, 7.3, 8.4, 8.7]
+    },
+    "east": {
+     "texture": "#metal",
+     "uv": [7.3, 7.3, 8.7, 8.7]
+    },
+    "west": {
+     "texture": "#metal",
+     "uv": [7.3, 7.3, 8.7, 8.7]
+    },
+    "up": {
+     "texture": "#metal",
+     "uv": [7.2, 7.3, 8.4, 8.7]
+    },
+    "down": {
+     "texture": "#metal",
+     "uv": [7.2, 7.3, 8.4, 8.7]
+    }
+   }
+  }
+ ]
+}

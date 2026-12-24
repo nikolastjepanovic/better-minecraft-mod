@@ -3,6 +3,7 @@ package betterminecraft.power;
 import betterminecraft.Compat;
 import betterminecraft.shop.Goods;
 import betterminecraft.tools.SuperTool;
+import betterminecraft.vehicle.ElectricVehicle;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -16,6 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.vehicle.VehicleEntity;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
@@ -28,6 +30,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** The machines that work on what is around them: farm, magnet, repair station, turret and fence. */
 final class Field {
+    /** Blocks around a battery station in which it charges vehicles. */
+    private static final int PARKING = 6;
     private static final List<String> SEEDS = Arrays.asList("wheat_seeds", "carrot", "potato", "beetroot_seeds");
     private static final List<String> CROPS = Arrays.asList("wheat", "carrots", "potatoes", "beetroots");
     /** Dangerous only if you anger them. */
@@ -100,7 +104,10 @@ final class Field {
         if (!growing.isEmpty()) {
             BlockPos pos = growing.get(random.nextInt(growing.size()));
             BlockState state = level.getBlockState(pos);
-            CropBlock crop = (CropBlock) state.getBlock();
+            // Harvesting beside a crop that has too little light breaks it
+            if (!(state.getBlock() instanceof CropBlock crop)) {
+                return;
+            }
             for (int age = 0; !crop.isMaxAge(crop.getStateForAge(age)); age++) {
                 if (crop.getStateForAge(age) == state) {
                     level.setBlock(pos, crop.getStateForAge(age + 1), 2);
@@ -175,7 +182,29 @@ final class Field {
         if (!stack.isEmpty()) {
             PowerItems.add(stack, device.need);
             containers(level, device.pos).forEach(Container::setChanged);
+            return;
         }
+        ElectricVehicle vehicle = parked(level, device);
+        if (vehicle != null) {
+            vehicle.setEnergy(vehicle.energy() + device.need);
+        }
+    }
+
+    /** A vehicle near a battery station that is not full. */
+    private static ElectricVehicle parked(ServerLevel level, Device device) {
+        for (VehicleEntity vehicle : level.getEntitiesOfClass(VehicleEntity.class, new AABB(device.pos).inflate(PARKING))) {
+            if (vehicle instanceof ElectricVehicle electric && electric.energy() < electric.kind().capacity) {
+                return electric;
+            }
+        }
+        return null;
+    }
+
+    /** What a battery station could charge right now: first the things in the chests, then vehicles. */
+    static long missing(ServerLevel level, Device device) {
+        ItemStack stack = uncharged(level, device);
+        ElectricVehicle vehicle = stack.isEmpty() ? parked(level, device) : null;
+        return vehicle == null ? PowerItems.missing(stack) : vehicle.kind().capacity - vehicle.energy();
     }
 
     /** Takes energy out of the portable batteries in the chests. Returns how much. */

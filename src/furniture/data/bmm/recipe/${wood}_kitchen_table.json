@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_kitchen_table",
+ "key": {
+  "F": "minecraft:${wood}_fence",
+  "P": "minecraft:${wood}_planks",
+  "S": "minecraft:${wood}_slab"
+ },
+ "pattern": [
+  "PPP",
+  "F F",
+  "S S"
+ ],
+ "result": {
+  "id": "bmm:${wood}_kitchen_table"
+ }
+}

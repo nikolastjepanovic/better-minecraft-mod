@@ -1,15 +1,23 @@
 package betterminecraft;
 
 import betterminecraft.economy.PriceTable;
+import betterminecraft.furniture.Furniture;
 import betterminecraft.jobs.Job;
 import betterminecraft.jobs.JobTable;
 import betterminecraft.power.Machine;
 import betterminecraft.power.PowerItems;
 import betterminecraft.shop.Goods;
 import betterminecraft.shop.ShopCommands;
+import betterminecraft.vehicle.ElectricVehicle;
+import betterminecraft.vehicle.Vehicles;
+import com.google.gson.JsonParser;
 import com.mojang.brigadier.CommandDispatcher;
+import java.io.InputStream;
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import net.fabricmc.loader.api.entrypoint.PreLaunchEntrypoint;
 import net.minecraft.SharedConstants;
 import net.minecraft.advancements.triggers.BredAnimalsTrigger;
@@ -22,7 +30,17 @@ import net.minecraft.server.Bootstrap;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.ServerPlayerGameMode;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.PackResources;
+import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.PackRepository;
+import net.minecraft.server.packs.resources.IoSupplier;
+import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.GrindstoneMenu;
 import net.minecraft.world.item.Item;
@@ -43,6 +61,42 @@ public final class SelfTest implements PreLaunchEntrypoint {
             e.printStackTrace(System.out);
             System.out.println("SELFTEST FAILED");
             Runtime.getRuntime().halt(1);
+        }
+    }
+
+    /** Every kind in every wood has its files, and only refers to blocks and items that exist. */
+    private static void requireFurniture() throws Exception {
+        try (PackResources pack = ModResources.openFurniture()) {
+            Pattern reference = Pattern.compile("\"((?:minecraft|bmm):(?:block/)?[a-z_]+)\"");
+            for (String wood : Furniture.WOODS) {
+                for (Furniture.Kind kind : Furniture.Kind.values()) {
+                    String id = Furniture.id(wood, kind);
+                    if (!Compat.id(Furniture.block(wood, kind).asItem()).equals("bmm:" + id)) {
+                        throw new IllegalStateException(id + " is not registered");
+                    }
+                    for (String file : new String[] {"assets/blockstates/", "assets/items/", "data/recipe/", "data/loot_table/blocks/"}) {
+                        PackType type = file.startsWith("assets/") ? PackType.CLIENT_RESOURCES : PackType.SERVER_DATA;
+                        IoSupplier<InputStream> found = pack.getResource(type, Compat.modId(file.substring(file.indexOf('/') + 1) + id + ".json"));
+                        if (found == null) {
+                            throw new IllegalStateException(file + id + " is missing");
+                        }
+                        String text;
+                        try (InputStream in = found.get()) {
+                            text = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                        }
+                        JsonParser.parseString(text);
+                        if (file.equals("data/recipe/")) {
+                            Matcher item = reference.matcher(text);
+                            while (item.find()) {
+                                String name = item.group(1);
+                                if (!name.contains(":crafting") && !BuiltInRegistries.ITEM.containsKey(Identifier.parse(name))) {
+                                    throw new IllegalStateException("The recipe of " + id + " needs " + name + ", which does not exist");
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -73,6 +127,15 @@ public final class SelfTest implements PreLaunchEntrypoint {
         requireMixin(RepairItemRecipe.class);
         requireMixin(PackRepository.class);
         ModResources.open().close();
+        for (Class<?> changed : new Class<?>[] {AbstractContainerMenu.class, InventoryMenu.class, Inventory.class, Player.class, EntityTypes.class}) {
+            requireMixin(changed);
+        }
+        for (ElectricVehicle.Kind kind : ElectricVehicle.Kind.values()) {
+            if (!Compat.id(Vehicles.item(kind)).equals("bmm:" + kind.id)) {
+                throw new IllegalStateException(kind + " is not registered");
+            }
+        }
+        requireFurniture();
         if (!Files.exists(ModResources.folder().resolve("assets/bmm/textures/item/super_axe.png"))) {
             throw new IllegalStateException("The textures are missing");
         }

@@ -1,0 +1,176 @@
+{
+ "textures": {
+  "planks": "minecraft:block/${wood}_planks",
+  "log": "minecraft:block/${log}",
+  "particle": "minecraft:block/${wood}_planks",
+  "iron": "minecraft:block/iron_block",
+  "glass": "minecraft:block/glass"
+ },
+ "elements": [
+  {
+   "from": [0.0, 0.0, -1.4],
+   "to": [1.0, 16.0, 0.0],
+   "faces": {
+    "west": {
+     "texture": "#log",
+     "uv": [14.6, 0.0, 16.0, 16.0]
+    },
+    "east": {
+     "texture": "#log",
+     "uv": [0.0, 0.0, 1.4, 16.0]
+    },
+    "north": {
+     "texture": "#log",
+     "uv": [15.0, 0.0, 16.0, 16.0]
+    },
+    "south": {
+     "texture": "#log",
+     "uv": [0.0, 0.0, 1.0, 16.0]
+    },
+    "up": {
+     "texture": "#log",
+     "uv": [0.0, 0.0, 1.4, 1.0]
+    },
+    "down": {
+     "texture": "#log",
+     "uv": [0.0, 15.0, 1.4, 16.0]
+    }
+   }
+  },
+  {
+   "from": [0.0, 0.0, -16.0],
+   "to": [1.0, 16.0, -14.6],
+   "faces": {
+    "west": {
+     "texture": "#log",
+     "uv": [0.0, 0.0, 1.4, 16.0]
+    },
+    "east": {
+     "texture": "#log",
+     "uv": [14.6, 0.0, 16.0, 16.0]
+    },
+    "north": {
+     "texture": "#log",
+     "uv": [15.0, 0.0, 16.0, 16.0]
+    },
+    "south": {
+     "texture": "#log",
+     "uv": [0.0, 0.0, 1.0, 16.0]
+    },
+    "up": {
+     "texture": "#log",
+     "uv": [14.6, 0.0, 16.0, 1.0]
+    },
+    "down": {
+     "texture": "#log",
+     "uv": [14.6, 15.0, 16.0, 16.0]
+    }
+   }
+  },
+  {
+   "from": [-0.8, 5.6, -14.5],
+   "to": [-0.2, 10.4, -13.9],
+   "faces": {
+    "west": {
+     "texture": "#iron",
+     "uv": [1.5, 5.6, 2.1, 10.4]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [13.9, 5.6, 14.5, 10.4]
+    },
+    "north": {
+     "texture": "#iron",
+     "uv": [0.2, 5.6, 0.8, 10.4]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [15.2, 5.6, 15.8, 10.4]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [13.9, 15.2, 14.5, 15.8]
+    },
+    "down": {
+     "texture": "#iron",
+     "uv": [13.9, 0.2, 14.5, 0.8]
+    }
+   }
+  },
+  {
+   "from": [-0.2, 5.8, -14.5],
+   "to": [0.1, 6.4, -13.9],
+   "faces": {
+    "west": {
+     "texture": "#iron",
+     "uv": [1.5, 9.6, 2.1, 10.2]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [13.9, 9.6, 14.5, 10.2]
+    },
+    "north": {
+     "texture": "#iron",
+     "uv": [15.7, 9.6, 16.0, 10.2]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [15.7, 9.6, 16.0, 10.2]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [13.9, 15.7, 14.5, 16.0]
+    },
+    "down": {
+     "texture": "#iron",
+     "uv": [13.9, 15.7, 14.5, 16.0]
+    }
+   }
+  },
+  {
+   "from": [-0.2, 9.6, -14.5],
+   "to": [0.1, 10.2, -13.9],
+   "faces": {
+    "west": {
+     "texture": "#iron",
+     "uv": [1.5, 5.8, 2.1, 6.4]
+    },
+    "east": {
+     "texture": "#iron",
+     "uv": [13.9, 5.8, 14.5, 6.4]
+    },
+    "north": {
+     "texture": "#iron",
+     "uv": [15.7, 5.8, 16.0, 6.4]
+    },
+    "south": {
+     "texture": "#iron",
+     "uv": [15.7, 5.8, 16.0, 6.4]
+    },
+    "up": {
+     "texture": "#iron",
+     "uv": [13.9, 15.7, 14.5, 16.0]
+    },
+    "down": {
+     "texture": "#iron",
+     "uv": [13.9, 15.7, 14.5, 16.0]
+    }
+   }
+  },
+  {
+   "from": [0.4, 1.4, -14.6],
+   "to": [0.6, 14.6, -1.4],
+   "faces": {
+    "west": {
+     "texture": "#glass",
+     "uv": [1.4, 1.4, 14.6, 14.6]
+    },
+    "east": {
+     "texture": "#glass",
+     "uv": [1.4, 1.4, 14.6, 14.6]
+    }
+   }
+  }
+ ],
+ "parent": "minecraft:block/block"
+}

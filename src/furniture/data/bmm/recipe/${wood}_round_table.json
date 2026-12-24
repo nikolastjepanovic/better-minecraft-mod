@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_round_table",
+ "key": {
+  "F": "minecraft:${wood}_fence",
+  "S": "minecraft:${wood}_slab"
+ },
+ "pattern": [
+  "SSS",
+  " F ",
+  " S "
+ ],
+ "result": {
+  "id": "bmm:${wood}_round_table"
+ }
+}

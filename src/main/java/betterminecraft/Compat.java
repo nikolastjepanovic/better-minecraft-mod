@@ -150,6 +150,18 @@ public final class Compat {
         return properties;
     }
 
+    public static Block.Properties furnitureProperties(String name) {
+        Block.Properties properties = Block.Properties.of().strength(2, 3).noOcclusion().sound(net.minecraft.world.level.block.sounds.BlockSoundSets.WOOD);
+        properties.setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BLOCK, modId(name)));
+        return properties;
+    }
+
+    public static <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityType<T> registerBlockEntity(
+            String name, net.minecraft.world.level.block.entity.BlockEntityType.BlockEntitySupplier<T> maker, Block... blocks) {
+        return net.minecraft.core.Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, modId(name),
+            new net.minecraft.world.level.block.entity.BlockEntityType<>(maker, Set.of(blocks)));
+    }
+
     public static Item.Properties itemProperties(String name, boolean block) {
         Item.Properties properties = new Item.Properties();
         properties.setId(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM, modId(name)));

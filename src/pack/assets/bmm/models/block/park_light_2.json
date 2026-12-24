@@ -1,0 +1,78 @@
+{
+ "textures": {
+  "steel": "bmm:block/street_steel",
+  "dark": "bmm:block/street_dark",
+  "concrete": "bmm:block/street_concrete",
+  "head": "bmm:block/street_head",
+  "glass": "bmm:block/street_glass",
+  "particle": "bmm:block/street_steel"
+ },
+ "elements": [
+  {
+   "from": [5.6, 0.0, 7.0059],
+   "to": [10.4, 16.0, 8.9941],
+   "faces": {
+    "east": {
+     "texture": "#steel",
+     "uv": [7.0059, 0.0, 8.9941, 16.0]
+    },
+    "west": {
+     "texture": "#steel",
+     "uv": [7.0059, 0.0, 8.9941, 16.0]
+    }
+   }
+  },
+  {
+   "from": [7.0059, 0.004, 5.6],
+   "to": [8.9941, 15.996, 10.4],
+   "faces": {
+    "north": {
+     "texture": "#steel",
+     "uv": [7.0059, 0.004, 8.9941, 15.996]
+    },
+    "south": {
+     "texture": "#steel",
+     "uv": [7.0059, 0.004, 8.9941, 15.996]
+    }
+   }
+  },
+  {
+   "from": [5.6, 0.008, 7.0059],
+   "to": [10.4, 15.992, 8.9941],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [8.0, 8.0, 8.0]
+   },
+   "faces": {
+    "east": {
+     "texture": "#steel",
+     "uv": [7.0059, 0.008, 8.9941, 15.992]
+    },
+    "west": {
+     "texture": "#steel",
+     "uv": [7.0059, 0.008, 8.9941, 15.992]
+    }
+   }
+  },
+  {
+   "from": [7.0059, 0.012, 5.6],
+   "to": [8.9941, 15.988, 10.4],
+   "rotation": {
+    "angle": 45,
+    "axis": "y",
+    "origin": [8.0, 8.0, 8.0]
+   },
+   "faces": {
+    "north": {
+     "texture": "#steel",
+     "uv": [7.0059, 0.012, 8.9941, 15.988]
+    },
+    "south": {
+     "texture": "#steel",
+     "uv": [7.0059, 0.012, 8.9941, 15.988]
+    }
+   }
+  }
+ ]
+}

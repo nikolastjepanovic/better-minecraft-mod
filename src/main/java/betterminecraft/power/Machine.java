@@ -12,6 +12,12 @@ import java.util.Map;
  * Contains no Minecraft classes. The balance is checked by PowerPricesTest.
  */
 public enum Machine {
+    STREET_LIGHT("street_light", "Street Light", 0, 1500, "", "8 blocks high, with an arm over the street", "Switches itself on at night",
+        Machine.STREET_USE + " E per second while it shines"),
+    DOUBLE_STREET_LIGHT("double_street_light", "Double Street Light", 0, 2500, "", "8 blocks high, with an arm on both sides", "Switches itself on at night",
+        2 * Machine.STREET_USE + " E per second while it shines"),
+    PARK_LIGHT("park_light", "Park Light", 0, 800, "", "5 blocks high, for paths and gardens", "Switches itself on at night",
+        Machine.PARK_USE + " E per second while it shines"),
     CONDUIT("conduit", "Power Conduit", 0, 25, "", "Carries electricity between the blocks it touches"),
     LAMP("lamp", "Electric Lamp", 0, 100, "", "Shines while it has power: " + Machine.LAMP_USE + " E per second"),
     SHIELD("shield", "Energy Shield", 0, 250000, "diamond_block 8, obsidian 64, redstone_block 32, ender_eye 16",
@@ -77,6 +83,8 @@ public enum Machine {
         "Place one on every floor, above each other", "Jump to go up, sneak to go down", Machine.ELEVATOR_USE + " E per ride");
 
     static final int LAMP_USE = 1;
+    static final int STREET_USE = 3;
+    static final int PARK_USE = 2;
     static final int GENERATOR_POWER = 10;
     static final int SOLAR_POWER = 10;
     static final int WIND_MAX = 12;
@@ -169,6 +177,10 @@ public enum Machine {
         return !isThin();
     }
 
+    public boolean isStreetLight() {
+        return this == STREET_LIGHT || this == DOUBLE_STREET_LIGHT || this == PARK_LIGHT;
+    }
+
     /** A cable or fence with arms towards its neighbors, and no light. */
     public boolean isThin() {
         return this == CONDUIT || this == FENCE;
@@ -192,7 +204,7 @@ public enum Machine {
 
     /** Can be powered by a wireless link. */
     public boolean isLinkable() {
-        return this == LAMP || this == FURNACE || this == MINER || this == TELEPORTER || this == FARM || this == MAGNET
+        return this == LAMP || isStreetLight() || this == FURNACE || this == MINER || this == TELEPORTER || this == FARM || this == MAGNET
             || this == REPAIR || this == TURRET || this == ELEVATOR || this == SHIELD || this == RADAR;
     }
 

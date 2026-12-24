@@ -1,0 +1,214 @@
+{
+ "variants": {
+  "facing=north,lit=false,part=1": {
+   "model": "bmm:block/street_light_1"
+  },
+  "facing=north,lit=false,part=2": {
+   "model": "bmm:block/street_light_2"
+  },
+  "facing=north,lit=false,part=3": {
+   "model": "bmm:block/street_light_3"
+  },
+  "facing=north,lit=false,part=4": {
+   "model": "bmm:block/street_light_4"
+  },
+  "facing=north,lit=false,part=5": {
+   "model": "bmm:block/street_light_5"
+  },
+  "facing=north,lit=false,part=6": {
+   "model": "bmm:block/street_light_6"
+  },
+  "facing=north,lit=false,part=7": {
+   "model": "bmm:block/street_light_7"
+  },
+  "facing=north,lit=true,part=1": {
+   "model": "bmm:block/street_light_1"
+  },
+  "facing=north,lit=true,part=2": {
+   "model": "bmm:block/street_light_2"
+  },
+  "facing=north,lit=true,part=3": {
+   "model": "bmm:block/street_light_3"
+  },
+  "facing=north,lit=true,part=4": {
+   "model": "bmm:block/street_light_4"
+  },
+  "facing=north,lit=true,part=5": {
+   "model": "bmm:block/street_light_5"
+  },
+  "facing=north,lit=true,part=6": {
+   "model": "bmm:block/street_light_6"
+  },
+  "facing=north,lit=true,part=7": {
+   "model": "bmm:block/street_light_7_on"
+  },
+  "facing=east,lit=false,part=1": {
+   "model": "bmm:block/street_light_1",
+   "y": 90
+  },
+  "facing=east,lit=false,part=2": {
+   "model": "bmm:block/street_light_2",
+   "y": 90
+  },
+  "facing=east,lit=false,part=3": {
+   "model": "bmm:block/street_light_3",
+   "y": 90
+  },
+  "facing=east,lit=false,part=4": {
+   "model": "bmm:block/street_light_4",
+   "y": 90
+  },
+  "facing=east,lit=false,part=5": {
+   "model": "bmm:block/street_light_5",
+   "y": 90
+  },
+  "facing=east,lit=false,part=6": {
+   "model": "bmm:block/street_light_6",
+   "y": 90
+  },
+  "facing=east,lit=false,part=7": {
+   "model": "bmm:block/street_light_7",
+   "y": 90
+  },
+  "facing=east,lit=true,part=1": {
+   "model": "bmm:block/street_light_1",
+   "y": 90
+  },
+  "facing=east,lit=true,part=2": {
+   "model": "bmm:block/street_light_2",
+   "y": 90
+  },
+  "facing=east,lit=true,part=3": {
+   "model": "bmm:block/street_light_3",
+   "y": 90
+  },
+  "facing=east,lit=true,part=4": {
+   "model": "bmm:block/street_light_4",
+   "y": 90
+  },
+  "facing=east,lit=true,part=5": {
+   "model": "bmm:block/street_light_5",
+   "y": 90
+  },
+  "facing=east,lit=true,part=6": {
+   "model": "bmm:block/street_light_6",
+   "y": 90
+  },
+  "facing=east,lit=true,part=7": {
+   "model": "bmm:block/street_light_7_on",
+   "y": 90
+  },
+  "facing=south,lit=false,part=1": {
+   "model": "bmm:block/street_light_1",
+   "y": 180
+  },
+  "facing=south,lit=false,part=2": {
+   "model": "bmm:block/street_light_2",
+   "y": 180
+  },
+  "facing=south,lit=false,part=3": {
+   "model": "bmm:block/street_light_3",
+   "y": 180
+  },
+  "facing=south,lit=false,part=4": {
+   "model": "bmm:block/street_light_4",
+   "y": 180
+  },
+  "facing=south,lit=false,part=5": {
+   "model": "bmm:block/street_light_5",
+   "y": 180
+  },
+  "facing=south,lit=false,part=6": {
+   "model": "bmm:block/street_light_6",
+   "y": 180
+  },
+  "facing=south,lit=false,part=7": {
+   "model": "bmm:block/street_light_7",
+   "y": 180
+  },
+  "facing=south,lit=true,part=1": {
+   "model": "bmm:block/street_light_1",
+   "y": 180
+  },
+  "facing=south,lit=true,part=2": {
+   "model": "bmm:block/street_light_2",
+   "y": 180
+  },
+  "facing=south,lit=true,part=3": {
+   "model": "bmm:block/street_light_3",
+   "y": 180
+  },
+  "facing=south,lit=true,part=4": {
+   "model": "bmm:block/street_light_4",
+   "y": 180
+  },
+  "facing=south,lit=true,part=5": {
+   "model": "bmm:block/street_light_5",
+   "y": 180
+  },
+  "facing=south,lit=true,part=6": {
+   "model": "bmm:block/street_light_6",
+   "y": 180
+  },
+  "facing=south,lit=true,part=7": {
+   "model": "bmm:block/street_light_7_on",
+   "y": 180
+  },
+  "facing=west,lit=false,part=1": {
+   "model": "bmm:block/street_light_1",
+   "y": 270
+  },
+  "facing=west,lit=false,part=2": {
+   "model": "bmm:block/street_light_2",
+   "y": 270
+  },
+  "facing=west,lit=false,part=3": {
+   "model": "bmm:block/street_light_3",
+   "y": 270
+  },
+  "facing=west,lit=false,part=4": {
+   "model": "bmm:block/street_light_4",
+   "y": 270
+  },
+  "facing=west,lit=false,part=5": {
+   "model": "bmm:block/street_light_5",
+   "y": 270
+  },
+  "facing=west,lit=false,part=6": {
+   "model": "bmm:block/street_light_6",
+   "y": 270
+  },
+  "facing=west,lit=false,part=7": {
+   "model": "bmm:block/street_light_7",
+   "y": 270
+  },
+  "facing=west,lit=true,part=1": {
+   "model": "bmm:block/street_light_1",
+   "y": 270
+  },
+  "facing=west,lit=true,part=2": {
+   "model": "bmm:block/street_light_2",
+   "y": 270
+  },
+  "facing=west,lit=true,part=3": {
+   "model": "bmm:block/street_light_3",
+   "y": 270
+  },
+  "facing=west,lit=true,part=4": {
+   "model": "bmm:block/street_light_4",
+   "y": 270
+  },
+  "facing=west,lit=true,part=5": {
+   "model": "bmm:block/street_light_5",
+   "y": 270
+  },
+  "facing=west,lit=true,part=6": {
+   "model": "bmm:block/street_light_6",
+   "y": 270
+  },
+  "facing=west,lit=true,part=7": {
+   "model": "bmm:block/street_light_7_on",
+   "y": 270
+  }
+ }
+}

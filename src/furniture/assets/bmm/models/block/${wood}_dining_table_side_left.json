@@ -1,0 +1,32 @@
+{
+ "textures": {
+  "planks": "minecraft:block/${wood}_planks",
+  "log": "minecraft:block/${log}",
+  "particle": "minecraft:block/${wood}_planks"
+ },
+ "elements": [
+  {
+   "from": [0.0, 11.0, 1.7],
+   "to": [4.0, 13.5, 2.7],
+   "faces": {
+    "north": {
+     "texture": "#planks",
+     "uv": [12.0, 2.5, 16.0, 5.0]
+    },
+    "south": {
+     "texture": "#planks",
+     "uv": [0.0, 2.5, 4.0, 5.0]
+    },
+    "up": {
+     "texture": "#planks",
+     "uv": [0.0, 1.7, 4.0, 2.7]
+    },
+    "down": {
+     "texture": "#planks",
+     "uv": [0.0, 13.3, 4.0, 14.3]
+    }
+   }
+  }
+ ],
+ "parent": "minecraft:block/block"
+}

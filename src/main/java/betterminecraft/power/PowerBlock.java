@@ -66,7 +66,7 @@ public class PowerBlock extends Block {
         return use(level, pos, player);
     }
 
-    private InteractionResult use(Level level, BlockPos pos, Player player) {
+    InteractionResult use(Level level, BlockPos pos, Player player) {
         if (!machine.hasMenu()) {
             return InteractionResult.PASS;
         }

@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "bmm:block/double_street_light_0"
+  },
+  "facing=east": {
+   "model": "bmm:block/double_street_light_0",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "bmm:block/double_street_light_0",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "bmm:block/double_street_light_0",
+   "y": 270
+  }
+ }
+}

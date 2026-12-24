@@ -55,5 +55,15 @@
   "item.bmm.suit_chestplate": "Power Suit Chestplate",
   "item.bmm.suit_leggings": "Power Suit Leggings",
   "item.bmm.suit_boots": "Power Suit Boots",
-  "item.bmm.uranium_rod": "Uranium Rod"
+  "item.bmm.uranium_rod": "Uranium Rod",
+  "block.bmm.street_light": "Street Light",
+  "block.bmm.double_street_light": "Double Street Light",
+  "block.bmm.park_light": "Park Light",
+  "item.bmm.helicopter": "Electric Helicopter",
+  "item.bmm.electric_boat": "Electric Boat",
+  "entity.bmm.helicopter": "Electric Helicopter",
+  "entity.bmm.electric_boat": "Electric Boat",
+  "block.bmm.street_light_pole": "Street Light",
+  "block.bmm.double_street_light_pole": "Double Street Light",
+  "block.bmm.park_light_pole": "Park Light"
 }

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.10.0
+
+- **Street lights** on the electricity page: a tall one with one or two arms, and a lower one for parks. They go on at night and take electricity
+- **Electric Helicopter** ($350,000) for two and **Electric Boat** ($25,000), twice as fast as other boats. Charge them with portable batteries or beside a Battery Station
+- **Furniture** in every wood, made in a crafting table: dining, farmhouse, coffee, round and console tables, desks, nightstands and kitchen counters
+- **Wardrobes** hold as much as a double chest per block, show what is inside through the glass, and become one large piece beside and on top of each other
+- **Extra inventory:** up to 54 more slots for your inventory in `/shop`, from $50,000 for the first nine
+- Battery Stations also charge vehicles that stand within 6 blocks
+- Fixed a crash when a crop broke while the Auto Farm was harvesting beside it, for example because it had too little light
+
 ## 1.9.0
 
 - **Jobs** with `/jobs`: more than 700 of them in nine types: hunting, mining, farming, supplies, courier, exploring, travelling, building and challenges

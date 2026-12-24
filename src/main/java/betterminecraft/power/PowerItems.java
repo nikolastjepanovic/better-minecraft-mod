@@ -1,6 +1,10 @@
 package betterminecraft.power;
 
 import betterminecraft.Compat;
+import betterminecraft.furniture.Furniture;
+import betterminecraft.vehicle.ElectricVehicle;
+import betterminecraft.vehicle.VehicleItem;
+import betterminecraft.vehicle.Vehicles;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumMap;
@@ -9,6 +13,7 @@ import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -22,6 +27,7 @@ public final class PowerItems {
     private static final String REPULSOR = ";repulsor:";
     private static final String HOME = ";home:";
     private static final Map<Machine, PowerBlock> BLOCKS = new EnumMap<>(Machine.class);
+    private static final Map<Machine, Block> POLES = new EnumMap<>(Machine.class);
     private static final Map<Machine, Item> ITEMS = new EnumMap<>(Machine.class);
     private static final Map<EnergyWeapon.Kind, Item> WEAPONS = new EnumMap<>(EnergyWeapon.Kind.class);
     private static final Map<SuitPiece.Kind, Item> SUIT = new EnumMap<>(SuitPiece.Kind.class);
@@ -37,24 +43,36 @@ public final class PowerItems {
 
     public static void registerBlocks() {
         for (Machine machine : Machine.values()) {
-            Block.Properties properties = Compat.blockProperties(machine.id, machine.isThin(), machine == Machine.LAMP);
+            Block.Properties properties = Compat.blockProperties(machine.id, machine.isThin() || machine.isStreetLight(), machine == Machine.LAMP);
             PowerBlock block = machine == Machine.CONDUIT ? new PowerBlock.Conduit(machine, properties)
-                : machine == Machine.FENCE ? new PowerBlock.Fence(properties) : new PowerBlock(machine, properties);
-            Compat.register(machine.id, block);
-            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
-                Block.BLOCK_STATE_REGISTRY.add(state);
-                state.initCache();
-            }
+                : machine == Machine.FENCE ? new PowerBlock.Fence(properties)
+                : machine.isStreetLight() ? new StreetLight(machine, properties) : new PowerBlock(machine, properties);
+            register(machine.id, block);
             BLOCKS.put(machine, block);
+            if (machine.isStreetLight()) {
+                StreetLight.Pole pole = new StreetLight.Pole(machine, Compat.blockProperties(machine.id + "_pole", true, false)
+                    .noLootTable().lightLevel(state -> StreetLight.Pole.isLight(state) ? 15 : 0));
+                register(machine.id + "_pole", pole);
+                POLES.put(machine, pole);
+            }
         }
+        Furniture.registerBlocks();
         if (itemsWaiting) {
             registerItems();
         }
     }
 
+    private static void register(String name, Block block) {
+        Compat.register(name, block);
+        for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+            Block.BLOCK_STATE_REGISTRY.add(state);
+            state.initCache();
+        }
+    }
+
     public static void registerItems() {
         // Creating a block can make the game load its item list in the middle of registerBlocks
-        itemsWaiting = BLOCKS.size() < Machine.values().length;
+        itemsWaiting = !Furniture.isReady();
         if (itemsWaiting) {
             return;
         }
@@ -64,6 +82,8 @@ public final class PowerItems {
             item.registerBlocks(Item.BY_BLOCK, item);
             ITEMS.put(machine, item);
         }
+        Furniture.registerItems();
+        Vehicles.registerItems();
         portableBattery = new PortableBattery(Compat.itemProperties("portable_battery", false).stacksTo(1));
         Compat.register("portable_battery", portableBattery);
         returnRemote = new ReturnRemote(Compat.itemProperties("return_remote", false).stacksTo(1));
@@ -84,6 +104,11 @@ public final class PowerItems {
             Compat.register(kind.id, piece);
             SUIT.put(kind, piece);
         }
+    }
+
+    /** The upper part of a street light. */
+    static Block pole(Machine machine) {
+        return POLES.get(machine);
     }
 
     static PowerBlock block(Machine machine) {
@@ -140,6 +165,9 @@ public final class PowerItems {
         if (!stack.isEmpty() && stack.getItem() == drone) {
             return Drone.CAPACITY;
         }
+        if (!stack.isEmpty() && stack.getItem() instanceof VehicleItem) {
+            return ((VehicleItem) stack.getItem()).kind.capacity;
+        }
         return isPortable(stack) ? Machine.PORTABLE_CAPACITY
             : !stack.isEmpty() && stack.getItem() instanceof EnergyWeapon ? ((EnergyWeapon) stack.getItem()).kind.capacity : 0;
     }
@@ -162,6 +190,11 @@ public final class PowerItems {
             if (stack.getItem() == drone) {
                 lore.add(Compat.text(energy < Drone.USE ? "Hold it and sneak + right-click to put batteries in"
                     : "Flies for " + energy / Drone.USE / 60 + " minutes. Right-click to start", ChatFormatting.GRAY));
+            }
+            if (stack.getItem() instanceof VehicleItem) {
+                ElectricVehicle.Kind kind = ((VehicleItem) stack.getItem()).kind;
+                lore.add(Compat.text("Runs for " + kind.minutes(energy) + " minutes. Right-click the " + (kind == ElectricVehicle.Kind.BOAT ? "water" : "ground")
+                    + " to place it", ChatFormatting.GRAY));
             }
             Compat.icon(stack, null, lore);
         }
@@ -205,15 +238,20 @@ public final class PowerItems {
         charged(stack, energy(stack), repulsor);
     }
 
-    /** Whether the player has something to fly with: the chestplate of the suit, or a drone. */
+    /** Whether the player has something to fly with: the chestplate of the suit, a drone or a helicopter. */
     public static boolean canFly(Player player) {
         for (int slot = 0; slot < Compat.inventory(player).getContainerSize(); slot++) {
             ItemStack stack = Compat.inventory(player).getItem(slot);
-            if (hasRepulsor(stack) || !stack.isEmpty() && stack.getItem() == drone) {
+            if (hasRepulsor(stack) || !stack.isEmpty() && (stack.getItem() == drone || stack.getItem() == Vehicles.item(ElectricVehicle.Kind.HELICOPTER))) {
                 return true;
             }
         }
         return false;
+    }
+
+    /** Takes up to this much energy out of the portable batteries of a player. Returns how much it was. */
+    public static long takePortable(ServerPlayer player, long wanted) {
+        return PortableBattery.take(player, wanted);
     }
 
     /** How much energy fits into an item, with the weapon of the suit. */

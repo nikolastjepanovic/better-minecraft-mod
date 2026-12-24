@@ -1,5 +1,6 @@
 package betterminecraft;
 
+import betterminecraft.furniture.FurniturePack;
 import java.nio.file.Path;
 import java.util.Optional;
 import net.fabricmc.loader.api.FabricLoader;
@@ -20,7 +21,16 @@ public final class ModResources {
         return new PathPackResources(info, folder());
     }
 
+    /** Also a data pack, with the recipes. */
+    public static PackResources openFurniture() {
+        return new FurniturePack(folder("furniture"));
+    }
+
     static Path folder() {
-        return FabricLoader.getInstance().getModContainer(BetterMinecraftMod.ID).orElseThrow().findPath(FOLDER).orElseThrow();
+        return folder(FOLDER);
+    }
+
+    private static Path folder(String name) {
+        return FabricLoader.getInstance().getModContainer(BetterMinecraftMod.ID).orElseThrow().findPath(name).orElseThrow();
     }
 }

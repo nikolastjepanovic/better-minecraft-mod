@@ -1,0 +1,20 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_desk",
+ "key": {
+  "C": "minecraft:chest",
+  "F": "minecraft:${wood}_fence",
+  "I": "minecraft:iron_nugget",
+  "P": "minecraft:${wood}_planks",
+  "S": "minecraft:${wood}_slab"
+ },
+ "pattern": [
+  "SSS",
+  "CIF",
+  "P F"
+ ],
+ "result": {
+  "id": "bmm:${wood}_desk"
+ }
+}

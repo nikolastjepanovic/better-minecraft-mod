@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "bmm:block/${wood}_kitchen_counter"
+  },
+  "facing=east": {
+   "model": "bmm:block/${wood}_kitchen_counter",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "bmm:block/${wood}_kitchen_counter",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "bmm:block/${wood}_kitchen_counter",
+   "y": 270
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_console_table",
+ "key": {
+  "/": "minecraft:stick",
+  "S": "minecraft:${wood}_slab"
+ },
+ "pattern": [
+  "SSS",
+  "/ /",
+  "/S/"
+ ],
+ "result": {
+  "id": "bmm:${wood}_console_table"
+ }
+}

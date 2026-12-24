@@ -1,6 +1,7 @@
 package betterminecraft.mixin;
 
 import betterminecraft.client.DroneView;
+import betterminecraft.client.VehicleView;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -22,6 +23,11 @@ abstract class HudMixin {
             DroneView.drawDisplay(graphics, getFont());
             ci.cancel();
         }
+    }
+
+    @Inject(method = "extractHotbarAndDecorations", at = @At("TAIL"))
+    private void betterMinecraftMod$drawVehicle(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+        VehicleView.drawDisplay(graphics, getFont());
     }
 
     @Inject(method = {"extractCrosshair", "extractEffects"}, at = @At("HEAD"), cancellable = true)

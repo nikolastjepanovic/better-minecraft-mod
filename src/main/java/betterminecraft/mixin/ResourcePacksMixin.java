@@ -19,11 +19,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 abstract class ResourcePacksMixin {
     @Inject(method = "openAllSelected", at = @At("RETURN"), cancellable = true)
     private void betterMinecraftMod$addTextures(CallbackInfoReturnable<List<PackResources>> ci) {
+        List<PackResources> packs = new ArrayList<>(ci.getReturnValue());
+        packs.add(Math.min(1, packs.size()), ModResources.openFurniture());
         // Data packs use the same class
         if ((Object) this == Minecraft.getInstance().getResourcePackRepository()) {
-            List<PackResources> packs = new ArrayList<>(ci.getReturnValue());
             packs.add(Math.min(1, packs.size()), ModResources.open());
-            ci.setReturnValue(packs);
         }
+        ci.setReturnValue(packs);
     }
 }

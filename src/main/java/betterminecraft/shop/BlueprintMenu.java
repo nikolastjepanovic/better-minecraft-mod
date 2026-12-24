@@ -13,6 +13,8 @@ import betterminecraft.power.PowerGrid;
 import betterminecraft.power.PowerItems;
 import betterminecraft.power.Repulsor;
 import betterminecraft.power.SuitPiece;
+import betterminecraft.vehicle.ElectricVehicle;
+import betterminecraft.vehicle.Vehicles;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -28,6 +30,8 @@ import net.minecraft.world.item.Items;
 
 /** The electricity page of the shop: sells parts and blueprints, and builds machines from materials. */
 final class BlueprintMenu extends ButtonMenu {
+    private static final int HELICOPTER = 7;
+    private static final int BOAT = 8;
     private static final int PORTABLE = 12;
     private static final int ROD = 26;
     private static final int RAYGUN = 42;
@@ -40,6 +44,7 @@ final class BlueprintMenu extends ButtonMenu {
     private static final Map<Integer, Machine> OFFERS = new LinkedHashMap<>();
 
     static {
+        row(0, Machine.STREET_LIGHT, Machine.DOUBLE_STREET_LIGHT, Machine.PARK_LIGHT);
         row(9, Machine.CONDUIT, Machine.LAMP, Machine.FENCE);
         row(13, Machine.LINK, Machine.HUB, Machine.RELAY, Machine.SELLER, Machine.SCREEN);
         row(18, Machine.GENERATOR, Machine.BIOREACTOR, Machine.SOLAR, Machine.WIND, Machine.WATER, Machine.GEOTHERMAL, Machine.LIGHTNING, Machine.REACTOR);
@@ -68,6 +73,9 @@ final class BlueprintMenu extends ButtonMenu {
             open(() -> Screens.openShop(player, server, null));
         } else if (slot == PORTABLE) {
             buy(PowerItems.createPortable(0), Machine.PORTABLE_CENTS);
+        } else if (slot == HELICOPTER || slot == BOAT) {
+            ElectricVehicle.Kind kind = slot == BOAT ? ElectricVehicle.Kind.BOAT : ElectricVehicle.Kind.HELICOPTER;
+            buy(Vehicles.create(kind, 0), kind.cents);
         } else if (slot == DRONE) {
             buy(PowerItems.createDrone(0), Drone.CENTS);
         } else if (slot == RAYGUN || slot == STUNNER) {
@@ -78,7 +86,7 @@ final class BlueprintMenu extends ButtonMenu {
         } else if (slot == ROD) {
             int count = shift ? 16 : 1;
             buy(new ItemStack(PowerItems.uraniumRod(), count), count * Machine.ROD_CENTS);
-        } else if (slot >= SUIT) {
+        } else if (slot >= SUIT && slot < Screens.SIZE) {
             SuitPiece.Kind kind = SuitPiece.Kind.values()[slot - SUIT];
             buy(PowerItems.create(kind, 0), kind.cents);
         } else if (OFFERS.containsKey(slot)) {
@@ -163,6 +171,8 @@ final class BlueprintMenu extends ButtonMenu {
             gray("Holds " + PowerItems.format(Drone.CAPACITY) + ", enough for " + Drone.CAPACITY / Drone.USE / 60 + " minutes"),
             gray("Charge it in the window of a battery, or sneak and"), gray("right-click to put your portable batteries in"),
             Compat.text("Price: " + Money.format(Drone.CENTS), ChatFormatting.GOLD))));
+        slots.setItem(HELICOPTER, vehicle(ElectricVehicle.Kind.HELICOPTER, "Flies with a pilot and a passenger"));
+        slots.setItem(BOAT, vehicle(ElectricVehicle.Kind.BOAT, "Twice as fast as other boats, for two"));
         slots.setItem(RAYGUN, weapon(EnergyWeapon.Kind.RAYGUN, "Hits what you look at, up to " + EnergyWeapon.Kind.RAYGUN.range + " blocks away"));
         slots.setItem(STUNNER, weapon(EnergyWeapon.Kind.STUNNER, "Freezes what you look at for five seconds"));
         slots.setItem(ARROWS, Compat.icon(Compat.electricArrows(16), Compat.text("16 Electric Arrows", ChatFormatting.GREEN), java.util.Arrays.asList(
@@ -183,6 +193,14 @@ final class BlueprintMenu extends ButtonMenu {
         }
         slots.setItem(BACK, button(Items.OAK_DOOR, Compat.text("Back to the shop", ChatFormatting.AQUA)));
         slots.setItem(STATUS, button(Items.GOLD_INGOT, balance(), status));
+    }
+
+    private static ItemStack vehicle(ElectricVehicle.Kind kind, String what) {
+        return Compat.icon(Vehicles.create(kind, 0), null, java.util.Arrays.asList(gray(what),
+            gray("Holds " + PowerItems.format(kind.capacity) + ", enough for " + kind.minutes(kind.capacity) + " minutes"),
+            gray("Takes energy from the portable batteries you carry,"), gray("or park it beside a Battery Station"),
+            gray("Hit it a few times to pick it up"),
+            Compat.text("Price: " + Money.format(kind.cents), ChatFormatting.GOLD)));
     }
 
     private static ItemStack weapon(EnergyWeapon.Kind kind, String what) {

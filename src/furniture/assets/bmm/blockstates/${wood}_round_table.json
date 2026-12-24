@@ -1,0 +1,7 @@
+{
+ "variants": {
+  "": {
+   "model": "bmm:block/${wood}_round_table"
+  }
+ }
+}

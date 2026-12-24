@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_nightstand",
+ "key": {
+  "F": "minecraft:${wood}_fence",
+  "I": "minecraft:iron_nugget",
+  "P": "minecraft:${wood}_planks",
+  "S": "minecraft:${wood}_slab"
+ },
+ "pattern": [
+  "SSS",
+  "PIP",
+  "F F"
+ ],
+ "result": {
+  "id": "bmm:${wood}_nightstand"
+ }
+}

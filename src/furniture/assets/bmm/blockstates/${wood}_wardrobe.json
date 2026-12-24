@@ -1,0 +1,617 @@
+{
+ "multipart": [
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe"
+   },
+   "when": {
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_left"
+   },
+   "when": {
+    "left": "false",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_right"
+   },
+   "when": {
+    "right": "false",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_top"
+   },
+   "when": {
+    "up": "false",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_bottom"
+   },
+   "when": {
+    "down": "false",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door"
+   },
+   "when": {
+    "open": "false",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_top"
+   },
+   "when": {
+    "open": "false",
+    "up": "false",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_up"
+   },
+   "when": {
+    "open": "false",
+    "up": "true",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_bottom"
+   },
+   "when": {
+    "open": "false",
+    "down": "false",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_down"
+   },
+   "when": {
+    "open": "false",
+    "down": "true",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door"
+   },
+   "when": {
+    "open": "true",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_top"
+   },
+   "when": {
+    "open": "true",
+    "up": "false",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_up"
+   },
+   "when": {
+    "open": "true",
+    "up": "true",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_bottom"
+   },
+   "when": {
+    "open": "true",
+    "down": "false",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_down"
+   },
+   "when": {
+    "open": "true",
+    "down": "true",
+    "facing": "north"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe",
+    "y": 90
+   },
+   "when": {
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_left",
+    "y": 90
+   },
+   "when": {
+    "left": "false",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_right",
+    "y": 90
+   },
+   "when": {
+    "right": "false",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_top",
+    "y": 90
+   },
+   "when": {
+    "up": "false",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_bottom",
+    "y": 90
+   },
+   "when": {
+    "down": "false",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door",
+    "y": 90
+   },
+   "when": {
+    "open": "false",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_top",
+    "y": 90
+   },
+   "when": {
+    "open": "false",
+    "up": "false",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_up",
+    "y": 90
+   },
+   "when": {
+    "open": "false",
+    "up": "true",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_bottom",
+    "y": 90
+   },
+   "when": {
+    "open": "false",
+    "down": "false",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_down",
+    "y": 90
+   },
+   "when": {
+    "open": "false",
+    "down": "true",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door",
+    "y": 90
+   },
+   "when": {
+    "open": "true",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_top",
+    "y": 90
+   },
+   "when": {
+    "open": "true",
+    "up": "false",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_up",
+    "y": 90
+   },
+   "when": {
+    "open": "true",
+    "up": "true",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_bottom",
+    "y": 90
+   },
+   "when": {
+    "open": "true",
+    "down": "false",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_down",
+    "y": 90
+   },
+   "when": {
+    "open": "true",
+    "down": "true",
+    "facing": "east"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe",
+    "y": 180
+   },
+   "when": {
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_left",
+    "y": 180
+   },
+   "when": {
+    "left": "false",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_right",
+    "y": 180
+   },
+   "when": {
+    "right": "false",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_top",
+    "y": 180
+   },
+   "when": {
+    "up": "false",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_bottom",
+    "y": 180
+   },
+   "when": {
+    "down": "false",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door",
+    "y": 180
+   },
+   "when": {
+    "open": "false",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_top",
+    "y": 180
+   },
+   "when": {
+    "open": "false",
+    "up": "false",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_up",
+    "y": 180
+   },
+   "when": {
+    "open": "false",
+    "up": "true",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_bottom",
+    "y": 180
+   },
+   "when": {
+    "open": "false",
+    "down": "false",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_down",
+    "y": 180
+   },
+   "when": {
+    "open": "false",
+    "down": "true",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door",
+    "y": 180
+   },
+   "when": {
+    "open": "true",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_top",
+    "y": 180
+   },
+   "when": {
+    "open": "true",
+    "up": "false",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_up",
+    "y": 180
+   },
+   "when": {
+    "open": "true",
+    "up": "true",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_bottom",
+    "y": 180
+   },
+   "when": {
+    "open": "true",
+    "down": "false",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_down",
+    "y": 180
+   },
+   "when": {
+    "open": "true",
+    "down": "true",
+    "facing": "south"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe",
+    "y": 270
+   },
+   "when": {
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_left",
+    "y": 270
+   },
+   "when": {
+    "left": "false",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_right",
+    "y": 270
+   },
+   "when": {
+    "right": "false",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_top",
+    "y": 270
+   },
+   "when": {
+    "up": "false",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_bottom",
+    "y": 270
+   },
+   "when": {
+    "down": "false",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door",
+    "y": 270
+   },
+   "when": {
+    "open": "false",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_top",
+    "y": 270
+   },
+   "when": {
+    "open": "false",
+    "up": "false",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_up",
+    "y": 270
+   },
+   "when": {
+    "open": "false",
+    "up": "true",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_bottom",
+    "y": 270
+   },
+   "when": {
+    "open": "false",
+    "down": "false",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_door_down",
+    "y": 270
+   },
+   "when": {
+    "open": "false",
+    "down": "true",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door",
+    "y": 270
+   },
+   "when": {
+    "open": "true",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_top",
+    "y": 270
+   },
+   "when": {
+    "open": "true",
+    "up": "false",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_up",
+    "y": 270
+   },
+   "when": {
+    "open": "true",
+    "up": "true",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_bottom",
+    "y": 270
+   },
+   "when": {
+    "open": "true",
+    "down": "false",
+    "facing": "west"
+   }
+  },
+  {
+   "apply": {
+    "model": "bmm:block/${wood}_wardrobe_open_door_down",
+    "y": 270
+   },
+   "when": {
+    "open": "true",
+    "down": "true",
+    "facing": "west"
+   }
+  }
+ ]
+}

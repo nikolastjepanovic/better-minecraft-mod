@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_coffee_table",
+ "key": {
+  "F": "minecraft:${wood}_fence",
+  "S": "minecraft:${wood}_slab"
+ },
+ "pattern": [
+  "SSS",
+  "F F"
+ ],
+ "result": {
+  "id": "bmm:${wood}_coffee_table"
+ }
+}

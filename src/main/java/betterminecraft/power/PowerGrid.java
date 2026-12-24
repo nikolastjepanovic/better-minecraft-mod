@@ -217,7 +217,11 @@ public final class PowerGrid {
         for (Device device : running) { // last, because a link works for machines of other networks
             BlockState state = device.level.getBlockState(device.pos);
             if (!device.machine.isThin() && state.getBlock() == PowerItems.block(device.machine) && state.getValue(PowerBlock.LIT) != device.active) {
-                device.level.setBlock(device.pos, state.setValue(PowerBlock.LIT, device.active), 3);
+                BlockState next = state.setValue(PowerBlock.LIT, device.active);
+                device.level.setBlock(device.pos, next, 3);
+                if (next.getBlock() instanceof StreetLight light) {
+                    light.shine(device.level, device.pos, next);
+                }
             }
         }
         for (Device device : running) {
@@ -517,6 +521,12 @@ public final class PowerGrid {
         switch (device.machine) {
             case LAMP:
                 return Machine.LAMP_USE;
+            case STREET_LIGHT:
+                return Compat.isDay(level) ? 0 : Machine.STREET_USE;
+            case DOUBLE_STREET_LIGHT:
+                return Compat.isDay(level) ? 0 : 2 * Machine.STREET_USE;
+            case PARK_LIGHT:
+                return Compat.isDay(level) ? 0 : Machine.PARK_USE;
             case FURNACE:
                 return device.in.isEmpty() || Device.total(device.out) >= MAX_ITEMS ? 0 : Machine.SMELT_ENERGY / Machine.SMELT_SECONDS;
             case MINER:
@@ -532,7 +542,7 @@ public final class PowerGrid {
             case RADAR:
                 return Machine.RADAR_USE;
             case CHARGER:
-                return (int) Math.min(Machine.CHARGER_SPEED, PowerItems.missing(Field.uncharged(level, device)));
+                return (int) Math.min(Machine.CHARGER_SPEED, Field.missing(level, device));
             case REPAIR:
                 return Field.worn(level, device).isEmpty() ? 0 : Machine.REPAIR_USE;
             case TURRET:

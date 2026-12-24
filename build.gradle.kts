@@ -38,6 +38,8 @@ tasks {
 
         // The resource pack with the textures
         from("src/pack") { into("pack") }
+        // The furniture, with ${wood} in place of every wood
+        from("src/furniture") { into("furniture") }
     }
 
     test { useJUnitPlatform() }

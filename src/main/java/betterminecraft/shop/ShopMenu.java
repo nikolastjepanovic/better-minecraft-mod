@@ -7,6 +7,7 @@ import betterminecraft.BetterMinecraftMod;
 import betterminecraft.Compat;
 import betterminecraft.economy.Economy;
 import betterminecraft.economy.Money;
+import betterminecraft.inventory.ExtraSlots;
 import betterminecraft.economy.Price;
 import betterminecraft.jobs.Job;
 import betterminecraft.jobs.JobBoard;
@@ -39,6 +40,7 @@ final class ShopMenu extends ButtonMenu {
     private static final int SUPER_TOOLS = 3;
     private static final int POTIONS = 4;
     private static final int ELECTRICITY = 5;
+    private static final int EXTRA_SLOTS = 13;
     private static final int DEMAND_TITLE = 31;
     private static final int FIRST_DEMAND = 39;
     /** Main inventory and hotbar, without armor and off-hand. */
@@ -129,6 +131,10 @@ final class ShopMenu extends ButtonMenu {
     private void clickStartPage(int slot) {
         if (slot == ELECTRICITY) {
             open(() -> Screens.openBlueprints(player, server));
+            return;
+        }
+        if (slot == EXTRA_SLOTS) {
+            open(() -> Screens.openSlots(player, server));
             return;
         }
         if (slot == POTIONS) {
@@ -263,6 +269,8 @@ final class ShopMenu extends ButtonMenu {
         slots.setItem(SUPER_TOOLS, Compat.icon(new SuperTool(SuperTool.Kind.PICKAXE, SuperTool.MAX_SIZE).create(player),
             Compat.text("Super Tools", ChatFormatting.GREEN, ChatFormatting.BOLD), java.util.Arrays.asList(
                 gray("An axe that cuts down whole trees,"), gray("pickaxes and shovels that dig up to 5x5"))));
+        slots.setItem(EXTRA_SLOTS, button(Items.BUNDLE, Compat.text("Extra Inventory", ChatFormatting.GREEN, ChatFormatting.BOLD),
+            gray("Up to " + ExtraSlots.ROWS * ExtraSlots.COLUMNS + " more slots for your inventory,"), gray("now you have " + ExtraSlots.of(player).size())));
         slots.setItem(POTIONS, button(Items.BREWING_STAND, Compat.text("Potions", ChatFormatting.GREEN, ChatFormatting.BOLD),
             gray("Every potion to drink or throw,"), gray("and tipped arrows")));
         slots.setItem(ELECTRICITY, Compat.icon(PowerItems.create(Machine.LARGE_BATTERY, 0),

@@ -1,0 +1,6 @@
+{
+ "model": {
+  "type": "minecraft:model",
+  "model": "bmm:item/${wood}_round_table"
+ }
+}
