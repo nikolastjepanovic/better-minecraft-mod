@@ -13,7 +13,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/** What machines earn in the long run, when their markets are as full as they get. Run with a view of the output to tune prices. */
+/** What machines earn in the long run. Prices do not fall, so more machines always earn more. Run with a view of the output to tune prices. */
 class PowerIncomeTest {
     private static final double DAYS_PER_HOUR = 3600 * 20.0 / Economy.DAY;
 
@@ -96,7 +96,7 @@ class PowerIncomeTest {
         double rods = 3600.0 * Machine.REACTOR_POWER / Machine.ROD_ENERGY * Machine.ROD_CENTS / 100;
         double reactor = report("1 reactor, exporter (rods paid)", cost(Machine.REACTOR) + exporter,
             sell(PowerGrid.ENERGY, Machine.REACTOR_POWER * 3600) - rods);
-        double more = report("another reactor on the same market", again(Machine.REACTOR),
+        double more = report("another reactor", again(Machine.REACTOR),
             sell(PowerGrid.ENERGY, 2 * Machine.REACTOR_POWER * 3600) - sell(PowerGrid.ENERGY, Machine.REACTOR_POWER * 3600) - rods);
         double fed = report("10 miners and 1 reactor", cost(Machine.MINER) + 9 * again(Machine.MINER) + cost(Machine.REACTOR), income(all) - rods * 10 * Machine.MINER_USE / Machine.REACTOR_POWER);
         double lava = report("1 geothermal plant, exporter", cost(Machine.GEOTHERMAL) + exporter, sell(PowerGrid.ENERGY, 9 * Machine.LAVA_POWER * 3600));
@@ -104,8 +104,8 @@ class PowerIncomeTest {
             sell(PowerGrid.ENERGY, 5 * 9 * Machine.LAVA_POWER * 3600));
         double bio = report("1 farm feeding 1 bioreactor, exporter", cost(Machine.FARM) + cost(Machine.BIOREACTOR) + exporter,
             sell(PowerGrid.ENERGY, (Math.min(Machine.BIOREACTOR_POWER, 2.7 / 7 * Machine.BIOREACTOR.fuel("carrot")) - Machine.FARM_USE) * 3600));
-        assertTrue(reactor > 40, "reactor " + reactor);
-        assertTrue(more > 10, "more reactors " + more);
+        assertTrue(reactor > 3, "reactor " + reactor);
+        assertTrue(more > 1, "more reactors " + more);
         assertTrue(fed > 10 && fed < 60, "reactor with miners " + fed);
         assertTrue(lava > first && lava < 60, "lava " + lava);
         assertTrue(bio > first, "bioreactor " + bio);

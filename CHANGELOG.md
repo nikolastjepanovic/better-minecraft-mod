@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.11.0
+
+- **`/history`** shows where your money came from and where it went: every purchase, sale, job, payday and loan installment, with the time and what was left afterwards. It is also in `/shop`
+- It keeps the last 450 entries, and can show only what you got or only what you spent. It starts empty: what happened before this version was not written down
+- **The shop always pays the same,** however much you sell. Until now, prices fell the more you sold of one material, and took days to recover. This also makes large farms, miners and power plants worth more
+- **The power suit is 3.5 times as strong as netherite** when you wear all four parts, and there is no fall damage in it, even without energy
+
 ## 1.10.0
 
 - **Street lights** on the electricity page: a tall one with one or two arms, and a lower one for parks. They go on at night and take electricity

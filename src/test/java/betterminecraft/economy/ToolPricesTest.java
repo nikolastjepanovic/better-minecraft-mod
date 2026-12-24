@@ -38,10 +38,10 @@ class ToolPricesTest {
     void payingNeedsTheMoney(@TempDir Path dir) throws Exception {
         Economy economy = new Economy(dir.resolve("economy.properties"));
         UUID player = new UUID(1, 2);
-        assertFalse(economy.pay(player, Economy.STARTING_BALANCE + 1));
-        assertFalse(economy.pay(player, -5));
+        assertFalse(economy.pay(player, Economy.STARTING_BALANCE + 1, "Test", "paper"));
+        assertFalse(economy.pay(player, -5, "Test", "paper"));
         assertEquals(Economy.STARTING_BALANCE, economy.balance(player));
-        assertTrue(economy.pay(player, Economy.STARTING_BALANCE));
+        assertTrue(economy.pay(player, Economy.STARTING_BALANCE, "Test", "paper"));
         assertEquals(0, economy.balance(player));
     }
 
@@ -63,6 +63,6 @@ class ToolPricesTest {
         }
         long perHour = (economy.balance(player) - start) / days * 3; // a day takes 20 minutes
         System.out.println("INCOME PER HOUR " + Money.format(perHour));
-        assertTrue(perHour > 5_000_00 && perHour < 15_000_00, Money.format(perHour));
+        assertTrue(perHour > 5_000_00 && perHour < 20_000_00, Money.format(perHour));
     }
 }

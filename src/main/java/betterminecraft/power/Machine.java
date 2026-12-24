@@ -60,7 +60,7 @@ public enum Machine {
     LINK("wireless_link", "Portable Wireless Link", Machine.PORTABLE_CAPACITY, 5000, "",
         "Powers one machine of your choice within " + Machine.HUB_RADIUS + " blocks", "Fills up next to a power source and holds 10,000 E",
         "Keeps its energy when you carry it elsewhere"),
-    SELLER("grid_exporter", "Grid Exporter", 0, 2500, "gold_ingot 16, redstone_block 4", "Sells electricity for money", "The price falls the more you sell, like any market"),
+    SELLER("grid_exporter", "Grid Exporter", 0, 2500, "gold_ingot 16, redstone_block 4", "Sells electricity for money", "The price is always the same"),
     FURNACE("electric_furnace", "Electric Furnace", 0, 8000, "furnace 1, iron_block 2, redstone_block 2",
         "Smelts five times as fast as a furnace", Machine.SMELT_ENERGY + " E per item"),
     MINER("auto_miner", "Auto Miner", 0, 40000, "diamond_block 2, iron_block 16, redstone_block 16, diamond_pickaxe 1",

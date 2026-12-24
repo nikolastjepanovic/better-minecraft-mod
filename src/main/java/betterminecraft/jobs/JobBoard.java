@@ -144,7 +144,7 @@ public final class JobBoard {
     /** Takes the entry fee. Null if the player cannot take the job. */
     Contract accept(UUID player, Offer offer, Economy economy, long now, String dimension, int x, int z) {
         Desk desk = desk(player);
-        if (offer.taken || desk.contracts.size() >= MOST_AT_ONCE || !economy.pay(player, offer.fee)) {
+        if (offer.taken || desk.contracts.size() >= MOST_AT_ONCE || !economy.pay(player, offer.fee, "Entry fee: " + offer.job.title, "writable_book")) {
             return null;
         }
         offer.taken = true;
@@ -158,7 +158,7 @@ public final class JobBoard {
     /** Returns what the bank kept. */
     long finish(UUID player, Contract contract, Economy economy) {
         remove(player, contract);
-        return economy.finishJob(player, contract.fee, contract.pay, contract.job.level);
+        return economy.finishJob(player, contract.fee, contract.pay, contract.job.level, contract.job.title);
     }
 
     /** Too late, a broken rule, or the player gave up. */

@@ -591,7 +591,7 @@ public final class PowerGrid {
         device.progress = 0;
         Economy.Quote quote = economy.quote(Compat.now(server));
         quote.add(ENERGY, (int) Math.min(device.energy, 100_000), 1);
-        quote.accept(device.owner);
+        quote.accept(device.owner, "Sold electricity", "redstone");
         device.energy = Math.max(0, device.energy - 100_000);
     }
 

@@ -16,6 +16,8 @@ import net.minecraft.world.phys.Vec3;
 
 /** What the power suit does for a player who wears all four parts: flying, running, jumping, and no fall damage. Its weapon is the {@link Repulsor}. */
 public final class Suit {
+    /** All four parts together let through this many times less damage than a full set of netherite, with or without energy. */
+    public static final float STRENGTH = 3.5F;
     private static final int SECOND = 20;
     private static final int FLYING_USE = 40;
     private static final int STANDING_USE = 1;

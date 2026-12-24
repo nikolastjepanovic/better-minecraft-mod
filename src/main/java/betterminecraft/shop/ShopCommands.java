@@ -61,6 +61,10 @@ public final class ShopCommands {
             Screens.openJobs(player, source.getServer());
             return 1;
         })));
+        dispatcher.register(literal("history").executes(c -> run(c, (source, player, economy) -> {
+            Screens.openHistory(player, source.getServer());
+            return 1;
+        })));
         dispatcher.register(literal("upgrade").executes(c -> run(c, ShopCommands::upgrade)));
         dispatcher.register(literal("repair").executes(c -> run(c, ShopCommands::repair)));
         dispatcher.register(literal("teleporter").then(argument("x z", Compat.restOfLine())

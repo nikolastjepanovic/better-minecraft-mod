@@ -11,7 +11,9 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Properties;
 import java.util.Random;
@@ -19,10 +21,10 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Balances and market state of one world. Contains no Minecraft classes, so it is the same in every version.
+ * Balances and loans of one world. Contains no Minecraft classes, so it is the same in every version.
  *
- * <p>Buy prices never change. Sell prices start at {@link #SELL_RATIO} of the buy price and fall as more of the
- * same market is sold, then recover over time. That keeps any single farm from being the only thing worth doing.
+ * <p>Prices never change, however much is sold: the shop pays {@link #SELL_RATIO} of the buy price, and more for the
+ * three goods that are in demand that day.
  */
 public final class Economy {
     public static final long STARTING_BALANCE = 100_00;
@@ -32,12 +34,6 @@ public final class Economy {
     // tools/generate_prices.py checks for profit loops with these two values. Change them together.
     static final double SELL_RATIO = 0.35;
     static final double DEMAND_BONUS = 1.5;
-
-    /** Selling goods worth this much (at buy price) halves the market's sell price. */
-    static final double MARKET_DEPTH = 5_000_00;
-    /** Expensive goods get a deeper market: always enough for a few of them. */
-    static final double MARKET_DEPTH_ITEMS = 4;
-    static final double LOWEST_RATE = 0.1;
 
     /** What a new customer can borrow. Loans that are repaid on time raise it, up to {@link #HIGHEST_LIMIT}. */
     public static final long FIRST_LIMIT = 10_000_00;
@@ -80,7 +76,7 @@ public final class Economy {
     /** The week whose payday was last. */
     private long week = -1;
     private final Map<UUID, Long> balances = new HashMap<>();
-    private final Map<String, Supply> supplies = new HashMap<>();
+    private final History history = new History();
     private long salt = new Random().nextLong();
     private boolean dirty;
 
@@ -135,22 +131,6 @@ public final class Economy {
         }
     }
 
-    /** How far a market is flooded, in cents of buy price, as of a point in time. */
-    private static final class Supply {
-        final double amount;
-        final long time;
-
-        Supply(double amount, long time) {
-            this.amount = amount;
-            this.time = time;
-        }
-
-        /** Half of the surplus is used up every Minecraft day. */
-        double at(long now) {
-            return amount * Math.pow(0.5, Math.max(0, now - time) / (double) DAY);
-        }
-    }
-
     public Economy(Path file) throws IOException {
         this.file = file;
         if (Files.exists(file)) {
@@ -166,9 +146,26 @@ public final class Economy {
         return balances.getOrDefault(player, STARTING_BALANCE);
     }
 
-    private void add(UUID player, long cents) {
-        balances.put(player, balance(player) + cents);
-        dirty = true;
+    /** Every change of money needs a reason, see {@link History#add}. */
+    private void add(UUID player, long cents, int count, String reason, String icon) {
+        if (cents != 0) {
+            balances.put(player, balance(player) + cents);
+            history.add(player, cents, balance(player), System.currentTimeMillis(), count, reason, icon);
+            dirty = true;
+        }
+    }
+
+    public History history() {
+        return history;
+    }
+
+    /** "clay_ball" becomes "Clay Ball". */
+    private static String title(String item) {
+        StringBuilder title = new StringBuilder();
+        for (String word : item.split("_")) {
+            title.append(title.length() == 0 ? "" : " ").append(word.substring(0, 1).toUpperCase(Locale.ROOT)).append(word.substring(1));
+        }
+        return title.toString();
     }
 
     // --- loans
@@ -307,16 +304,20 @@ public final class Economy {
             loan.due = now + untilPayday(now) + (untilPayday(now) < GRACE ? WEEK : 0);
         }
         loans.put(player, loan);
-        add(player, cents);
+        add(player, cents, 0, "Borrowed from the bank", "emerald");
         return true;
     }
 
     /** Pays back up to {@code cents}, limited by the debt and the balance. Returns what was paid. */
     public long repay(UUID player, long cents) {
+        return repay(player, cents, "Repaid the loan");
+    }
+
+    private long repay(UUID player, long cents, String reason) {
         long payoff = payoff(player);
         long paid = Math.max(0, Math.min(cents, Math.min(payoff, balance(player))));
         if (paid > 0) {
-            add(player, -paid);
+            add(player, -paid, 0, reason, "paper");
             reduceDebt(player, paid == payoff ? debt(player) : paid);
         }
         return paid;
@@ -370,7 +371,7 @@ public final class Economy {
         wanted = Math.min(wanted, payoff(loan));
         if (balance(player) >= wanted) {
             loan.onTime += loan.installment - loan.interest;
-            repay(player, wanted);
+            repay(player, wanted, "Loan installment");
             if (!loans.containsKey(player)) {
                 notices.add(new Notice(player, "The last installment of " + Money.format(wanted) + " is paid. You can now borrow "
                     + Money.format(limit(player)), true));
@@ -380,7 +381,7 @@ public final class Economy {
             }
             return;
         }
-        repay(player, wanted);
+        repay(player, wanted, "Part of a loan installment, all you had");
         long interest = Math.max(0, Math.min((long) Math.ceil(loan.debt * INTEREST), HIGHEST_DEBT - loan.debt));
         loan.debt += interest;
         loan.wasLate = true;
@@ -452,15 +453,16 @@ public final class Economy {
      *
      * @return what the bank kept, as with a sale
      */
-    public long finishJob(UUID player, long fee, long pay, int level) {
+    public long finishJob(UUID player, long fee, long pay, int level, String title) {
         Work done = work.computeIfAbsent(player, p -> new Work());
         done.held += pay / 2;
         done.jobs++;
         done.finished++;
         done.levels += level;
         done.remember('+');
-        add(player, fee);
-        return earn(player, pay - pay / 2);
+        add(player, fee, 0, "Entry fee back: " + title, "writable_book");
+        add(player, pay - pay / 2, 0, "Job done, half of the pay: " + title, "writable_book");
+        return share(player, pay - pay / 2);
     }
 
     /** The entry fee is gone already. */
@@ -469,13 +471,13 @@ public final class Economy {
         dirty = true;
     }
 
-    /** Pays the player, except for up to half while a loan is overdue. Returns what the bank kept. */
-    private long earn(UUID player, long cents) {
+    /** Gives up to half of what the player just got to the bank while a loan is overdue. Returns what the bank kept. */
+    private long share(UUID player, long cents) {
         long kept = Math.min(cents / 2, overdue(player));
         if (kept > 0) {
             reduceDebt(player, kept);
+            add(player, -kept, 0, "Half goes to the bank, the loan is overdue", "paper");
         }
-        add(player, cents - kept);
         return kept;
     }
 
@@ -494,7 +496,8 @@ public final class Economy {
             if (done.held > 0) {
                 int percent = bonus(done.jobs);
                 long pay = done.held + done.held * percent / 100;
-                long kept = earn(player, pay);
+                add(player, pay, 0, "Payday for " + done.jobs + (done.jobs == 1 ? " job" : " jobs"), "clock");
+                long kept = share(player, pay);
                 notices.add(new Notice(player, "Payday! You get " + Money.format(pay) + " for " + done.jobs + (done.jobs == 1 ? " job" : " jobs")
                     + (percent > 0 ? ", with a bonus of " + percent + "%" : "") + (kept > 0 ? ". " + Money.format(kept) + " of it went to the bank" : ""), true));
             }
@@ -507,47 +510,34 @@ public final class Economy {
 
     /** Takes the money for {@code count} items. Returns false and changes nothing if the player cannot afford them. */
     public boolean buy(UUID player, Price price, int count) {
-        return price.buyable && count > 0 && pay(player, price.buyCents * count);
+        return price.buyable && count > 0 && pay(player, price.buyCents * count, count, "Bought # x " + title(price.item), price.item);
     }
 
     /** Takes a positive amount of money. Returns false and changes nothing if the player does not have it. */
-    public boolean pay(UUID player, long cents) {
+    public boolean pay(UUID player, long cents, String reason, String icon) {
+        return pay(player, cents, 0, reason, icon);
+    }
+
+    /** @param reason what the money is for, with # in the place of {@code count} if that is not 0 */
+    public boolean pay(UUID player, long cents, int count, String reason, String icon) {
         if (cents <= 0 || balance(player) < cents) {
             return false;
         }
-        add(player, -cents);
+        add(player, -cents, count, reason, icon);
         return true;
     }
 
     // --- selling
 
-    /** Share of the full sell price that a market currently pays, from {@link #LOWEST_RATE} to 1. */
-    public double rate(Price price, long now) {
-        return rate(supply(price.market, now), depth(price.market));
-    }
-
-    private double supply(String market, long now) {
-        Supply supply = supplies.get(market);
-        return supply == null ? 0 : supply.at(now);
-    }
-
-    private static double rate(double supply, double depth) {
-        return Math.max(LOWEST_RATE, 1 / (1 + supply / depth));
-    }
-
-    private static double depth(String market) {
-        Price root = PriceTable.get("minecraft:" + market);
-        return root == null ? MARKET_DEPTH : Math.max(MARKET_DEPTH, MARKET_DEPTH_ITEMS * root.buyCents);
-    }
-
     public Quote quote(long now) {
         return new Quote(now);
     }
 
-    /** Adds up a sale, each item lowering the price of the next. Nothing changes until {@link #accept}. */
+    /** Adds up a sale. Nothing changes until {@link #accept}. */
     public final class Quote {
         private final long now;
-        private final Map<String, Double> supply = new HashMap<>();
+        /** Number and cents by item. */
+        private final Map<String, long[]> sold = new LinkedHashMap<>();
         private long total;
 
         private Quote(long now) {
@@ -559,18 +549,12 @@ public final class Economy {
          * @return what this batch pays, in cents
          */
         public long add(Price price, int count, double condition) {
-            double depth = depth(price.market);
-            double surplus = supply.containsKey(price.market) ? supply.get(price.market) : supply(price.market, now);
-            double worth = price.buyCents * condition;
-            double full = worth * SELL_RATIO * (isDemanded(price.market, now) ? DEMAND_BONUS : 1);
-            double pays = 0;
-            for (int i = 0; i < count; i++) {
-                pays += full * rate(surplus, depth);
-                surplus += worth;
-            }
-            supply.put(price.market, surplus);
-            long cents = (long) (pays + 1e-6);
+            double each = price.buyCents * condition * SELL_RATIO * (isDemanded(price.market, now) ? DEMAND_BONUS : 1);
+            long cents = (long) (each * count + 1e-6);
             total += cents;
+            long[] sum = sold.computeIfAbsent(price.item, item -> new long[2]);
+            sum[0] += count;
+            sum[1] += cents;
             return cents;
         }
 
@@ -579,16 +563,24 @@ public final class Economy {
         }
 
         /**
-         * Pays the player and lowers the market prices.
+         * Pays the player.
          *
          * @return what the bank kept, which is up to half while the player is behind with a loan
          */
         public long accept(UUID player) {
-            for (Map.Entry<String, Double> e : supply.entrySet()) {
-                supplies.put(e.getKey(), new Supply(e.getValue(), now));
-            }
-            supply.clear();
-            long kept = earn(player, total);
+            sold.forEach((item, sum) -> Economy.this.add(player, sum[1], (int) sum[0], "Sold # x " + title(item), item));
+            return settle(player);
+        }
+
+        /** The same with one reason for everything together. */
+        public long accept(UUID player, String reason, String icon) {
+            Economy.this.add(player, total, 0, reason, icon);
+            return settle(player);
+        }
+
+        private long settle(UUID player) {
+            sold.clear();
+            long kept = share(player, total);
             total = 0;
             return kept;
         }
@@ -653,13 +645,12 @@ public final class Economy {
                     done.finished = Integer.parseInt(parts[3]);
                     done.record = parts[4];
                     work.put(UUID.fromString(key.substring("work.".length())), done);
+                } else if (key.startsWith("history.")) {
+                    history.read(UUID.fromString(key.substring("history.".length())), value);
                 } else if (key.startsWith("hidden-timer.")) {
                     hiddenTimers.add(UUID.fromString(key.substring("hidden-timer.".length())));
                 } else if (key.startsWith("limit.")) {
                     limits.put(UUID.fromString(key.substring("limit.".length())), Long.parseLong(value));
-                } else if (key.startsWith("supply.")) {
-                    String[] parts = value.split("@");
-                    supplies.put(key.substring("supply.".length()), new Supply(Double.parseDouble(parts[0]), Long.parseLong(parts[1])));
                 }
             }
         } catch (RuntimeException e) {
@@ -681,9 +672,9 @@ public final class Economy {
         p.setProperty("week", Long.toString(week));
         work.forEach((id, done) -> p.setProperty("work." + id, done.held + "@" + done.jobs + "@" + done.levels + "@" + done.finished
             + "@" + done.record));
+        history.write().forEach((id, text) -> p.setProperty("history." + id, text));
         hiddenTimers.forEach(id -> p.setProperty("hidden-timer." + id, "true"));
         limits.forEach((id, cents) -> p.setProperty("limit." + id, Long.toString(cents)));
-        supplies.forEach((market, s) -> p.setProperty("supply." + market, s.amount + "@" + s.time));
         Files.createDirectories(file.getParent());
         Path temp = file.resolveSibling(file.getFileName() + ".tmp");
         try (OutputStream out = Files.newOutputStream(temp)) {

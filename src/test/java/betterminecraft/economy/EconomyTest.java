@@ -49,27 +49,23 @@ class EconomyTest {
     }
 
     @Test
-    void sellPriceFallsWithVolumeAndRecovers() {
+    void sellPriceStaysTheSameHoweverMuchIsSold() {
         long now = quietDay();
-        assertEquals(1.0, economy.rate(IRON, now));
         Economy.Quote quote = economy.quote(now);
         long first = quote.add(IRON, 1, 1);
         assertEquals((long) (IRON.buyCents * Economy.SELL_RATIO), first);
         long rest = quote.add(IRON, 640, 1);
-        assertTrue(rest < 640 * first, "bulk must pay less per item");
+        assertEquals(640 * first, rest);
         assertEquals(10000, economy.balance(PLAYER), "a quote alone changes nothing");
         quote.accept(PLAYER);
         assertEquals(10000 + first + rest, economy.balance(PLAYER));
 
-        double flooded = economy.rate(IRON, now);
-        assertTrue(flooded < 0.25);
-        assertTrue(economy.rate(IRON, now + Economy.DAY) > flooded);
-        assertTrue(economy.rate(IRON, now + 10 * Economy.DAY) > 0.99);
+        assertEquals(first, economy.quote(now).add(IRON, 1, 1), "the next sale pays the same");
     }
 
     /** Spends everything, so that no installment can be paid. */
     private void spendAll() {
-        economy.pay(PLAYER, economy.balance(PLAYER));
+        economy.pay(PLAYER, economy.balance(PLAYER), "Test", "paper");
         assertEquals(0, economy.balance(PLAYER));
     }
 
@@ -140,7 +136,7 @@ class EconomyTest {
             quote.add(ELYTRA, 1, 1);
         }
         quote.accept(PLAYER);
-        economy.pay(PLAYER, economy.balance(PLAYER) - before - cents);
+        economy.pay(PLAYER, economy.balance(PLAYER) - before - cents, "Test", "paper");
     }
 
     @Test
@@ -171,7 +167,7 @@ class EconomyTest {
         economy.borrow(PLAYER, 10_000_00, 5, 7, 0);
         spendAll();
         assertEquals(Economy.untilPayday(0), economy.untilPayment(PLAYER, 0));
-        economy.finishJob(PLAYER, 0, 12_000_00, 1);
+        economy.finishJob(PLAYER, 0, 12_000_00, 1, "Test");
         spendAll();
         assertEquals(6_000_00, economy.funds(PLAYER, 0));
         assertTrue(economy.collect(Economy.WEEK - Economy.WARNING).isEmpty(), "the wages are enough, so no warning");
@@ -235,7 +231,7 @@ class EconomyTest {
     @Test
     void lateLoansDoNotRaiseTheLimit() {
         economy.borrow(PLAYER, 10_000_00, 5, 1, 0);
-        economy.pay(PLAYER, 9_100_00);
+        economy.pay(PLAYER, 9_100_00, "Test", "paper");
         economy.collect(Economy.DAY);
         assertEquals(0, economy.balance(PLAYER));
         assertEquals(9_450_00 * 11 / 10, economy.debt(PLAYER), "$1,000 paid, then 10% of the rest");
@@ -254,7 +250,7 @@ class EconomyTest {
         assertEquals(609_00, economy.repay(PLAYER, Long.MAX_VALUE));
         assertEquals(10000 - 9_00, economy.balance(PLAYER));
         economy.borrow(PLAYER, 1_000_00, 5, 1, 0);
-        economy.pay(PLAYER, 1_041_00);
+        economy.pay(PLAYER, 1_041_00, "Test", "paper");
         assertEquals(50_00, economy.repay(PLAYER, Long.MAX_VALUE));
         assertEquals(995_00, economy.debt(PLAYER));
     }
@@ -275,7 +271,7 @@ class EconomyTest {
         assertEquals(total - total / 2, economy.balance(PLAYER));
         assertEquals(11_495_00 - total / 2, economy.debt(PLAYER));
         spendAll();
-        assertEquals(250_00, economy.finishJob(PLAYER, 80_00, 1_000_00, 1), "the same with the pay for a job");
+        assertEquals(250_00, economy.finishJob(PLAYER, 80_00, 1_000_00, 1, "Test"), "the same with the pay for a job");
         assertEquals(330_00, economy.balance(PLAYER), "but the entry fee is the player's own money");
     }
 
@@ -297,8 +293,8 @@ class EconomyTest {
     void halfOfThePayComesOnPaydayWithABonus() {
         economy.collect(100);
         for (int i = 0; i < 6; i++) {
-            economy.pay(PLAYER, 50_00);
-            economy.finishJob(PLAYER, 50_00, 1_000_00, 1);
+            economy.pay(PLAYER, 50_00, "Test", "paper");
+            economy.finishJob(PLAYER, 50_00, 1_000_00, 1, "Test");
         }
         assertEquals(10000 + 6 * 500_00, economy.balance(PLAYER));
         assertEquals(3_000_00, economy.wages(PLAYER));
@@ -316,10 +312,10 @@ class EconomyTest {
     @Test
     void goodWorkersCanBorrowMore() {
         for (int i = 0; i < 9; i++) {
-            economy.finishJob(PLAYER, 0, 0, 2);
+            economy.finishJob(PLAYER, 0, 0, 2, "Test");
         }
         assertEquals(Economy.FIRST_LIMIT, economy.limit(PLAYER), "a few jobs are not enough");
-        economy.finishJob(PLAYER, 0, 0, 2);
+        economy.finishJob(PLAYER, 0, 0, 2, "Test");
         assertEquals(Economy.FIRST_LIMIT + 20_000_00, economy.limit(PLAYER));
         economy.failJob(PLAYER);
         economy.failJob(PLAYER);
@@ -329,7 +325,7 @@ class EconomyTest {
         economy.failJob(PLAYER);
         assertEquals(Economy.FIRST_LIMIT, economy.limit(PLAYER), "too many failures");
         for (int i = 0; i < 1000; i++) {
-            economy.finishJob(PLAYER, 0, 0, 4);
+            economy.finishJob(PLAYER, 0, 0, 4, "Test");
         }
         assertEquals(Economy.FIRST_LIMIT + Economy.HIGHEST_JOB_LIMIT, economy.limit(PLAYER), "a bad start can be made good");
     }
@@ -338,7 +334,7 @@ class EconomyTest {
     void loansAndWagesSurviveARestart() throws IOException {
         economy.collect(0);
         economy.borrow(PLAYER, 10_000_00, 5, 3, 0);
-        economy.finishJob(PLAYER, 0, 600_00, 3);
+        economy.finishJob(PLAYER, 0, 600_00, 3, "Test");
         economy.failJob(PLAYER);
         economy.died(PLAYER);
         assertTrue(economy.isTimerShown(PLAYER));
@@ -375,16 +371,6 @@ class EconomyTest {
     }
 
     @Test
-    void convertingGoodsDoesNotDodgeAFloodedMarket() {
-        long now = quietDay();
-        Economy.Quote quote = economy.quote(now);
-        quote.add(IRON, 640, 1);
-        quote.accept(PLAYER);
-        assertEquals(IRON.market, IRON_BLOCK.market);
-        assertTrue(economy.rate(IRON_BLOCK, now) < 0.25);
-    }
-
-    @Test
     void sellingNeverPaysBackTheBuyPrice() {
         for (long day = 0; day < 50; day++) {
             Economy.Quote quote = economy.quote(day * Economy.DAY);
@@ -414,8 +400,20 @@ class EconomyTest {
         economy.save();
         Economy loaded = new Economy(dir.resolve("data/economy.properties"));
         assertEquals(economy.balance(PLAYER), loaded.balance(PLAYER));
-        assertEquals(economy.rate(IRON, 500), loaded.rate(IRON, 500));
         assertEquals(economy.demands(500), loaded.demands(500));
+    }
+
+    @Test
+    void worldsFromBeforeFixedPricesStillOpen() throws IOException {
+        Path file = dir.resolve("old.properties");
+        Files.write(file, ("balance." + PLAYER + "=500\nsupply.iron_ingot=90000.0@400\n").getBytes());
+        Economy old = new Economy(file);
+        assertEquals(500, old.balance(PLAYER));
+        long now = 0;
+        while (old.isDemanded(IRON.market, now)) {
+            now += Economy.DAY;
+        }
+        assertEquals((long) (IRON.buyCents * Economy.SELL_RATIO), old.quote(now).add(IRON, 1, 1), "at the full price at once");
     }
 
     @Test
@@ -429,5 +427,71 @@ class EconomyTest {
     void moneyFormat() {
         assertEquals("$1,234,567.05", Money.format(123456705));
         assertEquals("$0.07", Money.format(7));
+    }
+
+    /** What the history says that was spent and earned since the start. */
+    private long sum() {
+        return economy.history().of(PLAYER).stream().mapToLong(entry -> entry.cents).sum();
+    }
+
+    @Test
+    void theHistoryExplainsEveryCent() throws IOException {
+        long now = quietDay();
+        economy.buy(PLAYER, IRON, 1);
+        economy.buy(PLAYER, IRON, 1);
+        History.Entry bought = economy.history().of(PLAYER).get(0);
+        assertEquals(1, economy.history().of(PLAYER).size(), "the same purchase again is one entry");
+        assertEquals("Bought 2 x Iron Ingot", bought.text());
+        assertEquals(-2 * IRON.buyCents, bought.cents);
+        assertEquals(economy.balance(PLAYER), bought.balance);
+
+        Economy.Quote quote = economy.quote(now);
+        quote.add(IRON, 3, 1);
+        quote.add(IRON, 2, 0.5);
+        quote.add(IRON_BLOCK, 1, 1);
+        quote.accept(PLAYER);
+        assertEquals("Sold 1 x Iron Block", economy.history().of(PLAYER).get(0).text());
+        assertEquals("Sold 5 x Iron Ingot", economy.history().of(PLAYER).get(1).text());
+        assertFalse(economy.pay(PLAYER, 1_000_000_00, "Too expensive", "paper"));
+
+        economy.borrow(PLAYER, 5_000_00, 3, 1, now);
+        economy.finishJob(PLAYER, 80_00, 1_000_00, 1, "Dig");
+        economy.collect(now + Economy.DAY);
+        assertEquals("Loan installment", economy.history().of(PLAYER).get(0).text());
+        spendAll();
+        economy.collect(now + 2 * Economy.DAY); // overdue from here on
+        quote = economy.quote(now);
+        quote.add(IRON, 64, 1);
+        long kept = quote.accept(PLAYER);
+        assertTrue(kept > 0);
+        assertEquals(-kept, economy.history().of(PLAYER).get(0).cents, "what the bank keeps is an entry of its own");
+        economy.repay(PLAYER, Long.MAX_VALUE);
+        assertEquals(economy.balance(PLAYER) - Economy.STARTING_BALANCE, sum());
+
+        economy.save();
+        List<History.Entry> before = economy.history().of(PLAYER);
+        economy = new Economy(dir.resolve("data/economy.properties"));
+        List<History.Entry> after = economy.history().of(PLAYER);
+        assertEquals(before.size(), after.size());
+        for (int i = 0; i < before.size(); i++) {
+            assertEquals(before.get(i).text(), after.get(i).text());
+            assertEquals(before.get(i).cents, after.get(i).cents);
+            assertEquals(before.get(i).balance, after.get(i).balance);
+            assertEquals(before.get(i).time, after.get(i).time);
+            assertEquals(before.get(i).icon, after.get(i).icon);
+        }
+    }
+
+    @Test
+    void theHistoryForgetsWhatIsOld() {
+        History history = new History();
+        for (int i = 0; i < 2 * History.KEPT; i++) {
+            history.add(PLAYER, 1, i, 0, 0, "Entry " + i, "paper");
+        }
+        assertEquals(History.KEPT, history.of(PLAYER).size());
+        assertEquals("Entry " + (2 * History.KEPT - 1), history.of(PLAYER).get(0).text());
+        history.add(PLAYER, 1, 0, History.TOGETHER, 0, "Entry " + (2 * History.KEPT - 1), "paper");
+        assertEquals(1, history.of(PLAYER).get(0).cents, "much later it is a new entry");
+        assertTrue(history.of(new UUID(3, 4)).isEmpty());
     }
 }

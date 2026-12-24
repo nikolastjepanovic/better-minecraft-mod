@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.10.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.11.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.10.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.10.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.11.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.11.0.jar`
 
 ## Installation
 
@@ -110,6 +110,7 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 | `/loan borrow <amount> <installments> <days>` | Borrows without the window, for example `/loan borrow 5000 10 7` for ten weekly installments. Without the last numbers it is 5 installments, one every 3 days |
 | `/loan repay <amount>` | Repays without the window. `/loan repay all` repays everything |
 | `/balance` or `/bal` | Shows your money and your debt |
+| `/history` | Shows what you earned and spent, and when |
 
 **In the shop:** left-click buys one, Shift+left-click buys a stack, right-click sells one, Shift+right-click sells all you have. Click an item in your own inventory to look up its price.
 
@@ -145,7 +146,7 @@ Black and green tools that are only sold in `/shop`, under **Super Tools**. They
 
 Fortune ends at VI because VII would make it profitable to buy ore, mine it and sell the result.
 
-For comparison: with five different markets kept busy, a player earns a little under $9,000 an hour.
+For comparison: a player who sells the harvest of five good farms every Minecraft day earns about $16,000 an hour.
 
 ## Electricity
 
@@ -177,7 +178,7 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 
 | Uses | Blueprint | |
 | --- | --- | --- |
-| Grid Exporter | $2,500 | Sells electricity. The price falls the more you sell, like any market |
+| Grid Exporter | $2,500 | Sells electricity at a fixed price |
 | Electric Lamp | $100, ready-made | 1 E per second |
 | Street Light | $1,500, ready-made | 3 E per second at night. 8 blocks high, with an arm over the street |
 | Double Street Light | $2,500, ready-made | 6 E per second at night, with an arm on both sides |
@@ -205,7 +206,7 @@ Charge weapons in the window of a battery. Right-click to shoot.
 
 ### Power suit
 
-Buy the helmet ($60,000), chestplate ($120,000), leggings ($70,000) and boots ($50,000), and charge the chestplate in the window of a battery. It holds 100,000 E. With all four parts on you can fly (press jump twice), run faster, jump higher and fall without harm. Flying takes 40 E per second, so a full suit flies for about 40 minutes. The suit protects like netherite and never wears out. If the energy runs out in the air, you glide down.
+Buy the helmet ($60,000), chestplate ($120,000), leggings ($70,000) and boots ($50,000), and charge the chestplate in the window of a battery. It holds 100,000 E. With all four parts on you can fly (press jump twice), run faster, jump higher and fall without harm. Flying takes 40 E per second, so a full suit flies for about 40 minutes. The whole suit lets through 3.5 times less damage than a full set of netherite, prevents all fall damage even without energy, and never wears out. A single part is as strong as netherite. If the energy runs out in the air, you glide down.
 
 **Repulsor.** With all four parts on, right-click with an empty hand to shoot a beam out of your palm: 10 damage at up to 40 blocks, also while flying. The hand holds 20 shots (6,000 E), apart from the energy for flying. When it is empty, the next click loads a portable battery from your inventory, which takes two seconds; a full one is good for 33 shots. You can also right-click with a portable battery, or charge the hand together with the chestplate. Chests, doors and machines open as always.
 
@@ -235,7 +236,7 @@ Both are ready to use and only sold on the electricity page. Right-click the gro
 - Buying coal to sell the electricity does not pay. Mine it, or grow trees for charcoal.
 - If you remove the mod, its blocks and items disappear from the world. Run `/forceload remove all` first in each dimension with machines, so that their chunks can unload.
 
-A good start is one generator and a Grid Exporter, which pay for themselves in about 7 hours if you mine the coal. Solar panels need about 16 hours, an Auto Miner or Auto Farm about 30, and a reactor about 70.
+A good start is one generator and a Grid Exporter, which pay for themselves in about 5 hours if you mine the coal. Four solar panels need about 9 hours, an Auto Miner about 16 and an Auto Farm about 20. A reactor costs the most and earns by far the most: it pays for itself in about 4 hours.
 
 ## Furniture
 
@@ -266,9 +267,7 @@ You start with $100.
 
 - **Almost everything has a price.** That is over 1,500 items in the newest version. Creative-only things such as bedrock and spawn eggs are not traded.
 - **Prices follow the recipes.** Raw materials have a set price, and a crafted item costs what its cheapest recipe costs, plus 5%.
-- **Selling pays 35% of the buy price,** so trading supports your survival world instead of replacing it.
-- **Markets fill up.** The more you sell of one material, the less it pays, down to 10%. Half of the surplus disappears every Minecraft day (20 minutes). One giant farm is never the only thing worth having.
-- **Materials share a market.** Iron ingots, blocks and tools all count as iron, so crafting does not get around a full market.
+- **Selling pays 35% of the buy price,** so trading supports your survival world instead of replacing it. It pays the same however much you sell.
 - **Daily demand.** Three goods, and most things made from them, pay 50% more each day.
 - **No money loops.** The price generator follows every recipe from every version and fails if buying, crafting and selling could make a profit.
 

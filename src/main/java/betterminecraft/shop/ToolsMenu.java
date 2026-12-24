@@ -48,7 +48,7 @@ final class ToolsMenu extends ButtonMenu {
         int free = inventory.getFreeSlot();
         if (free < 0) {
             fail("Not enough room in your inventory");
-        } else if (!economy.pay(player.getUUID(), tool.price())) {
+        } else if (!economy.pay(player.getUUID(), tool.price(), "Super tool", "netherite_pickaxe")) {
             fail("You need " + Money.format(tool.price()) + " for this");
         } else {
             ItemStack stack = tool.create(player);

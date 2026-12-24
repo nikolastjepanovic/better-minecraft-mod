@@ -31,6 +31,7 @@ import net.minecraft.world.item.Items;
 final class ShopMenu extends ButtonMenu {
     private static final int PAGE_SIZE = 45;
     private static final int BACK = 45;
+    private static final int HISTORY = 47;
     private static final int PREVIOUS = 48;
     private static final int STATUS = 49;
     private static final int NEXT = 50;
@@ -103,6 +104,8 @@ final class ShopMenu extends ButtonMenu {
             }
         } else if (slot == JOBS) {
             open(() -> Screens.openJobs(player, server));
+        } else if (slot == HISTORY) {
+            open(() -> Screens.openHistory(player, server));
         } else if (slot == LOAN) {
             open(() -> Screens.openLoan(player, server));
         } else if (goods == null) {
@@ -255,6 +258,8 @@ final class ShopMenu extends ButtonMenu {
         slots.setItem(STATUS, button(Items.GOLD_INGOT, balance(), status));
         slots.setItem(JOBS, button(Items.WRITABLE_BOOK, Compat.text("Jobs", ChatFormatting.GREEN),
             gray("Earn money by hunting, mining, planting, exploring and more"), gray("Same as /jobs")));
+        slots.setItem(HISTORY, button(Items.BOOK, Compat.text("History", ChatFormatting.GREEN),
+            gray("Where your money came from and where it went"), gray("Same as /history")));
         slots.setItem(LOAN, button(Items.EMERALD, Compat.text("Bank loan", ChatFormatting.GREEN),
             gray("Up to " + Money.format(economy.limit(player.getUUID())) + ", repaid in installments"), gray("Same as /loan")));
         slots.setItem(SELL, button(Items.HOPPER, Compat.text("Sell items", ChatFormatting.GREEN),
@@ -315,8 +320,6 @@ final class ShopMenu extends ButtonMenu {
         }
         lore.add(Compat.text("Sell: " + Money.format(economy.quote(now).add(price, 1, 1))
             + (stack > 1 ? "  (" + stack + " for " + Money.format(economy.quote(now).add(price, stack, 1)) + ")" : ""), ChatFormatting.GOLD));
-        int rate = (int) Math.round(economy.rate(price, now) * 100);
-        lore.add(Compat.text("Market price: " + rate + "%", rate >= 75 ? ChatFormatting.GREEN : rate >= 40 ? ChatFormatting.YELLOW : ChatFormatting.RED));
         if (economy.isDemanded(price.market, now)) {
             lore.add(Compat.text("In demand today: +50%", ChatFormatting.LIGHT_PURPLE));
         }

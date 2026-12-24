@@ -76,7 +76,7 @@ final class UpgradeMenu extends ButtonMenu {
             fail("This is already the highest level");
         } else if (isBlocked(kind)) {
             fail("Does not work together with the other enchantments");
-        } else if (!economy.pay(player.getUUID(), price)) {
+        } else if (!economy.pay(player.getUUID(), price, "Enchantment: " + kind.name(next).getString(), "enchanted_book")) {
             fail("You need " + Money.format(price) + " for this");
         } else {
             Enchants.set(player, item, kind.id, next);
@@ -104,7 +104,7 @@ final class UpgradeMenu extends ButtonMenu {
             return Compat.text("This tool is not damaged");
         }
         long cost = tool.repairCost(stack);
-        if (!economy.pay(player.getUUID(), cost)) {
+        if (!economy.pay(player.getUUID(), cost, "Repaired a super tool", "anvil")) {
             return Compat.text("You need " + Money.format(cost) + " to repair this");
         }
         stack.setDamageValue(0);

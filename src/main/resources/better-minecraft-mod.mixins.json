@@ -13,6 +13,7 @@
     "InventoryMenuMixin",
     "InventoryMixin",
     "ItemsMixin",
+    "LivingEntityMixin",
     "LootTableTriggerMixin",
     "MinecraftServerMixin",
     "PlayerMixin",

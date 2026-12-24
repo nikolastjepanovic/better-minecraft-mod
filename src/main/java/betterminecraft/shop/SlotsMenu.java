@@ -33,7 +33,7 @@ final class SlotsMenu extends ButtonMenu {
             open(() -> Screens.openShop(player, server, null));
         } else if (extra.columns() < ExtraSlots.COLUMNS && slot == PLACES[extra.columns()]) {
             long price = extra.price();
-            if (economy.pay(player.getUUID(), price)) {
+            if (economy.pay(player.getUUID(), price, "Extra Inventory, column " + (extra.columns() + 1), "chest")) {
                 extra.buy();
                 succeed(Compat.text("You now have " + extra.size() + " extra slots", ChatFormatting.GREEN));
             } else {

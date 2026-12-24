@@ -56,6 +56,12 @@ public final class Screens {
             (id, inventory, p) -> new LoanMenu(id, inventory, player, server, economy), Compat.text("Bank loan")));
     }
 
+    public static void openHistory(ServerPlayer player, MinecraftServer server) throws IOException {
+        Economy economy = BetterMinecraftMod.economy(server);
+        player.openMenu(new SimpleMenuProvider(
+            (id, inventory, p) -> new HistoryMenu(id, inventory, player, server, economy), Compat.text("History")));
+    }
+
     public static void openJobs(ServerPlayer player, MinecraftServer server) throws IOException {
         Economy economy = BetterMinecraftMod.economy(server);
         JobBoard board = BetterMinecraftMod.jobs(server);

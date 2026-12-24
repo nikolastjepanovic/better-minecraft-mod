@@ -83,7 +83,8 @@ final class PotionMenu extends ButtonMenu {
         int max = offer.stack.getMaxStackSize();
         if (free < (count + max - 1) / max) {
             fail("Not enough room in your inventory");
-        } else if (!economy.pay(player.getUUID(), offer.cents * times)) {
+        } else if (!economy.pay(player.getUUID(), offer.cents * times, count, "Bought # x " + offer.stack.getHoverName().getString(),
+                Goods.price(offer.stack.getItem()).item)) {
             fail("You need " + Money.format(offer.cents * times) + " for this");
         } else {
             for (int left = count; left > 0; left -= max) {

@@ -97,7 +97,7 @@ final class BlueprintMenu extends ButtonMenu {
                 buy(stack, machine.cents * stack.getCount());
             } else if (grid.hasBlueprint(player.getUUID(), machine)) {
                 build(machine);
-            } else if (!economy.pay(player.getUUID(), machine.cents)) {
+            } else if (!economy.pay(player.getUUID(), machine.cents, "Blueprint: " + machine.title, "paper")) {
                 fail("You need " + Money.format(machine.cents) + " for this");
             } else {
                 grid.addBlueprint(player.getUUID(), machine);
@@ -109,7 +109,7 @@ final class BlueprintMenu extends ButtonMenu {
     private void buy(ItemStack stack, long cents) {
         if (Compat.inventory(player).getFreeSlot() < 0) {
             fail("Not enough room in your inventory");
-        } else if (!economy.pay(player.getUUID(), cents)) {
+        } else if (!economy.pay(player.getUUID(), cents, stack.getCount(), "Bought # x " + stack.getHoverName().getString(), "redstone")) {
             fail("You need " + Money.format(cents) + " for this");
         } else {
             succeed(Compat.text("Bought for " + Money.format(cents), ChatFormatting.GREEN));

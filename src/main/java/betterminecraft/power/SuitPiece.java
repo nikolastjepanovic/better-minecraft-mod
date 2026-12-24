@@ -12,7 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.equipment.Equippable;
 
-/** A part of the power suit. As strong as netherite, and never breaks. What the whole suit can do is in {@link Suit}. */
+/** A part of the power suit. Alone as strong as netherite, and never breaks. What the whole suit can do is in {@link Suit}. */
 public final class SuitPiece extends Item {
     /** The parts, from head to foot. */
     public enum Kind {

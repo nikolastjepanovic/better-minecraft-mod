@@ -78,6 +78,7 @@ public final class PlayTest implements ClientModInitializer {
                     superTools();
                     farAway();
                     loans();
+                    history();
                     saveFile();
                 }
                 if (everything || part.equals("power")) {
@@ -241,6 +242,44 @@ public final class PlayTest implements ClientModInitializer {
         check(count(null) == 11, "sold items are gone");
     }
 
+    private void history() throws Exception {
+        clear();
+        put(0, new ItemStack(Items.IRON_INGOT, 5));
+        open("shop iron ingot");
+        click(0, 1, "PICKUP");
+        click(0, 1, "PICKUP");
+        close();
+        long left = balance();
+        open("shop");
+        click(47, 0, "PICKUP");
+        pause(500);
+        check(title().equals("History"), "the shop opens the history");
+        screenshot("history");
+        betterminecraft.economy.History.Entry newest = onServer(() -> economy().history().of(player().getUUID()).get(0));
+        check(newest.text().equals("Sold 2 x Iron Ingot"), "both sales are the newest entry: " + newest.text());
+        check(newest.balance == left, "with the balance");
+        check(button(0).getItem() == Items.IRON_INGOT && button(0).getCount() == 2, "and its picture");
+        for (String type : CLICK_TYPES) {
+            click(0, 0, type);
+        }
+        check(count(Items.IRON_INGOT) == 3 && balance() == left, "the entries cannot be taken");
+        click(47, 0, "PICKUP");
+        click(47, 0, "PICKUP");
+        check(button(0).getCount() != 2, "only what was spent");
+        click(45, 0, "PICKUP");
+        pause(500);
+        check(title().equals("Shop"), "the door leads back");
+        close();
+        open("history");
+        check(title().equals("History"), "/history opens it too");
+        close();
+        clear();
+    }
+
+    private ItemStack button(int slot) throws Exception {
+        return onServer(() -> player().containerMenu.getItems().get(slot).copy());
+    }
+
     private void sellHand() throws Exception {
         clear();
         for (int i = 0; i < 9; i++) {
@@ -355,7 +394,7 @@ public final class PlayTest implements ClientModInitializer {
         onServer(() -> {
             java.util.UUID id = player().getUUID();
             economy().borrow(id, Economy.FIRST_LIMIT, 5, 1, Compat.now(client.getSingleplayerServer()) - Economy.DAY);
-            return spendEverything && economy().pay(id, economy().balance(id));
+            return spendEverything && economy().pay(id, economy().balance(id), "Test", "paper");
         });
     }
 
@@ -1019,6 +1058,17 @@ public final class PlayTest implements ClientModInitializer {
         pause(3000);
     }
 
+    /** How much of a hard hit comes through the armor. */
+    private float damage() throws Exception {
+        return onServer(() -> {
+            player().setHealth(20);
+            player().hurtServer((ServerLevel) Compat.level(player()), player().damageSources().cactus(), 20);
+            float lost = 20 - player().getHealth();
+            player().setHealth(20);
+            return lost;
+        });
+    }
+
     private void suit(BlockPos battery) throws Exception {
         betterminecraft.power.SuitPiece.Kind[] kinds = betterminecraft.power.SuitPiece.Kind.values();
         face(0.5, 0, 9.5, 180);
@@ -1031,6 +1081,21 @@ public final class PlayTest implements ClientModInitializer {
         }
         pause(500);
         check(!onClient(() -> Compat.abilities(client.player).mayfly), "an empty suit does not fly");
+        float suit = damage();
+        for (int i = 0; i < 4; i++) {
+            put(39 - i, new ItemStack(new net.minecraft.world.item.Item[] {Items.NETHERITE_HELMET, Items.NETHERITE_CHESTPLATE,
+                Items.NETHERITE_LEGGINGS, Items.NETHERITE_BOOTS}[i]));
+        }
+        pause(500);
+        float netherite = damage();
+        check(Math.abs(netherite / suit - 3.5) < 0.1, "the suit is 3.5 times as strong as netherite: " + netherite + " and " + suit);
+        for (int i = 0; i < 4; i++) {
+            put(39 - i, PowerItems.create(kinds[i], 0));
+        }
+        face(0.5, 40, 9.5, 180); // and down, without energy
+        waitFor("the landing", 15, () -> onServer(() -> Compat.feet(player()) < lab.getY() + 0.1));
+        pause(500);
+        check(onServer(() -> player().getHealth()) == 20, "an empty suit prevents fall damage as well");
         openMachine(battery);
         click(20, 0, "PICKUP");
         close();
@@ -2573,9 +2638,9 @@ public final class PlayTest implements ClientModInitializer {
 
     private void earn(long cents) throws Exception {
         onServer(() -> {
-            java.lang.reflect.Method add = Economy.class.getDeclaredMethod("add", java.util.UUID.class, long.class);
+            java.lang.reflect.Method add = Economy.class.getDeclaredMethod("add", java.util.UUID.class, long.class, int.class, String.class, String.class);
             add.setAccessible(true);
-            add.invoke(BetterMinecraftMod.economy(client.getSingleplayerServer()), player().getUUID(), cents);
+            add.invoke(BetterMinecraftMod.economy(client.getSingleplayerServer()), player().getUUID(), cents, 0, "Test", "paper");
             return null;
         });
     }
