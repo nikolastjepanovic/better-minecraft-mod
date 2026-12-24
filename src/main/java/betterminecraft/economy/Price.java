@@ -9,7 +9,7 @@ public final class Price {
     /** Items with the same market share one pool of demand, e.g. ingots, blocks and tools of iron. */
     public final String market;
     public final String category;
-    /** False for goods whose contents the shop cannot recreate, such as potions. */
+    /** False for goods whose contents this price does not know, such as potions, which have prices of their own. */
     public final boolean buyable;
     /** True if this good can become a daily demand. */
     public final boolean demandable;

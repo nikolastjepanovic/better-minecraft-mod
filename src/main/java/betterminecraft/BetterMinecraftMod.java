@@ -1,6 +1,7 @@
 package betterminecraft;
 
 import betterminecraft.economy.Economy;
+import betterminecraft.power.Drone;
 import betterminecraft.power.PowerGrid;
 import betterminecraft.power.Suit;
 import betterminecraft.shop.LoanTimer;
@@ -50,6 +51,7 @@ public final class BetterMinecraftMod {
     }
 
     public static void tick(MinecraftServer current) {
+        Drone.tick(current);
         SUIT.tick(current);
         collectLoans(current);
         PowerGrid grid = power(current);

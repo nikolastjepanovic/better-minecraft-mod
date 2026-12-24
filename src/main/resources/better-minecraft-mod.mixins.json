@@ -9,13 +9,17 @@
     "GrindstoneMenuMixin",
     "ItemsMixin",
     "MinecraftServerMixin",
+    "PlayerMixin",
     "RepairItemRecipeMixin",
     "ServerGamePacketListenerImplMixin",
     "ServerPlayerGameModeMixin"
   ],
   "client": [
     "FirstPersonHandsAndItemsRendererMixin",
+    "HudMixin",
     "HumanoidModelMixin",
+    "LivingEntityRendererMixin",
+    "LocalPlayerMixin",
     "MinecraftMixin",
     "ResourcePacksMixin"
   ],

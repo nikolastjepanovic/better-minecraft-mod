@@ -57,24 +57,30 @@ public final class PlayTest implements ClientModInitializer {
             try {
                 client = Minecraft.getInstance();
                 createWorld();
-                boolean everything = System.getenv("PLAYTEST_QUICK") == null; // only the newest part otherwise
-                if (everything) {
+                // Everything, or one part of it, so that several games can share the work: trade, power or newest
+                String part = System.getenv().getOrDefault("PLAYTEST_PART", "all");
+                boolean everything = part.equals("all");
+                if (everything || part.equals("trade")) {
                     buyAndSell();
                     stealFromShop();
                     sellWindow();
                     sellHand();
                     superTools();
+                    farAway();
+                    loans();
+                    saveFile();
+                }
+                if (everything || part.equals("power")) {
                     electricity();
                     defenses();
                     expansion();
-                    farAway();
-                    loans();
+                    repulsor();
                 }
-                repulsor();
+                if (everything || part.equals("newest")) {
+                    potions();
+                    drone();
+                }
                 checkLog();
-                if (everything) {
-                    saveFile();
-                }
                 finish("OK");
                 Runtime.getRuntime().halt(0);
             } catch (Throwable e) {
@@ -430,6 +436,7 @@ public final class PlayTest implements ClientModInitializer {
         });
         pause(1500);
         clear();
+        earn(2_000_000_00L);
 
         // Blueprint first, then materials
         long before = balance();
@@ -1147,6 +1154,271 @@ public final class PlayTest implements ClientModInitializer {
             put(i, ItemStack.EMPTY);
         }
         pause(1500);
+    }
+
+    private void potions() throws Exception {
+        clear();
+        earn(100_000_00);
+        java.util.List<betterminecraft.shop.Potions.Offer> offers = onServer(() -> betterminecraft.shop.Potions.all(client.getSingleplayerServer()));
+        int kinds = 0;
+        for (net.minecraft.world.item.alchemy.Potion potion : net.minecraft.core.registries.BuiltInRegistries.POTION) {
+            kinds += potion.getEffects().isEmpty() || !potion.isEnabled(client.getSingleplayerServer().getWorldData().enabledFeatures()) ? 0 : 1;
+        }
+        check(kinds > 40 && offers.size() == 4 * kinds, "every potion is for sale in every form, " + offers.size() + " of " + 4 * kinds);
+        StringBuilder prices = new StringBuilder();
+        for (betterminecraft.shop.Potions.Offer offer : offers) {
+            long worth = PriceTable.get(Compat.id(offer.stack.getItem())).buyCents * offer.stack.getCount();
+            check(offer.cents > worth * 0.35 * 1.5, offer.stack.getHoverName().getString() + " must not sell for more than it costs");
+            prices.append(offer.stack.getHoverName().getString()).append(' ').append(offer.cents / 100.0).append(", ");
+        }
+        System.out.println("PLAYTEST potions: " + prices);
+
+        open("shop");
+        click(4, 0, "PICKUP");
+        waitFor("the potions", 5, () -> title().equals("Potions"));
+        screenshot("potions");
+        long before = balance();
+        ItemStack first = offers.get(0).stack;
+        click(0, 0, "PICKUP");
+        check(count(first.getItem()) == 1 && balance() == before - offers.get(0).cents, "a click buys one potion");
+        click(0, 0, "QUICK_MOVE");
+        check(count(first.getItem()) == 9 && balance() == before - 9 * offers.get(0).cents, "Shift buys eight more");
+        check(onServer(() -> ItemStack.isSameItemSameComponents(Compat.inventory(player()).getItem(0), first)), "without the text of the shop on it");
+        click(51, 0, "PICKUP");
+        click(0, 0, "PICKUP");
+        check(count(Items.TIPPED_ARROW) == 8, "arrows come in eights");
+        close();
+        open("shop strong healing splash"); // no such words, so an empty search
+        check(title().equals("Shop"), "unknown words stay in the shop");
+        close();
+        open("shop swiftness");
+        check(title().equals("Potions"), "potions can be searched");
+        clear();
+        click(0, 0, "PICKUP");
+        check(count(Items.POTION) == 1 && onServer(() -> Compat.inventory(player()).getItem(0).getHoverName().getString()).contains("Swiftness"), "and bought");
+        close();
+        clear();
+    }
+
+    private void drone() throws Exception {
+        onServer(() -> {
+            lab = position().above(40);
+            for (int x = -8; x <= 8; x++) {
+                for (int z = -24; z <= 8; z++) {
+                    set(lab.offset(x, -1, z), Blocks.STONE.defaultBlockState());
+                }
+            }
+            return null;
+        });
+        clear();
+        face(0.5, 0, 0.5, 180);
+        select(0);
+        earn(100_000_00);
+        long money = balance();
+        open("shop");
+        click(5, 0, "PICKUP");
+        waitFor("the electricity page", 5, () -> title().equals("Electricity"));
+        click(47, 0, "PICKUP");
+        close();
+        check(balance() == money - betterminecraft.power.Drone.CENTS && onServer(() -> droneItem().getItem() instanceof betterminecraft.power.Drone), "the shop sells it");
+        use();
+        pause(500);
+        check(!isDrone(), "an empty drone stays on the ground");
+        put(9, PowerItems.createPortable(10_000));
+        put(10, PowerItems.createPortable(10_000));
+        pause(1000);
+        use();
+        waitFor("the batteries", 5, () -> onServer(() -> PowerItems.energy(droneItem()) == 20_000));
+        check(onServer(() -> PowerItems.energy(Compat.inventory(player()).getItem(9))) == 0, "the energy comes out of the batteries");
+        BlockPos battery = place(Machine.LARGE_BATTERY, 3, 0, 0, 500_000);
+        openMachine(battery);
+        click(20, 0, "PICKUP");
+        close();
+        check(onServer(() -> PowerItems.energy(droneItem())) == betterminecraft.power.Drone.CAPACITY, "a battery charges it");
+        aim(0);
+        pause(1000);
+
+        // Off it goes
+        net.minecraft.world.phys.Vec3 home = onServer(() -> player().position());
+        use();
+        waitFor("the drone", 5, this::isDrone);
+        waitFor("the body", 5, () -> bodies() == 1);
+        pause(500);
+        net.minecraft.world.phys.Vec3 start = onServer(() -> player().position());
+        check(start.distanceTo(home) > 0.5 && start.distanceTo(home) < 3, "it starts in front of the player, " + start.distanceTo(home));
+        check(onServer(() -> player().getBbHeight()) < 0.8 && onClient(() -> client.player.getBbHeight()) < 0.8, "it is small on both sides");
+        screenshot("drone-start");
+        hold(client.options.keyUp, 1200);
+        net.minecraft.world.phys.Vec3 ahead = onServer(() -> player().position());
+        check(start.z - ahead.z > 4, "W flies ahead, " + (start.z - ahead.z));
+        check(onServer(() -> body().position().distanceTo(home)) < 0.1, "the body stays");
+        onClient(() -> {
+            client.player.setYRot(0);
+            client.player.setXRot(8);
+            return null;
+        });
+        pause(400);
+        screenshot("drone-looks-back");
+        hold(client.options.keyJump, 700);
+        double high = onServer(() -> player().getY());
+        check(high > ahead.y + 1.5, "Space flies up");
+        hold(client.options.keyShift, 2500);
+        pause(300);
+        check(onServer(() -> player().getY()) < lab.getY() + 0.2 && onClient(() -> Compat.abilities(client.player).flying), "it touches the ground and still flies");
+        hold(client.options.keyJump, 60);
+        pause(100);
+        hold(client.options.keyJump, 60);
+        pause(300);
+        check(onClient(() -> Compat.abilities(client.player).flying) && isDrone(), "two jumps do not switch it off");
+
+        // It has no hands
+        BlockPos below = lab.offset(0, -1, -10);
+        onServer(() -> {
+            net.minecraft.world.entity.item.ItemEntity item = new net.minecraft.world.entity.item.ItemEntity(Compat.level(player()),
+                player().getX(), player().getY(), player().getZ(), new ItemStack(Items.EMERALD));
+            item.setNoPickUpDelay();
+            Compat.level(player()).addFreshEntity(item);
+            return null;
+        });
+        onClient(() -> {
+            client.player.setXRot(90);
+            return null;
+        });
+        hold(client.options.keyAttack, 1500);
+        check(count(Items.EMERALD) == 0, "it picks nothing up");
+        check(onServer(() -> !isAir(below)), "and breaks nothing");
+        onServer(() -> {
+            player().hurtServer((net.minecraft.server.level.ServerLevel) Compat.level(player()), Compat.level(player()).damageSources().generic(), 5);
+            return null;
+        });
+        check(onServer(() -> player().getHealth()) == 20, "nothing hurts it");
+        thirdPerson(true);
+        pause(500);
+        screenshot("drone-outside");
+        thirdPerson(false);
+
+        // A long way off, and back with a click
+        long energy = onServer(() -> PowerItems.energy(droneItem()));
+        onServer(() -> {
+            Compat.teleport(player(), (net.minecraft.server.level.ServerLevel) Compat.level(player()), home.x + 600, 200, home.z);
+            return null;
+        });
+        waitFor("the world around the drone", 60, () -> onClient(() -> client.level.hasChunkAt(client.player.blockPosition()) && client.player.getX() > home.x + 500));
+        pause(1500);
+        screenshot("drone-far");
+        check(onServer(() -> PowerItems.energy(droneItem())) < energy, "flying takes energy");
+        press(client.options.keyUse);
+        waitFor("the way back", 20, () -> !isDrone());
+        waitFor("the body to be gone", 20, () -> bodies() == 0);
+        check(onServer(() -> player().position().distanceTo(home)) < 0.1, "the player is where they were");
+        check(onServer(() -> !Compat.abilities(player()).mayfly && !Compat.abilities(player()).invulnerable && player().getBbHeight() > 1.7), "and is as before");
+        check(onServer(() -> PowerItems.home(droneItem()) == null && player().entityTags().isEmpty()), "nothing is left over");
+
+        // A monster goes for the body
+        pause(1500);
+        waitFor("the ground", 10, () -> onServer(() -> player().onGround()));
+        use();
+        waitFor("the second flight", 5, this::isDrone);
+        hold(client.options.keyUp, 800);
+        onServer(() -> {
+            net.minecraft.world.entity.monster.zombie.Zombie one = new net.minecraft.world.entity.monster.zombie.Husk(
+                net.minecraft.world.entity.EntityTypes.HUSK, Compat.level(player()));
+            one.setPos(home.x + 4, home.y, home.z + 3);
+            Compat.level(player()).addFreshEntity(one);
+            return null;
+        });
+        waitFor("an attack on the body", 30, () -> !isDrone());
+        pause(200);
+        check(onServer(() -> player().getHealth()) < 20, "the player feels it");
+        onServer(() -> {
+            for (net.minecraft.world.entity.monster.zombie.Husk one : Compat.level(player()).getEntitiesOfClass(
+                    net.minecraft.world.entity.monster.zombie.Husk.class, player().getBoundingBox().inflate(40))) {
+                one.discard();
+            }
+            player().setHealth(20);
+            return null;
+        });
+
+        // Out of energy
+        pause(1500);
+        face(0.5, 0, 0.5, 180);
+        put(0, PowerItems.createDrone(30));
+        waitFor("the ground", 10, () -> onServer(() -> player().onGround()));
+        use();
+        waitFor("the third flight", 5, this::isDrone);
+        waitFor("the end of the energy", 10, () -> !isDrone());
+
+        // Leaving the world in the air
+        pause(1500);
+        put(0, PowerItems.createDrone(10_000));
+        waitFor("the ground", 10, () -> onServer(() -> player().onGround()));
+        net.minecraft.world.phys.Vec3 left = onServer(() -> player().position());
+        use();
+        waitFor("the fourth flight", 5, this::isDrone);
+        hold(client.options.keyUp, 1500);
+        String world = Compat.worldFolder(client.getSingleplayerServer()).normalize().getFileName().toString();
+        onClient(() -> {
+            client.disconnectFromWorld(net.minecraft.network.chat.Component.empty());
+            return null;
+        });
+        waitFor("the menu", 60, () -> client.level == null && client.getSingleplayerServer() == null);
+        onClient(() -> {
+            client.createWorldOpenFlows().openWorld(world, () -> { });
+            return null;
+        });
+        waitFor("the world again", 120, () -> client.player != null && client.getSingleplayerServer() != null
+            && !client.getSingleplayerServer().getPlayerList().getPlayers().isEmpty() && client.gui.screen() == null);
+        pause(1500);
+        check(!isDrone() && onServer(() -> player().position().distanceTo(left)) < 0.6, "the player is back in their body");
+        check(onServer(() -> !Compat.abilities(player()).mayfly && player().entityTags().isEmpty()) && bodies() == 0, "and there is only one of them");
+        clear();
+    }
+
+    private void select(int slot) throws Exception {
+        onClient(() -> {
+            Compat.inventory(client.player).setSelectedSlot(slot);
+            return null;
+        });
+        pause(200);
+    }
+
+    private ItemStack droneItem() {
+        return Compat.inventory(player()).getItem(0);
+    }
+
+    private boolean isDrone() throws Exception {
+        return onServer(() -> betterminecraft.power.Drone.isFlying(player())) && onClient(() -> betterminecraft.power.Drone.isFlying(client.player));
+    }
+
+    private net.minecraft.world.entity.decoration.Mannequin body() {
+        return Compat.level(player()).getEntitiesOfClass(net.minecraft.world.entity.decoration.Mannequin.class, player().getBoundingBox().inflate(100)).get(0);
+    }
+
+    private int bodies() throws Exception {
+        return onServer(() -> Compat.level(player()).getEntitiesOfClass(net.minecraft.world.entity.decoration.Mannequin.class,
+            player().getBoundingBox().inflate(100)).size());
+    }
+
+    /** Presses a key as long as this. */
+    private void hold(net.minecraft.client.KeyMapping key, int millis) throws Exception {
+        onClient(() -> {
+            key.setDown(true);
+            return null;
+        });
+        pause(millis);
+        onClient(() -> {
+            key.setDown(false);
+            return null;
+        });
+        settle();
+    }
+
+    private void press(net.minecraft.client.KeyMapping key) throws Exception {
+        onClient(() -> {
+            net.minecraft.client.KeyMapping.click(key.getDefaultKey());
+            return null;
+        });
+        settle();
     }
 
     /** Looks north, and this many degrees down. */

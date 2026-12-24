@@ -7,6 +7,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -18,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 public final class PowerItems {
     private static final String ENERGY = "energy:";
     private static final String REPULSOR = ";repulsor:";
+    private static final String HOME = ";home:";
     private static final Map<Machine, PowerBlock> BLOCKS = new EnumMap<>(Machine.class);
     private static final Map<Machine, Item> ITEMS = new EnumMap<>(Machine.class);
     private static final Map<EnergyWeapon.Kind, Item> WEAPONS = new EnumMap<>(EnergyWeapon.Kind.class);
@@ -26,6 +28,8 @@ public final class PowerItems {
     private static Item portableBattery;
     private static Item returnRemote;
     private static Item uraniumRod;
+    private static Item drone;
+    private static Item droneController;
 
     private PowerItems() {
     }
@@ -70,6 +74,10 @@ public final class PowerItems {
         }
         uraniumRod = new Item(Compat.itemProperties("uranium_rod", false));
         Compat.register("uranium_rod", uraniumRod);
+        drone = new Drone(Compat.itemProperties("drone", false).stacksTo(1));
+        Compat.register("drone", drone);
+        droneController = new Item(Compat.itemProperties("drone_controller", false).stacksTo(1));
+        Compat.register("drone_controller", droneController);
         for (SuitPiece.Kind kind : SuitPiece.Kind.values()) {
             SuitPiece piece = new SuitPiece(kind, Compat.itemProperties(kind.id, false));
             Compat.register(kind.id, piece);
@@ -91,6 +99,15 @@ public final class PowerItems {
 
     public static Item uraniumRod() {
         return uraniumRod;
+    }
+
+    /** Only in the hands of a {@link Pilot}. */
+    public static Item droneController() {
+        return droneController;
+    }
+
+    public static ItemStack createDrone(long energy) {
+        return charged(new ItemStack(drone), energy);
     }
 
     public static boolean isPortable(ItemStack stack) {
@@ -119,6 +136,9 @@ public final class PowerItems {
         if (hasRepulsor(stack)) {
             return SuitPiece.CAPACITY;
         }
+        if (!stack.isEmpty() && stack.getItem() == drone) {
+            return Drone.CAPACITY;
+        }
         return isPortable(stack) ? Machine.PORTABLE_CAPACITY
             : !stack.isEmpty() && stack.getItem() instanceof EnergyWeapon ? ((EnergyWeapon) stack.getItem()).kind.capacity : 0;
     }
@@ -138,6 +158,10 @@ public final class PowerItems {
                 lore.add(Compat.text("Repulsor: " + repulsor / Repulsor.USE + " of " + Repulsor.SHOTS + " shots", ChatFormatting.AQUA));
             }
             Compat.setMark(stack, ENERGY + energy + (repulsor > 0 ? REPULSOR + repulsor : ""));
+            if (stack.getItem() == drone) {
+                lore.add(Compat.text(energy < Drone.USE ? "Hold it and sneak + right-click to put batteries in"
+                    : "Flies for " + energy / Drone.USE / 60 + " minutes. Right-click to start", ChatFormatting.GRAY));
+            }
             Compat.icon(stack, null, lore);
         }
         return stack;
@@ -145,7 +169,24 @@ public final class PowerItems {
 
     public static long energy(ItemStack stack) {
         String mark = Compat.mark(stack);
-        return mark.startsWith(ENERGY) ? Long.parseLong(mark.substring(ENERGY.length()).split(REPULSOR)[0]) : 0;
+        return mark.startsWith(ENERGY) ? Long.parseLong(mark.substring(ENERGY.length()).split(";")[0]) : 0;
+    }
+
+    /** Remembers in a flying drone where its player stands, for the display. */
+    static void chargeDrone(ItemStack stack, long energy, Drone.Home home) {
+        charged(stack, energy);
+        Compat.setMark(stack, Compat.mark(stack) + HOME + (int) Math.floor(home.x) + "," + (int) Math.floor(home.y) + "," + (int) Math.floor(home.z));
+    }
+
+    /** Where the player of a flying drone stands, or null. */
+    public static BlockPos home(ItemStack stack) {
+        String mark = Compat.mark(stack);
+        int start = mark.indexOf(HOME);
+        if (start < 0) {
+            return null;
+        }
+        String[] parts = mark.substring(start + HOME.length()).split(",");
+        return new BlockPos(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
     }
 
     private static boolean hasRepulsor(ItemStack stack) {

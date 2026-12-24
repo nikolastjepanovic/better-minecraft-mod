@@ -1,8 +1,10 @@
 package betterminecraft.power;
 
+import betterminecraft.Compat;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -11,6 +13,31 @@ import net.minecraft.world.level.Level;
 final class PortableBattery extends RightClickItem {
     PortableBattery(Properties properties) {
         super(properties);
+    }
+
+    /** How much energy is in all portable batteries of a player. */
+    static long count(ServerPlayer player) {
+        return move(player, Long.MAX_VALUE, false);
+    }
+
+    /** Takes up to this much energy out of the portable batteries of a player. Returns how much it was. */
+    static long take(ServerPlayer player, long wanted) {
+        return move(player, wanted, true);
+    }
+
+    private static long move(ServerPlayer player, long wanted, boolean really) {
+        Inventory inventory = Compat.inventory(player);
+        long found = 0;
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            long inside = PowerItems.isPortable(stack) ? PowerItems.energy(stack) : 0;
+            long taken = Math.min(inside, wanted - found);
+            if (really && taken > 0) {
+                PowerItems.charge(stack, inside - taken);
+            }
+            found += taken;
+        }
+        return found;
     }
 
     @Override

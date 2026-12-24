@@ -34,6 +34,7 @@ final class ShopMenu extends ButtonMenu {
     private static final int LOAN = 52;
     private static final int SELL = 53;
     private static final int SUPER_TOOLS = 3;
+    private static final int POTIONS = 4;
     private static final int ELECTRICITY = 5;
     private static final int DEMAND_TITLE = 31;
     private static final int FIRST_DEMAND = 39;
@@ -103,7 +104,9 @@ final class ShopMenu extends ButtonMenu {
             int index = page * PAGE_SIZE + slot;
             if (index < goods.size()) {
                 Item item = goods.get(index);
-                if (left) {
+                if (left && Potions.isPotion(item)) {
+                    open(() -> Screens.openPotions(player, server, Goods.price(item).item.replace('_', ' ')));
+                } else if (left) {
                     buy(item, shift ? new ItemStack(item).getMaxStackSize() : 1);
                 } else {
                     sell(item, shift ? Integer.MAX_VALUE : 1);
@@ -121,6 +124,10 @@ final class ShopMenu extends ButtonMenu {
     private void clickStartPage(int slot) {
         if (slot == ELECTRICITY) {
             open(() -> Screens.openBlueprints(player, server));
+            return;
+        }
+        if (slot == POTIONS) {
+            open(() -> Screens.openPotions(player, server, ""));
             return;
         }
         if (slot == SUPER_TOOLS) {
@@ -242,6 +249,8 @@ final class ShopMenu extends ButtonMenu {
         slots.setItem(SUPER_TOOLS, Compat.icon(new SuperTool(SuperTool.Kind.PICKAXE, SuperTool.MAX_SIZE).create(player),
             Compat.text("Super Tools", ChatFormatting.GREEN, ChatFormatting.BOLD), java.util.Arrays.asList(
                 gray("An axe that cuts down whole trees,"), gray("pickaxes and shovels that dig up to 5x5"))));
+        slots.setItem(POTIONS, button(Items.BREWING_STAND, Compat.text("Potions", ChatFormatting.GREEN, ChatFormatting.BOLD),
+            gray("Every potion to drink or throw,"), gray("and tipped arrows")));
         slots.setItem(ELECTRICITY, Compat.icon(PowerItems.create(Machine.LARGE_BATTERY, 0),
             Compat.text("Electricity", ChatFormatting.GREEN, ChatFormatting.BOLD), java.util.Arrays.asList(
                 gray("Generators, batteries, an ore miner,"), gray("lamps, a teleporter and more"))));
@@ -274,7 +283,9 @@ final class ShopMenu extends ButtonMenu {
         long now = Compat.now(server);
         int stack = new ItemStack(item).getMaxStackSize();
         List<Component> lore = new ArrayList<>();
-        if (price.buyable) {
+        if (Potions.isPotion(item)) {
+            lore.add(Compat.text("Left-click to choose one to buy", ChatFormatting.GREEN));
+        } else if (price.buyable) {
             lore.add(Compat.text("Buy: " + Money.format(price.buyCents)
                 + (stack > 1 ? "  (" + stack + " for " + Money.format(price.buyCents * stack) + ")" : ""), ChatFormatting.GREEN));
         } else {
@@ -289,7 +300,9 @@ final class ShopMenu extends ButtonMenu {
         }
         lore.add(gray("You have: " + owned(item)));
         if (goods != null) {
-            lore.add(Compat.text("Left: buy 1   Shift+left: buy " + stack, ChatFormatting.DARK_GRAY));
+            if (price.buyable) {
+                lore.add(Compat.text("Left: buy 1   Shift+left: buy " + stack, ChatFormatting.DARK_GRAY));
+            }
             lore.add(Compat.text("Right: sell 1   Shift+right: sell all", ChatFormatting.DARK_GRAY));
         }
         return Compat.icon(new ItemStack(item), null, lore);

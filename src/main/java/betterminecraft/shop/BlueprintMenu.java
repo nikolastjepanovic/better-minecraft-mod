@@ -6,6 +6,7 @@ import static betterminecraft.shop.Screens.gray;
 import betterminecraft.Compat;
 import betterminecraft.economy.Economy;
 import betterminecraft.economy.Money;
+import betterminecraft.power.Drone;
 import betterminecraft.power.EnergyWeapon;
 import betterminecraft.power.Machine;
 import betterminecraft.power.PowerGrid;
@@ -33,6 +34,7 @@ final class BlueprintMenu extends ButtonMenu {
     private static final int STUNNER = 43;
     private static final int ARROWS = 44;
     private static final int BACK = 45;
+    private static final int DRONE = 47;
     private static final int STATUS = 49;
     private static final int SUIT = 50;
     private static final Map<Integer, Machine> OFFERS = new LinkedHashMap<>();
@@ -66,6 +68,8 @@ final class BlueprintMenu extends ButtonMenu {
             open(() -> Screens.openShop(player, server, null));
         } else if (slot == PORTABLE) {
             buy(PowerItems.createPortable(0), Machine.PORTABLE_CENTS);
+        } else if (slot == DRONE) {
+            buy(PowerItems.createDrone(0), Drone.CENTS);
         } else if (slot == RAYGUN || slot == STUNNER) {
             EnergyWeapon.Kind kind = slot == RAYGUN ? EnergyWeapon.Kind.RAYGUN : EnergyWeapon.Kind.STUNNER;
             buy(PowerItems.create(kind, 0), kind.cents);
@@ -154,6 +158,11 @@ final class BlueprintMenu extends ButtonMenu {
             gray("Carries " + PowerItems.format(Machine.PORTABLE_CAPACITY) + " in your inventory"),
             gray("Fill and empty it in the window of a battery"),
             Compat.text("Price: " + Money.format(Machine.PORTABLE_CENTS), ChatFormatting.GOLD))));
+        slots.setItem(DRONE, Compat.icon(PowerItems.createDrone(0), null, java.util.Arrays.asList(
+            gray("Right-click to fly as the drone, while your"), gray("body stays behind with the controller"),
+            gray("Holds " + PowerItems.format(Drone.CAPACITY) + ", enough for " + Drone.CAPACITY / Drone.USE / 60 + " minutes"),
+            gray("Charge it in the window of a battery, or sneak and"), gray("right-click to put your portable batteries in"),
+            Compat.text("Price: " + Money.format(Drone.CENTS), ChatFormatting.GOLD))));
         slots.setItem(RAYGUN, weapon(EnergyWeapon.Kind.RAYGUN, "Hits what you look at, up to " + EnergyWeapon.Kind.RAYGUN.range + " blocks away"));
         slots.setItem(STUNNER, weapon(EnergyWeapon.Kind.STUNNER, "Freezes what you look at for five seconds"));
         slots.setItem(ARROWS, Compat.icon(Compat.electricArrows(16), Compat.text("16 Electric Arrows", ChatFormatting.GREEN), java.util.Arrays.asList(

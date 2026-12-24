@@ -26,6 +26,9 @@ public final class Suit {
 
     public void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (Drone.isFlying(player)) {
+                continue; // the suit stays with the body
+            }
             boolean complete = isComplete(player);
             if (complete) {
                 Repulsor.tick(player);

@@ -1,0 +1,151 @@
+{
+  "textures": {
+    "shell": "bmm:item/drone_shell",
+    "dark": "bmm:item/drone_dark",
+    "lens": "bmm:item/drone_lens",
+    "red": "bmm:item/drone_led_red",
+    "green": "bmm:item/drone_led_green",
+    "rotor": "bmm:item/drone_rotor",
+    "particle": "bmm:item/drone_shell"
+  },
+  "elements": [
+    {
+      "from": [
+        3.6,
+        7.9,
+        7.45
+      ],
+      "to": [
+        12.4,
+        8.08,
+        8.55
+      ],
+      "faces": {
+        "north": {
+          "texture": "#rotor",
+          "uv": [
+            3.6,
+            7.9,
+            12.4,
+            8.08
+          ]
+        },
+        "south": {
+          "texture": "#rotor",
+          "uv": [
+            3.6,
+            7.9,
+            12.4,
+            8.08
+          ]
+        },
+        "east": {
+          "texture": "#rotor",
+          "uv": [
+            7.45,
+            7.9,
+            8.55,
+            8.08
+          ]
+        },
+        "west": {
+          "texture": "#rotor",
+          "uv": [
+            7.45,
+            7.9,
+            8.55,
+            8.08
+          ]
+        },
+        "up": {
+          "texture": "#rotor",
+          "uv": [
+            3.6,
+            7.45,
+            12.4,
+            8.55
+          ]
+        },
+        "down": {
+          "texture": "#rotor",
+          "uv": [
+            3.6,
+            7.45,
+            12.4,
+            8.55
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        7.6,
+        7.7,
+        7.6
+      ],
+      "to": [
+        8.4,
+        8.3,
+        8.4
+      ],
+      "faces": {
+        "north": {
+          "texture": "#dark",
+          "uv": [
+            7.6,
+            7.7,
+            8.4,
+            8.3
+          ]
+        },
+        "south": {
+          "texture": "#dark",
+          "uv": [
+            7.6,
+            7.7,
+            8.4,
+            8.3
+          ]
+        },
+        "east": {
+          "texture": "#dark",
+          "uv": [
+            7.6,
+            7.7,
+            8.4,
+            8.3
+          ]
+        },
+        "west": {
+          "texture": "#dark",
+          "uv": [
+            7.6,
+            7.7,
+            8.4,
+            8.3
+          ]
+        },
+        "up": {
+          "texture": "#dark",
+          "uv": [
+            7.6,
+            7.6,
+            8.4,
+            8.4
+          ]
+        },
+        "down": {
+          "texture": "#dark",
+          "uv": [
+            7.6,
+            7.6,
+            8.4,
+            8.4
+          ]
+        }
+      }
+    }
+  ],
+  "display": {},
+  "gui_light": "side"
+}

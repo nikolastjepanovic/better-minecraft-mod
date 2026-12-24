@@ -25,7 +25,7 @@ Please keep everything that may change with the next Minecraft version in `Compa
 | --- | --- |
 | `./gradlew build` | Compiles the mod and runs the unit tests |
 | `./gradlew playTest` | Opens the game, creates a world, trades, builds machines and tries to cheat. The window stays hidden and leaves your mouse alone. |
-| `PLAYTEST_QUICK=1 ./gradlew playTest` | Only the newest part of it, for trying things out |
+| `PLAYTEST_PART=newest ./gradlew playTest` | Only one part of it: `trade`, `power` or `newest` |
 | `python tools/test_versions.py <folder>` | Loads the finished jar in 26.4.1 and every newer release and checks every Minecraft method it uses. Downloads the games into the folder. |
 
 ## Changing prices

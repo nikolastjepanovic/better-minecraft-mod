@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.8.0
+
+- **Drone**, $40,000 on the electricity page of the shop: right-click and you are the drone, with its camera, battery and speed on the screen. Your body stays where it is and looks at the controller
+- A full drone flies for 66 minutes. Charge it at a battery, or sneak and right-click to put portable batteries in
+- All potions are in the shop, also as splash and lingering potions and as tipped arrows. The price follows from the ingredients
+- Potions have a page of their own in `/shop`, and `/shop swiftness` finds them
+
 ## 1.7.0
 
 - The power suit shoots: right-click with an empty hand fires a beam out of the palm. 10 damage at up to 40 blocks

@@ -8,7 +8,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -84,7 +83,7 @@ public final class Repulsor {
         long charge = PowerItems.repulsor(chestplate(player));
         if (charge >= CAPACITY) {
             Compat.hint(player, Compat.text("Repulsor is full", ChatFormatting.AQUA));
-        } else if (charge + batteries(player, 0) < USE) {
+        } else if (charge + PortableBattery.count(player) < USE) {
             Compat.hint(player, Compat.text("Repulsor is empty. Carry a charged portable battery, or charge the suit at a battery", ChatFormatting.RED));
             Compat.playSound(player, SoundEvents.DISPENSER_FAIL, 1.5F);
             READY.put(player.getUUID(), now(player) + 2 * PAUSE);
@@ -102,29 +101,11 @@ public final class Repulsor {
         }
         LOADED.remove(player.getUUID());
         long charge = PowerItems.repulsor(chestplate(player));
-        long moved = batteries(player, CAPACITY - charge);
+        long moved = PortableBattery.take(player, CAPACITY - charge);
         if (moved > 0) {
             PowerItems.chargeRepulsor(chestplate(player), charge + moved);
             Compat.hint(player, Compat.text("Repulsor " + (charge + moved) / USE + " / " + SHOTS, ChatFormatting.GREEN));
             Compat.playSound(player, SoundEvents.BEACON_POWER_SELECT, 2);
         }
-    }
-
-    /** Takes up to this much energy out of the portable batteries, or counts all of it if nothing is wanted. */
-    private static long batteries(ServerPlayer player, long wanted) {
-        Inventory inventory = Compat.inventory(player);
-        long found = 0;
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (PowerItems.isPortable(stack)) {
-                long inside = PowerItems.energy(stack);
-                long taken = wanted == 0 ? inside : Math.min(inside, wanted - found);
-                if (wanted > 0 && taken > 0) {
-                    PowerItems.charge(stack, inside - taken);
-                }
-                found += taken;
-            }
-        }
-        return found;
     }
 }

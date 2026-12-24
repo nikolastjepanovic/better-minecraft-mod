@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.7.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.8.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.7.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.7.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.8.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.8.0.jar`
 
 ## Installation
 
@@ -204,6 +204,8 @@ Buy the helmet ($60,000), chestplate ($120,000), leggings ($70,000) and boots ($
 
 **Repulsor.** With all four parts on, right-click with an empty hand to shoot a beam out of your palm: 10 damage at up to 40 blocks, also while flying. The hand holds 20 shots (6,000 E), apart from the energy for flying. When it is empty, the next click loads a portable battery from your inventory, which takes two seconds; a full one is good for 33 shots. You can also right-click with a portable battery, or charge the hand together with the chestplate. Chests, doors and machines open as always.
 
+**Drone.** $40,000 and ready to use. Stand on the ground and right-click: you see through its camera and fly with W, A, S and D, up with Space, down with Shift, and faster with the sprint key. Your body stays behind with the controller in its hands. Another right-click brings you back to it, from any distance. A full drone (40,000 E) flies for 66 minutes; charge it in the window of a battery, or sneak and right-click to fill it from the portable batteries in your inventory. The drone cannot be hurt, but it cannot fight, dig or pick up anything either. Your body can be attacked: the first hit ends the flight and hurts you, so leave it in a safe place. When the drone runs out of energy, it returns by itself.
+
 ### Good to know
 
 - **Names and switches.** Right-click a machine to give it a name or to switch it off. The window of a hub lists everything around it, so you can switch it all from one place.
@@ -228,7 +230,9 @@ You start with $100.
 - **Daily demand.** Three goods, and most things made from them, pay 50% more each day.
 - **No money loops.** The price generator follows every recipe from every version and fails if buying, crafting and selling could make a profit.
 
-Damaged items sell for less. Enchantments do not add value, and super tools cannot be sold. Containers with something inside cannot be sold, so you cannot lose their contents by accident. Potions, tipped arrows and enchanted books can be sold but not bought.
+Damaged items sell for less. Enchantments do not add value, and super tools cannot be sold. Containers with something inside cannot be sold, so you cannot lose their contents by accident. Enchanted books can be sold but not bought.
+
+**Potions** have a page of their own in `/shop`: every one in the game, to drink, to throw, lingering, or as eight tipped arrows. They cost as much as the ingredients to brew a single bottle, so brewing three at a time stays cheaper.
 
 Your balance is stored inside the world folder, in `better-minecraft-mod/economy.properties`. Machines and blueprints are in `electricity.tsv` next to it.
 

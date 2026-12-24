@@ -27,9 +27,20 @@ public final class Screens {
 
     /** @param query words to search for, or null for the start page */
     public static void openShop(ServerPlayer player, MinecraftServer server, String query) throws IOException {
+        if (query != null && PotionMenu.isFor(server, query)) {
+            openPotions(player, server, query);
+            return;
+        }
         Economy economy = BetterMinecraftMod.economy(server);
         player.openMenu(new SimpleMenuProvider(
             (id, inventory, p) -> new ShopMenu(id, inventory, player, server, economy, query), Compat.text("Shop")));
+    }
+
+    /** @param query words to search for, or an empty text for all potions */
+    static void openPotions(ServerPlayer player, MinecraftServer server, String query) throws IOException {
+        Economy economy = BetterMinecraftMod.economy(server);
+        player.openMenu(new SimpleMenuProvider(
+            (id, inventory, p) -> new PotionMenu(id, inventory, player, server, economy, query), Compat.text("Potions")));
     }
 
     public static void openSell(ServerPlayer player, MinecraftServer server) throws IOException {

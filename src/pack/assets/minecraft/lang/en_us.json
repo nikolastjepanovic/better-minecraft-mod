@@ -30,6 +30,8 @@
   "block.bmm.teleporter": "Teleporter",
   "item.bmm.portable_battery": "Portable Battery",
   "item.bmm.return_remote": "Return Remote",
+  "item.bmm.drone": "Drone",
+  "item.bmm.drone_controller": "Drone Controller",
   "block.bmm.wireless_link": "Portable Wireless Link",
   "block.bmm.auto_farm": "Auto Farm",
   "block.bmm.item_magnet": "Item Magnet",

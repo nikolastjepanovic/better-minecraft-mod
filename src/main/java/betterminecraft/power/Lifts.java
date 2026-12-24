@@ -30,6 +30,9 @@ final class Lifts {
     /** Every tick, because a jump is over quickly. */
     void tick(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            if (Drone.isFlying(player)) {
+                continue;
+            }
             UUID id = player.getUUID();
             Vec3 eyes = player.getEyePosition(1);
             double feet = Compat.feet(player);
