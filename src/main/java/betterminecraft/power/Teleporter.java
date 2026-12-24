@@ -1,6 +1,7 @@
 package betterminecraft.power;
 
 import betterminecraft.Compat;
+import betterminecraft.jobs.JobTracker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
@@ -36,6 +37,9 @@ public final class Teleporter {
 
     /** Null if it worked, otherwise what is wrong. */
     public static String send(PowerGrid grid, Device device, ServerPlayer player, int x, int z) {
+        if (JobTracker.carriesParcel(player)) {
+            return "Your parcel must not be teleported";
+        }
         ServerLevel level = (ServerLevel) Compat.level(player);
         long cost = cost(device, x, z);
         if (device.energy < cost) {

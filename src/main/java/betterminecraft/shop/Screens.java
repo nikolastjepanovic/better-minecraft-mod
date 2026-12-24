@@ -4,6 +4,7 @@ import betterminecraft.BetterMinecraftMod;
 import betterminecraft.Compat;
 import betterminecraft.economy.Economy;
 import betterminecraft.economy.Money;
+import betterminecraft.jobs.JobBoard;
 import betterminecraft.power.Device;
 import betterminecraft.power.PowerGrid;
 import java.io.IOException;
@@ -53,6 +54,16 @@ public final class Screens {
         Economy economy = BetterMinecraftMod.economy(server);
         player.openMenu(new SimpleMenuProvider(
             (id, inventory, p) -> new LoanMenu(id, inventory, player, server, economy), Compat.text("Bank loan")));
+    }
+
+    public static void openJobs(ServerPlayer player, MinecraftServer server) throws IOException {
+        Economy economy = BetterMinecraftMod.economy(server);
+        JobBoard board = BetterMinecraftMod.jobs(server);
+        if (board == null) {
+            throw new IOException("The jobs of this world cannot be read");
+        }
+        player.openMenu(new SimpleMenuProvider(
+            (id, inventory, p) -> new JobsMenu(id, inventory, player, server, economy, board), Compat.text("Jobs")));
     }
 
     static void openTools(ServerPlayer player, MinecraftServer server) throws IOException {

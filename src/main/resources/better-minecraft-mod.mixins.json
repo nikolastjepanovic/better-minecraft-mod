@@ -5,14 +5,18 @@
   "mixins": [
     "AnvilMenuMixin",
     "BlocksMixin",
+    "BredAnimalsTriggerMixin",
     "CommandsMixin",
     "GrindstoneMenuMixin",
     "ItemsMixin",
+    "LootTableTriggerMixin",
     "MinecraftServerMixin",
     "PlayerMixin",
     "RepairItemRecipeMixin",
     "ServerGamePacketListenerImplMixin",
-    "ServerPlayerGameModeMixin"
+    "ServerPlayerGameModeMixin",
+    "ServerPlayerMixin",
+    "TameAnimalTriggerMixin"
   ],
   "client": [
     "FirstPersonHandsAndItemsRendererMixin",

@@ -57,6 +57,10 @@ public final class ShopCommands {
                 .executes(c -> run(c, (source, player, economy) -> loan(source, player, economy, true, c.getArgument("amount", String.class))))))
             .then(literal("repay").then(argument("amount", Compat.restOfLine())
                 .executes(c -> run(c, (source, player, economy) -> loan(source, player, economy, false, c.getArgument("amount", String.class)))))));
+        dispatcher.register(literal("jobs").executes(c -> run(c, (source, player, economy) -> {
+            Screens.openJobs(player, source.getServer());
+            return 1;
+        })));
         dispatcher.register(literal("upgrade").executes(c -> run(c, ShopCommands::upgrade)));
         dispatcher.register(literal("repair").executes(c -> run(c, ShopCommands::repair)));
         dispatcher.register(literal("teleporter").then(argument("x z", Compat.restOfLine())
@@ -85,7 +89,15 @@ public final class ShopCommands {
         String[] words = text.trim().split(" +");
         String number = words[0].replaceAll("[$,]", "");
         int installments = Economy.USUAL_INSTALLMENTS;
-        if (borrow && words.length == 2) {
+        int every = Economy.USUAL_INTERVAL;
+        if (borrow && words.length == 3) {
+            every = words[2].equals("daily") ? 1 : words[2].equals("weekly") ? 7 : words[2].matches("[137]") ? Integer.parseInt(words[2]) : 0;
+            if (every == 0) {
+                source.sendFailure(Compat.text("You can pay every 1, 3 or 7 days, for example /loan borrow 5000 10 7"));
+                return 0;
+            }
+        }
+        if (borrow && words.length >= 2) {
             installments = words[1].matches("\\d{1,2}") ? Integer.parseInt(words[1]) : 0;
             if (!Economy.INSTALLMENTS.contains(installments)) {
                 source.sendFailure(Compat.text("You can repay in 3, 5, 7 or 10 installments, for example /loan borrow 5000 10"));
@@ -93,12 +105,12 @@ public final class ShopCommands {
             }
         }
         boolean all = number.equalsIgnoreCase("all");
-        if (words.length > (borrow ? 2 : 1) || !all && !number.matches("\\d{1,9}(\\.\\d{1,2})?")) {
+        if (words.length > (borrow ? 3 : 1) || !all && !number.matches("\\d{1,9}(\\.\\d{1,2})?")) {
             source.sendFailure(Compat.text("Type an amount, for example /loan " + (borrow ? "borrow" : "repay") + " 5000, or all"));
             return 0;
         }
         long cents = all ? Long.MAX_VALUE : new BigDecimal(number).movePointRight(2).longValue();
-        LoanMenu.Result result = borrow ? LoanMenu.borrow(economy, player.getUUID(), cents, installments, Compat.now(source.getServer()))
+        LoanMenu.Result result = borrow ? LoanMenu.borrow(economy, player.getUUID(), cents, installments, every, Compat.now(source.getServer()))
             : LoanMenu.repay(economy, player.getUUID(), cents, Compat.now(source.getServer()));
         if (!result.done) {
             source.sendFailure(Compat.text(result.message));

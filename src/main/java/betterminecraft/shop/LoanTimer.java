@@ -52,8 +52,8 @@ public final class LoanTimer {
                     bar.event.removeAllPlayers();
                 }
             }
-            if (player.containerMenu instanceof LoanMenu) {
-                ((LoanMenu) player.containerMenu).redraw();
+            if (player.containerMenu instanceof LoanMenu || player.containerMenu instanceof JobsMenu) {
+                ((ButtonMenu) player.containerMenu).redraw();
             }
         }
     }
@@ -64,20 +64,26 @@ public final class LoanTimer {
 
     private static void show(ServerBossEvent bar, Economy economy, UUID id, long now) {
         long payment = economy.nextPayment(id);
-        long missing = payment - economy.balance(id);
+        long missing = payment - economy.funds(id, now);
         String time = time(economy, id, now);
         boolean overdue = economy.overdue(id) > 0;
         String text = missing > 0 ? (overdue ? "Loan overdue! " : "Loan: ") + Money.format(missing) + " missing, 10% interest in " + time
             : "Loan: " + Money.format(payment) + " due in " + time;
         bar.setName(Compat.text(text, missing > 0 ? ChatFormatting.RED : ChatFormatting.WHITE));
         bar.setColor(missing > 0 ? BossEvent.BossBarColor.RED : overdue ? BossEvent.BossBarColor.YELLOW : BossEvent.BossBarColor.GREEN);
-        float left = Math.min(1, economy.untilPayment(id, now) / (float) Economy.DAY);
+        float left = Math.min(1, economy.untilPayment(id, now) / (float) (economy.interval(id) * Economy.DAY));
         bar.setProgress(left);
     }
 
-    /** Minutes and seconds until the next installment. */
+    /** The time until the next installment. */
     static String time(Economy economy, UUID id, long now) {
-        long seconds = (economy.untilPayment(id, now) + 19) / 20;
-        return String.format("%d:%02d", seconds / 60, seconds % 60);
+        return time(economy.untilPayment(id, now));
+    }
+
+    /** Ticks as hours, minutes and seconds. */
+    public static String time(long ticks) {
+        long seconds = (ticks + 19) / 20;
+        return seconds < 3600 ? String.format("%d:%02d", seconds / 60, seconds % 60)
+            : String.format("%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
     }
 }

@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.8.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.9.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.8.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.8.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.9.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.9.0.jar`
 
 ## Installation
 
@@ -91,7 +91,8 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 1. Mine, chop and hunt as always. Type `/sell` and Shift-click what you do not need.
 2. Type `/shop` to buy blocks, food and tools with the money.
 3. Save $5,000 for a Fuel Generator and a Grid Exporter under **Electricity**. Feed it with coal you mined, and it earns money for you.
-4. From there on it is up to you: super tools, automatic mines and farms, a reactor, or a suit that flies.
+4. Take a job in `/jobs` on the way. The easy ones fit what you do anyway.
+5. From there on it is up to you: super tools, automatic mines and farms, a reactor, or a suit that flies.
 
 ## Commands
 
@@ -104,8 +105,9 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 | `/upgrade` | Buys enchantments for the item you are holding, beyond the normal maximum |
 | `/repair` | Repairs the super tool you are holding |
 | `/teleporter <x> <z>` | Sends you there, if you stand next to a charged teleporter |
+| `/jobs` | Opens the job board, your jobs and your wages |
 | `/loan` | Opens the bank, where you borrow and repay money |
-| `/loan borrow <amount> <installments>` | Borrows without the window, for example `/loan borrow 5000 10`. Without the second number it is 5 installments |
+| `/loan borrow <amount> <installments> <days>` | Borrows without the window, for example `/loan borrow 5000 10 7` for ten weekly installments. Without the last numbers it is 5 installments, one every 3 days |
 | `/loan repay <amount>` | Repays without the window. `/loan repay all` repays everything |
 | `/balance` or `/bal` | Shows your money and your debt |
 
@@ -234,15 +236,43 @@ Damaged items sell for less. Enchantments do not add value, and super tools cann
 
 **Potions** have a page of their own in `/shop`: every one in the game, to drink, to throw, lingering, or as eight tipped arrows. They cost as much as the ingredients to brew a single bottle, so brewing three at a time stays cheaper.
 
-Your balance is stored inside the world folder, in `better-minecraft-mod/economy.properties`. Machines and blueprints are in `electricity.tsv` next to it.
+Your balance is stored inside the world folder, in `better-minecraft-mod/economy.properties`. Machines and blueprints are in `electricity.tsv` next to it, and jobs in `jobs.properties`.
+
+### Jobs
+
+`/jobs` has more than 700 jobs. Choose a type, and you see three offers. New ones come every Minecraft day, and **no job comes back before you have seen all others of its type**.
+
+| Type | For example |
+| --- | --- |
+| Hunting | Kill 15 zombies, or a Wither |
+| Mining | Mine 30 iron ore, or 6 diamond ore |
+| Farming | Plant 64 wheat, breed cows, tame a wolf, go fishing |
+| Supplies | Bring 96 bread, or 10 diamonds |
+| Courier | Carry a parcel 1,500 blocks in time, perhaps without jumping |
+| Exploring | Find a cherry grove, a village or a treasure chest |
+| Travelling | Row, ride, swim or glide a long way |
+| Building | Place 256 stone bricks |
+| Challenges | Kill 10 monsters with your bare hands, win a raid |
+
+- **You pay an entry fee** of 8% to 20% of the pay. When you finish, it comes back together with the pay. If you fail, run out of time or give up, only the fee is lost.
+- **Half of the pay comes at once, the other half on payday,** every 7 Minecraft days. 3, 6, 10 or 15 jobs in a week add 5%, 10%, 20% or 30% to that half.
+- **The pay follows from the work:** $150 a minute for easy jobs, up to $320 for extreme ones. Jobs that you cannot do yet, for example in the Nether, are not offered.
+- **Goods must be your own.** They pay 60% of the shop price, far more than a sale. While you have such a job, the shop does not sell those goods, and what you bought since the offer appeared does not count.
+- Blocks that you placed yourself do not count as mined, nor plants that you dig up again as planted.
+- You can have three jobs at once. A bar at the top of the screen shows how far one of them is.
+- A parcel cannot go through the Teleporter, but a drone may carry it.
 
 ### Loans
 
-`/loan` lends you up to $10,000 at first, and the next loan only after this one is repaid.
+`/loan` lends you up to $10,000 at first, and the next loan only after this one is repaid. The window shows what you pay back in total before you borrow.
 
-- **You repay in 3, 5, 7 or 10 equal installments,** one every Minecraft day (20 minutes): the first after one day, the second after two, and so on. The bank takes them from your balance on its own. For $10,000 in 5 installments that is $2,000 a day.
-- **Loans repaid on time cost nothing and raise your limit** by half of the loan: $15,000, then $22,500, up to $100,000. You can also pay ahead, and every whole installment gives you another day. Only installments whose day has come raise the limit, so repaying everything at once does not.
-- **If the money is not there on the day, it gets expensive.** The bank takes what you have, adds 10% interest to the whole debt, and does so again every day. Half of every sale goes to the bank until you have caught up, including the electricity you sell. That loan does not raise your limit.
+- **You choose how often you pay:** every Minecraft day (20 minutes), every 3 days, or every 7 days right after payday. **And how many times:** 3, 5, 7 or 10. The bank takes the installments from your balance on its own.
+- **Short loans cost little, long ones more:** 2%, plus 0.5% for every day the loan runs. For $10,000 that is $350 over 3 days, $950 over 15 days and $3,700 over 70 days.
+- **Repaying early saves money.** Installments that have not started yet cost nothing. Paying a whole installment ahead also gives you more time.
+- **Loans repaid on time raise your limit** by half of the loan: $15,000, then $22,500, up to $100,000. Only installments whose day has come count, so repaying everything at once does not raise it.
+- **Good workers can borrow more.** After 10 finished [jobs](#jobs) with at least 80% success, every job adds $500 to $4,000 to the limit, depending on its level and your success, up to $400,000. If too many jobs fail, that part shrinks again. A loan you already have does not change.
+- **If you die,** you can put off the next installment in `/loan`, once per loan.
+- **If the money is not there on the day, it gets expensive.** The bank takes what you have, adds 10% interest to the whole debt, and does so again with every installment you miss. Half of every sale goes to the bank until you have caught up, including the electricity you sell and the pay for jobs. That loan does not raise your limit.
 - **A bar at the top of the screen counts down** to the next installment. It turns red if you do not have enough money. The clock in `/loan` hides it.
 - You also get a warning five minutes before an installment you cannot pay.
 - Time only counts while the world is open, and a debt stops growing at $1,000,000.

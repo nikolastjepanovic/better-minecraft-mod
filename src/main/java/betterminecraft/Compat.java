@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.Prediction;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -349,6 +350,99 @@ public final class Compat {
 
     public static void teleport(ServerPlayer player, ServerLevel level, double x, double y, double z) {
         player.teleportTo(level, x, y, z, java.util.Collections.emptySet(), player.getYRot(), player.getXRot(), true);
+    }
+
+    // --- statistics
+
+    /** One of the general statistics, such as "jump". Distances are in centimeters. */
+    public static long statistic(ServerPlayer player, String name) {
+        return player.getStats().getValue(Stats.CUSTOM, BuiltInRegistries.CUSTOM_STAT.getValue(Identifier.withDefaultNamespace(name)));
+    }
+
+    public static boolean isStatistic(String name) {
+        return BuiltInRegistries.CUSTOM_STAT.containsKey(Identifier.withDefaultNamespace(name));
+    }
+
+    public static long mined(ServerPlayer player, String block) {
+        return player.getStats().getValue(Stats.BLOCK_MINED, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(block)));
+    }
+
+    /** How often an item was used, which includes blocks that were placed. */
+    public static long used(ServerPlayer player, String item) {
+        return player.getStats().getValue(Stats.ITEM_USED, BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(item)));
+    }
+
+    public static long pickedUp(ServerPlayer player, String item) {
+        return player.getStats().getValue(Stats.ITEM_PICKED_UP, BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(item)));
+    }
+
+    /** Null if the game does not have the item. */
+    public static Item item(String name) {
+        return isItem(name) ? BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(name)) : null;
+    }
+
+    static boolean isItem(String name) {
+        Identifier id = Identifier.tryParse("minecraft:" + name); // null for text that cannot be an id
+        return id != null && BuiltInRegistries.ITEM.containsKey(id);
+    }
+
+    public static boolean isBlock(String name) {
+        return BuiltInRegistries.BLOCK.containsKey(Identifier.withDefaultNamespace(name));
+    }
+
+    public static boolean isEntity(String name) {
+        return BuiltInRegistries.ENTITY_TYPE.containsKey(Identifier.withDefaultNamespace(name));
+    }
+
+    public static boolean hasAdvancement(ServerPlayer player, String name) {
+        net.minecraft.advancements.AdvancementHolder advancement = ((ServerLevel) level(player)).getServer().getAdvancements()
+            .get(Identifier.withDefaultNamespace(name));
+        return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
+    }
+
+    // --- places
+
+    public static String biome(ServerPlayer player) {
+        return level(player).getBiome(player.blockPosition()).unwrapKey().map(key -> key.identifier().toString()).orElse("");
+    }
+
+    /** Whether the player stands inside a structure whose name matches. */
+    public static boolean isInStructure(ServerPlayer player, String pattern) {
+        return ((ServerLevel) level(player)).structureManager().getStructureWithPieceAt(player.blockPosition(),
+            structure -> structure.unwrapKey().map(key -> key.identifier().getPath().matches(pattern)).orElse(false)) != null;
+    }
+
+    public static boolean isInsideBorder(ServerLevel level, int x, int z) {
+        return level.getWorldBorder().isWithinBounds(new BlockPos(x, 64, z));
+    }
+
+    public static boolean isMonster(Entity entity) {
+        return entity.getType().getCategory() == net.minecraft.world.entity.MobCategory.MONSTER;
+    }
+
+    public static boolean wearsArmor(LivingEntity entity) {
+        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
+            if (slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR && !entity.getItemBySlot(slot).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** With wings, the power suit or a drone. */
+    public static boolean isFlying(ServerPlayer player) {
+        return abilities(player).flying || player.isFallFlying();
+    }
+
+    /** Whether a plant is fully grown. Plants without an age, such as saplings, never are. */
+    public static boolean isRipe(BlockState state) {
+        for (net.minecraft.world.level.block.state.properties.Property<?> property : state.getProperties()) {
+            if (property.getName().equals("age") && property instanceof net.minecraft.world.level.block.state.properties.IntegerProperty) {
+                net.minecraft.world.level.block.state.properties.IntegerProperty age = (net.minecraft.world.level.block.state.properties.IntegerProperty) property;
+                return state.getValue(age).equals(java.util.Collections.max(age.getPossibleValues()));
+            }
+        }
+        return false;
     }
 
     // --- world

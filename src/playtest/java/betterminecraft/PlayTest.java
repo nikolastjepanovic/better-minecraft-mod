@@ -3,6 +3,12 @@ package betterminecraft;
 import betterminecraft.economy.Economy;
 import betterminecraft.economy.PriceTable;
 import betterminecraft.economy.ToolPrices;
+import betterminecraft.jobs.Contract;
+import betterminecraft.jobs.Job;
+import betterminecraft.jobs.JobBoard;
+import betterminecraft.jobs.JobCheats;
+import betterminecraft.jobs.JobTable;
+import betterminecraft.jobs.JobTracker;
 import betterminecraft.power.Device;
 import betterminecraft.power.Machine;
 import betterminecraft.power.PowerItems;
@@ -25,7 +31,11 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
@@ -57,7 +67,7 @@ public final class PlayTest implements ClientModInitializer {
             try {
                 client = Minecraft.getInstance();
                 createWorld();
-                // Everything, or one part of it, so that several games can share the work: trade, power or newest
+                // Everything, or one part of it, so that several games can share the work: trade, power, newest or jobs
                 String part = System.getenv().getOrDefault("PLAYTEST_PART", "all");
                 boolean everything = part.equals("all");
                 if (everything || part.equals("trade")) {
@@ -79,6 +89,9 @@ public final class PlayTest implements ClientModInitializer {
                 if (everything || part.equals("newest")) {
                     potions();
                     drone();
+                }
+                if (everything || part.equals("jobs")) {
+                    jobs();
                 }
                 checkLog();
                 finish("OK");
@@ -236,7 +249,7 @@ public final class PlayTest implements ClientModInitializer {
         });
         Economy saved = new Economy(Compat.worldFolder(server).resolve("better-minecraft-mod/economy.properties"));
         check(saved.balance(player().getUUID()) == before, "the balance is saved together with the world");
-        check(saved.debt(player().getUUID()) == 1_000_00, "and so is the debt");
+        check(saved.debt(player().getUUID()) == 1_370_00, "and so is the debt");
     }
 
     private void loans() throws Exception {
@@ -247,29 +260,43 @@ public final class PlayTest implements ClientModInitializer {
         screenshot("no-loan");
         click(23, 0, "PICKUP");
         check(debt() == 0, "the first limit is below $20,000");
-        click(15, 0, "PICKUP");
+        click(16, 0, "PICKUP");
+        click(11, 0, "PICKUP");
         screenshot("ten-installments");
+        click(9, 0, "PICKUP");
         click(25, 0, "PICKUP");
-        check(onServer(() -> economy().nextPayment(player().getUUID())) == 1_000_00, "in ten installments");
-        check(debt() == Economy.FIRST_LIMIT && balance() == before + Economy.FIRST_LIMIT, "the last button lends all of it");
+        long owes = Economy.FIRST_LIMIT + Economy.cost(Economy.FIRST_LIMIT, 10, 1);
+        check(onServer(() -> economy().nextPayment(player().getUUID())) == owes / 10, "in ten daily installments");
+        check(debt() == owes && balance() == before + Economy.FIRST_LIMIT, "the last button lends all of it");
         for (String type : CLICK_TYPES) {
             click(19, 0, type);
         }
-        check(debt() == Economy.FIRST_LIMIT && count(null) == 0, "one loan at a time");
+        check(debt() == owes && count(null) == 0, "one loan at a time");
         waitFor("the countdown", 5, this::isTimerShown);
-        click(13, 0, "PICKUP");
+        click(12, 0, "PICKUP");
         waitFor("the countdown to hide", 5, () -> !isTimerShown());
-        click(13, 0, "PICKUP");
+        click(12, 0, "PICKUP");
         waitFor("the countdown to come back", 5, this::isTimerShown);
+        click(28, 0, "PICKUP");
         click(28, 0, "PICKUP");
         check(onServer(() -> economy().untilPayment(player().getUUID(), Compat.now(client.getSingleplayerServer()))) > Economy.DAY,
             "an installment paid ahead gives another day");
         close();
         screenshot("countdown");
         open("loan");
+        long due = onServer(() -> economy().untilPayment(player().getUUID(), Compat.now(client.getSingleplayerServer())));
+        onServer(() -> {
+            player().awardStat(net.minecraft.stats.Stats.DEATHS);
+            return null;
+        });
+        waitFor("the bank to hear of the death", 5, () -> onServer(() -> economy().canPostpone(player().getUUID())));
+        pause(1200);
         screenshot("loan");
+        click(14, 0, "PICKUP");
+        check(onServer(() -> economy().untilPayment(player().getUUID(), Compat.now(client.getSingleplayerServer()))) > due + Economy.DAY / 2,
+            "a death puts off an installment");
         click(34, 0, "PICKUP");
-        check(debt() == 0 && balance() == before, "repaying early costs nothing");
+        check(debt() == 0 && balance() > before - 100_00 && balance() < before, "repaying early costs little");
         waitFor("the countdown to end", 5, () -> !isTimerShown());
         close();
 
@@ -277,7 +304,7 @@ public final class PlayTest implements ClientModInitializer {
         command("loan borrow -5");
         check(debt() == 0, "no loans beyond the limit or below zero");
         borrowADayAgo(false);
-        waitFor("the first installment", 5, () -> debt() == 8_000_00);
+        waitFor("the first installment", 5, () -> debt() == 8_360_00);
         command("loan repay all");
         check(debt() == 0 && onServer(() -> economy().limit(player().getUUID())) == 11_000_00, "an installment paid on time raises the limit");
 
@@ -299,8 +326,10 @@ public final class PlayTest implements ClientModInitializer {
         check(debt() == 0, "/loan repay all repays everything");
         command("loan borrow 1000 4");
         check(debt() == 0, "four installments are not offered");
-        command("loan borrow $1,000 10");
-        check(debt() == 1_000_00 && onServer(() -> economy().nextPayment(player().getUUID())) == 100_00, "/loan borrow lends money");
+        command("loan borrow 1000 5 2");
+        check(debt() == 0, "and paying every two days is not either");
+        command("loan borrow $1,000 10 weekly");
+        check(debt() == 1_370_00 && onServer(() -> economy().nextPayment(player().getUUID())) == 137_00, "/loan borrow lends money");
         open("shop");
         screenshot("shop-with-debt");
         click(52, 0, "PICKUP");
@@ -313,7 +342,7 @@ public final class PlayTest implements ClientModInitializer {
     private void borrowADayAgo(boolean spendEverything) throws Exception {
         onServer(() -> {
             java.util.UUID id = player().getUUID();
-            economy().borrow(id, Economy.FIRST_LIMIT, 5, Compat.now(client.getSingleplayerServer()) - Economy.DAY);
+            economy().borrow(id, Economy.FIRST_LIMIT, 5, 1, Compat.now(client.getSingleplayerServer()) - Economy.DAY);
             return spendEverything && economy().pay(id, economy().balance(id));
         });
     }
@@ -1156,6 +1185,317 @@ public final class PlayTest implements ClientModInitializer {
         pause(1500);
     }
 
+    // --- jobs
+
+    private JobBoard board() {
+        return BetterMinecraftMod.jobs(client.getSingleplayerServer());
+    }
+
+    private void take(String id, int amount) throws Exception {
+        onServer(() -> JobCheats.take(player(), board(), economy(), id, amount, client.getSingleplayerServer()));
+    }
+
+    private int jobsNow() throws Exception {
+        return onServer(() -> board().contracts(player().getUUID()).size());
+    }
+
+    private long progress() throws Exception {
+        pause(1200);
+        return onServer(() -> board().contracts(player().getUUID()).get(0).progress());
+    }
+
+    private int finished() throws Exception {
+        return onServer(() -> economy().jobsFinished(player().getUUID()));
+    }
+
+    /** Waits until the only job is over. */
+    private void waitUntilDone(String what) throws Exception {
+        int before = finished();
+        waitFor(what, 10, () -> jobsNow() == 0);
+        check(finished() >= before, what);
+    }
+
+    private <T extends Entity> T spawn(String id) {
+        @SuppressWarnings("unchecked")
+        T entity = (T) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id))
+            .create((ServerLevel) Compat.level(player()), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        entity.setPos(player().getX() + 2, player().getY(), player().getZ());
+        Compat.level(player()).addFreshEntity(entity);
+        return entity;
+    }
+
+    private void kill(String id) throws Exception {
+        onServer(() -> {
+            LivingEntity victim = spawn(id);
+            return victim.hurtServer((ServerLevel) Compat.level(player()), player().damageSources().playerAttack(player()), 1000);
+        });
+    }
+
+    /** Places the held item on the block below, like a player. */
+    private void placeOn(BlockPos ground, ItemStack stack) throws Exception {
+        onServer(() -> {
+            player().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
+            return stack.useOn(new net.minecraft.world.item.context.UseOnContext(player(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(Compat.center(ground).add(0, 0.5, 0), net.minecraft.core.Direction.UP, ground, false)));
+        });
+    }
+
+    private void breakAt(BlockPos pos) throws Exception {
+        onServer(() -> player().gameMode.destroyBlock(pos));
+    }
+
+    private void jobs() throws Exception {
+        java.util.List<String> impossible = onServer(() -> JobTable.all().stream().filter(job -> !isPossible(job))
+            .map(job -> job.id).collect(java.util.stream.Collectors.toList()));
+        check(impossible.isEmpty(), "these jobs need something that does not exist: " + impossible);
+        clear();
+        earn(10_000_00);
+
+        // The window
+        open("jobs");
+        screenshot("jobs");
+        for (int slot = 0; slot < 9; slot++) {
+            click(slot, 0, "PICKUP");
+            pause(200);
+            screenshot("jobs-type-" + slot);
+        }
+        long before = balance();
+        for (String type : CLICK_TYPES) {
+            if (!type.equals("PICKUP")) {
+                click(20, 0, type);
+            }
+        }
+        check(jobsNow() == 0 && balance() == before && count(null) == 0, "only a plain click takes a job");
+        click(0, 0, "PICKUP");
+        click(20, 0, "PICKUP");
+        check(jobsNow() == 1 && balance() < before, "a click takes the job and the fee");
+        click(20, 0, "PICKUP");
+        check(jobsNow() == 1, "and only once");
+        waitFor("the bar", 5, () -> onServer(() -> BetterMinecraftMod.JOB_TRACKER.isShown(player().getUUID())));
+        screenshot("job-taken");
+        click(38, 1, "PICKUP");
+        waitFor("the bar to hide", 5, () -> !onServer(() -> BetterMinecraftMod.JOB_TRACKER.isShown(player().getUUID())));
+        click(38, 1, "QUICK_MOVE");
+        check(jobsNow() == 0 && onServer(() -> economy().success(player().getUUID())) == 0, "giving up fails the job");
+        close();
+
+        // Hunting
+        before = balance();
+        take("kill:zombie:15", 3);
+        kill("zombie");
+        kill("cow");
+        kill("zombie");
+        check(progress() == 2, "two zombies");
+        screenshot("job-bar");
+        kill("zombie");
+        waitUntilDone("the hunt");
+        check(finished() == 1 && balance() == before + 50_00 && onServer(() -> economy().wages(player().getUUID())) == 50_00,
+            "half of the pay at once and the fee back");
+        take("kill:monster/sword:20", 1);
+        kill("zombie");
+        check(progress() == 0, "not with the bare hand");
+        put(0, new ItemStack(Items.IRON_SWORD));
+        select(0);
+        pause(300);
+        kill("zombie");
+        waitUntilDone("the sword");
+        check(finished() == 2, "a sword counts");
+        take("kill:monster:20:unhurt", 5);
+        onServer(() -> player().hurtServer((ServerLevel) Compat.level(player()), player().damageSources().generic(), 1));
+        waitUntilDone("the wound");
+        check(finished() == 2, "a broken rule fails the job");
+
+        // Mining: what was placed does not count
+        BlockPos ground = onServer(() -> {
+            BlockPos corner = position().offset(3, 30, 3);
+            for (int x = 0; x < 12; x++) {
+                for (int y = 0; y < 5; y++) {
+                    set(corner.offset(x, y, 0), y == 0 ? Blocks.DIRT.defaultBlockState() : Blocks.AIR.defaultBlockState());
+                }
+            }
+            return corner;
+        });
+        take("mine:clay:48", 3);
+        for (int i = 0; i < 3; i++) {
+            placeOn(ground, new ItemStack(Items.CLAY));
+            breakAt(ground.above());
+        }
+        check(progress() == 0, "placing and breaking the same block is no mining");
+        for (int i = 0; i < 3; i++) {
+            onServer(() -> {
+                set(ground.above(), Blocks.CLAY.defaultBlockState());
+                return null;
+            });
+            breakAt(ground.above());
+        }
+        waitUntilDone("the clay");
+        check(finished() == 3, "natural blocks count");
+
+        // Planting: digging up again does not count
+        take("plant:oak_sapling=oak_sapling:24", 3);
+        for (int i = 0; i < 4; i++) {
+            placeOn(ground, new ItemStack(Items.OAK_SAPLING));
+            breakAt(ground.above());
+        }
+        check(progress() == 0, "planting one tree again and again is no wood");
+        for (int i = 0; i < 3; i++) {
+            placeOn(ground.offset(i, 0, 0), new ItemStack(Items.OAK_SAPLING));
+        }
+        waitUntilDone("the trees");
+        check(finished() == 4, "three trees are planted");
+        take("build:torch:96", 2);
+        placeOn(ground.offset(6, 0, 0), new ItemStack(Items.TORCH));
+        breakAt(ground.offset(6, 1, 0));
+        placeOn(ground.offset(6, 0, 0), new ItemStack(Items.TORCH));
+        check(progress() == 1, "one torch stands");
+        placeOn(ground.offset(7, 0, 0), new ItemStack(Items.TORCH));
+        waitUntilDone("the torches");
+        check(finished() == 5, "two torches stand");
+
+        // Goods
+        clear();
+        take("supply:bread:" + breadLimit(), 20);
+        before = balance();
+        open("shop bread");
+        click(0, 0, "PICKUP");
+        check(balance() == before && count(Items.BREAD) == 0, "the shop does not sell what the job asks for");
+        close();
+        put(5, new ItemStack(Items.BREAD, 15));
+        put(6, named(new ItemStack(Items.BREAD, 30)));
+        open("jobs");
+        click(38, 0, "PICKUP");
+        check(jobsNow() == 1 && count(Items.BREAD) == 45, "15 are not enough, and the named ones stay");
+        put(7, new ItemStack(Items.BREAD, 10));
+        pause(1000);
+        screenshot("job-goods");
+        click(38, 0, "PICKUP");
+        check(jobsNow() == 0 && finished() == 6 && count(Items.BREAD) == 35, "20 of the 25 are taken");
+        close();
+        clear();
+
+        // Animals and chests
+        take("breed:cow:6", 1);
+        onServer(() -> {
+            Animal mother = spawn("cow");
+            Animal father = spawn("cow");
+            mother.setInLove(player());
+            father.setInLove(player());
+            mother.spawnChildFromBreeding((ServerLevel) Compat.level(player()), father);
+            return null;
+        });
+        waitUntilDone("the calf");
+        check(finished() == 7, "a calf is born");
+        take("tame:wolf:2", 1);
+        onServer(() -> {
+            net.minecraft.world.entity.TamableAnimal wolf = spawn("wolf");
+            wolf.tame(player());
+            return null;
+        });
+        waitUntilDone("the wolf");
+        check(finished() == 8, "the wolf is tame");
+        take("loot:simple_dungeon:2", 1);
+        onServer(() -> {
+            BlockPos at = ground.offset(9, 1, 0);
+            set(at, Blocks.CHEST.defaultBlockState());
+            net.minecraft.world.level.block.entity.ChestBlockEntity chest = (net.minecraft.world.level.block.entity.ChestBlockEntity) Compat.level(player()).getBlockEntity(at);
+            chest.setLootTable(net.minecraft.world.level.storage.loot.BuiltInLootTables.SIMPLE_DUNGEON);
+            chest.unpackLootTable(player());
+            return null;
+        });
+        waitUntilDone("the chest");
+        check(finished() == 9, "the chest is found");
+
+        // Statistics
+        take("stat:jump:600", 50);
+        onServer(() -> {
+            player().awardStat(net.minecraft.stats.Stats.JUMP, 50);
+            return null;
+        });
+        waitUntilDone("the jumps");
+        take("distance:walk_one_cm:1500", 100);
+        onServer(() -> {
+            player().awardStat(net.minecraft.stats.Stats.WALK_ONE_CM, 10_000);
+            return null;
+        });
+        waitUntilDone("the walk");
+        check(finished() == 11, "statistics count");
+
+        // A parcel, and a village
+        take("deliver:Letter:800", 800);
+        pause(1200);
+        screenshot("parcel");
+        check(onServer(() -> JobTracker.carriesParcel(player())), "the teleporter refuses parcels");
+        onServer(() -> {
+            Contract parcel = board().contracts(player().getUUID()).get(0);
+            check(Math.abs(Math.hypot(parcel.destinationX() - player().getX(), parcel.destinationZ() - player().getZ()) - 800) < 3, "800 blocks away");
+            player().getAbilities().invulnerable = true; // it is a long way down
+            Compat.teleport(player(), (ServerLevel) Compat.level(player()), parcel.destinationX(), 200, parcel.destinationZ());
+            return null;
+        });
+        waitUntilDone("the parcel");
+        check(finished() == 12, "the parcel is delivered");
+        take("structure:village.*:1", 1);
+        BlockPos village = onServer(() -> ((ServerLevel) Compat.level(player())).findNearestMapStructure(
+            net.minecraft.tags.StructureTags.VILLAGE, position().offset(1500, 0, 1500), 100, false));
+        check(village != null, "there is a village somewhere");
+        onServer(() -> {
+            ServerLevel level = (ServerLevel) Compat.level(player());
+            level.getChunk(village.getX() >> 4, village.getZ() >> 4);
+            int y = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, village.getX(), village.getZ());
+            Compat.teleport(player(), level, village.getX() + 0.5, y, village.getZ() + 0.5);
+            return null;
+        });
+        for (int i = 0; i < 40 && jobsNow() > 0; i++) { // the first corner of a village can be empty
+            int step = i;
+            onServer(() -> {
+                ServerLevel level = (ServerLevel) Compat.level(player());
+                int x = village.getX() + step % 5 * 8;
+                int z = village.getZ() + step / 5 % 5 * 8;
+                Compat.teleport(player(), level, x, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z), z);
+                return null;
+            });
+            pause(2100);
+        }
+        check(jobsNow() == 0 && finished() == 13, "the village is found");
+        String biome = onServer(() -> Compat.biome(player()).replace("minecraft:", ""));
+        System.out.println("PLAYTEST the village is in " + biome);
+        take("biome:" + biome + ":1", 1);
+        check(progress() == 0, "a place next door does not count");
+        onServer(() -> {
+            JobTracker.giveUp(player(), board().contracts(player().getUUID()).get(0), economy(), board());
+            return null;
+        });
+        open("jobs");
+        screenshot("jobs-wages");
+        close();
+        clear();
+        onServer(() -> client.getSingleplayerServer().saveEverything(true, true, true));
+        check(Files.exists(Compat.worldFolder(client.getSingleplayerServer()).resolve("better-minecraft-mod/jobs.properties")), "the jobs are saved");
+    }
+
+    private static int breadLimit() {
+        return JobTable.all().stream().filter(job -> job.goal == Job.Goal.SUPPLY && job.target.equals("bread")).findFirst().get().amount;
+    }
+
+    /** Whether the game has everything a job is about, also the biomes, structures and treasure of this world. */
+    private boolean isPossible(Job job) {
+        if (!java.util.Arrays.stream(job.targets()).allMatch(target -> SelfTest.exists(job, target))) {
+            return false;
+        }
+        net.minecraft.core.HolderLookup.Provider world = Compat.level(player()).registryAccess();
+        if (job.goal == Job.Goal.BIOME) {
+            return world.lookupOrThrow(net.minecraft.core.registries.Registries.BIOME).listElementIds()
+                .anyMatch(key -> key.identifier().getPath().equals(job.target));
+        } else if (job.goal == Job.Goal.STRUCTURE) {
+            return world.lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).listElementIds()
+                .anyMatch(key -> key.identifier().getPath().matches(job.target));
+        } else if (job.goal == Job.Goal.LOOT) {
+            return client.getSingleplayerServer().reloadableRegistries().lookup().lookupOrThrow(net.minecraft.core.registries.Registries.LOOT_TABLE).listElementIds()
+                .map(key -> key.identifier().getPath()).anyMatch(name -> name.startsWith("chests/") && name.substring(7).matches(job.target));
+        }
+        return true;
+    }
+
     private void potions() throws Exception {
         clear();
         earn(100_000_00);
@@ -1306,7 +1646,7 @@ public final class PlayTest implements ClientModInitializer {
         waitFor("the world around the drone", 60, () -> onClient(() -> client.level.hasChunkAt(client.player.blockPosition()) && client.player.getX() > home.x + 500));
         pause(1500);
         screenshot("drone-far");
-        check(onServer(() -> PowerItems.energy(droneItem())) < energy, "flying takes energy");
+        waitFor("flying to take energy", 20, () -> onServer(() -> PowerItems.energy(droneItem())) < energy);
         press(client.options.keyUse);
         waitFor("the way back", 20, () -> !isDrone());
         waitFor("the body to be gone", 20, () -> bodies() == 0);

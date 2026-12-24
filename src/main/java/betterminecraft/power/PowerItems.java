@@ -10,6 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -202,6 +203,17 @@ public final class PowerItems {
 
     static void chargeRepulsor(ItemStack stack, long repulsor) {
         charged(stack, energy(stack), repulsor);
+    }
+
+    /** Whether the player has something to fly with: the chestplate of the suit, or a drone. */
+    public static boolean canFly(Player player) {
+        for (int slot = 0; slot < Compat.inventory(player).getContainerSize(); slot++) {
+            ItemStack stack = Compat.inventory(player).getItem(slot);
+            if (hasRepulsor(stack) || !stack.isEmpty() && stack.getItem() == drone) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** How much energy fits into an item, with the weapon of the suit. */

@@ -1,6 +1,8 @@
 package betterminecraft;
 
 import betterminecraft.economy.Economy;
+import betterminecraft.jobs.JobBoard;
+import betterminecraft.jobs.JobTracker;
 import betterminecraft.power.Drone;
 import betterminecraft.power.PowerGrid;
 import betterminecraft.power.Suit;
@@ -21,8 +23,11 @@ public final class BetterMinecraftMod {
     private static Economy economy;
     private static MinecraftServer powerServer;
     private static PowerGrid power;
+    private static MinecraftServer jobServer;
+    private static JobBoard jobs;
     private static final Suit SUIT = new Suit();
     public static final LoanTimer LOAN_TIMER = new LoanTimer();
+    public static final JobTracker JOB_TRACKER = new JobTracker();
 
     private BetterMinecraftMod() {
     }
@@ -48,6 +53,20 @@ public final class BetterMinecraftMod {
             }
         }
         return power;
+    }
+
+    /** The jobs of all players. Null if the save file cannot be read; it is left alone then. */
+    public static synchronized JobBoard jobs(MinecraftServer current) {
+        if (jobServer != current) {
+            jobServer = current;
+            try {
+                jobs = new JobBoard(Compat.worldFolder(current).resolve(ID).resolve("jobs.properties"));
+            } catch (IOException e) {
+                jobs = null;
+                LOGGER.error("Could not load the jobs. There are none in this world.", e);
+            }
+        }
+        return jobs;
     }
 
     public static void tick(MinecraftServer current) {
@@ -77,6 +96,10 @@ public final class BetterMinecraftMod {
             }
         }
         LOAN_TIMER.tick(current, economy);
+        JobBoard board = jobs(current);
+        if (board != null) {
+            JOB_TRACKER.tick(current, economy, board);
+        }
     }
 
     /** Runs whenever Minecraft saves the world. */
@@ -88,8 +111,11 @@ public final class BetterMinecraftMod {
             if (powerServer == current && power != null) {
                 power.save();
             }
+            if (jobServer == current && jobs != null) {
+                jobs.save();
+            }
         } catch (IOException e) {
-            LOGGER.error("Could not save the economy or the machines", e);
+            LOGGER.error("Could not save the economy, the machines or the jobs", e);
         }
     }
 }

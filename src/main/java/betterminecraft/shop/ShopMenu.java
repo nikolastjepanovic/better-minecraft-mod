@@ -8,6 +8,8 @@ import betterminecraft.Compat;
 import betterminecraft.economy.Economy;
 import betterminecraft.economy.Money;
 import betterminecraft.economy.Price;
+import betterminecraft.jobs.Job;
+import betterminecraft.jobs.JobBoard;
 import betterminecraft.power.Machine;
 import betterminecraft.power.PowerItems;
 import betterminecraft.tools.SuperTool;
@@ -31,6 +33,7 @@ final class ShopMenu extends ButtonMenu {
     private static final int PREVIOUS = 48;
     private static final int STATUS = 49;
     private static final int NEXT = 50;
+    private static final int JOBS = 51;
     private static final int LOAN = 52;
     private static final int SELL = 53;
     private static final int SUPER_TOOLS = 3;
@@ -96,6 +99,8 @@ final class ShopMenu extends ButtonMenu {
             } catch (IOException e) {
                 BetterMinecraftMod.LOGGER.error("Could not open the sell window", e);
             }
+        } else if (slot == JOBS) {
+            open(() -> Screens.openJobs(player, server));
         } else if (slot == LOAN) {
             open(() -> Screens.openLoan(player, server));
         } else if (goods == null) {
@@ -158,13 +163,20 @@ final class ShopMenu extends ButtonMenu {
 
     private void buy(Item item, int count) {
         Price price = Goods.price(item);
+        JobBoard board = BetterMinecraftMod.jobs(server);
+        Job job = board == null ? null : board.forbids(player.getUUID(), price.market);
         if (!price.buyable) {
             fail("The shop only buys this item");
         } else if (room(item) < count) {
             fail("Not enough room in your inventory");
+        } else if (job != null) {
+            fail("Not while you have the job \"" + job.title + "\". Get it yourself");
         } else if (!economy.buy(player.getUUID(), price, count)) {
             fail("You need " + Money.format(price.buyCents * count) + " for this");
         } else {
+            if (board != null) {
+                board.bought(player.getUUID(), price.market, price.buyCents * count);
+            }
             Compat.give(player, new ItemStack(item, count));
             status = done("Bought " + count + " x ", item, price.buyCents * count);
             Compat.playSound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8F);
@@ -235,8 +247,10 @@ final class ShopMenu extends ButtonMenu {
             drawGoods();
         }
         slots.setItem(STATUS, button(Items.GOLD_INGOT, balance(), status));
+        slots.setItem(JOBS, button(Items.WRITABLE_BOOK, Compat.text("Jobs", ChatFormatting.GREEN),
+            gray("Earn money by hunting, mining, planting, exploring and more"), gray("Same as /jobs")));
         slots.setItem(LOAN, button(Items.EMERALD, Compat.text("Bank loan", ChatFormatting.GREEN),
-            gray("Up to " + Money.format(economy.limit(player.getUUID())) + ", repaid in daily installments"), gray("Same as /loan")));
+            gray("Up to " + Money.format(economy.limit(player.getUUID())) + ", repaid in installments"), gray("Same as /loan")));
         slots.setItem(SELL, button(Items.HOPPER, Compat.text("Sell items", ChatFormatting.GREEN),
             gray("Opens a window to sell many items at once"), gray("Same as /sell")));
     }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.9.0
+
+- **Jobs** with `/jobs`: more than 700 of them in nine types: hunting, mining, farming, supplies, courier, exploring, travelling, building and challenges
+- Choose a type and get three new offers every Minecraft day. No job comes back before you have seen all others of its type
+- An entry fee gets you the job. Finish it and the fee comes back with the pay; fail and only the fee is lost
+- Half of the pay comes at once, the other half every seven Minecraft days, with a bonus of up to 30% for many jobs
+- Goods for a job cannot be bought in the shop, and always cost more there than the job pays
+- Good workers can borrow more: up to $400,000 on top of the old limit
+- Loans can be repaid every day, every 3 days or every week right after payday. Short loans cost little, long ones more, and repaying early saves money. The window shows the total before you borrow
+- After a death, one installment per loan can be put off
+- A loan that is open already keeps its old terms
+
 ## 1.8.0
 
 - **Drone**, $40,000 on the electricity page of the shop: right-click and you are the drone, with its camera, battery and speed on the screen. Your body stays where it is and looks at the controller

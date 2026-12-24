@@ -1,6 +1,7 @@
 package betterminecraft.power;
 
 import betterminecraft.Compat;
+import betterminecraft.jobs.JobTracker;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -28,6 +29,8 @@ final class ReturnRemote extends RightClickItem {
         String[] parts = Compat.mark(stack).substring("return:".length()).split(";");
         if (!parts[0].equals(player.getUUID().toString())) {
             Compat.tell(player, Compat.text("This remote belongs to someone else", ChatFormatting.RED));
+        } else if (JobTracker.carriesParcel(player)) {
+            Compat.tell(player, Compat.text("Your parcel must not be teleported", ChatFormatting.RED));
         } else if (Teleporter.move(player, parts[1], Double.parseDouble(parts[2]), Double.parseDouble(parts[3]), Double.parseDouble(parts[4]))) {
             stack.shrink(1);
         }

@@ -1,0 +1,759 @@
+# Every job of /jobs.
+#
+# [type goal] starts a section. The lines below it are
+#   target | amount | minutes | level | need | rule | title
+# level: 1 easy to 4 extreme. The pay follows from minutes and level.
+# need:  what the player must have reached before the job is offered.
+# rule:  what fails the job.
+# Goods to hand in have no minutes: amount is the most that is asked for, and the pay follows from the shop price.
+
+[hunting kill]
+zombie|15|7|1|||Quiet Nights
+skeleton|12|7|1|||Bone Collector
+spider|12|7|1|||Web Removal
+creeper|8|8|1|||Defuse the Garden
+zombie_villager|3|10|2|||The Lost Neighbours
+husk|10|10|2|||Desert Walkers
+stray|8|10|2|||Frozen Archers
+bogged|8|10|2|||Mushroom Archers
+parched|8|10|2|||Thirsty Archers
+drowned|10|9|2|||Shipwreck Guard
+frostbite|6|12|2|||Cold Snap
+camel_husk|2|14|3|||The Last Caravan
+zombie_nautilus|2|14|3|||Rotten Shells
+cave_spider|10|12|3|||Poison Tunnel
+silverfish|10|12|3|||Walls That Crawl
+slime|15|10|2|||Sticky Business
+witch|3|12|2|||Broken Cauldrons
+enderman|6|12|2|||Do Not Look
+phantom|4|14|2|||Clear Skies
+pillager|8|12|2|||Crossbow Control
+vindicator|3|16|3|iron||Axe to Grind
+evoker|1|20|4|diamond||The Conjurer
+ravager|1|18|4|diamond||The Beast of the Raid
+guardian|8|18|3|diamond||Eyes of the Deep
+elder_guardian|1|25|4|diamond||The Monument Keeper
+breeze|3|16|3|iron||Calm the Wind
+warden|1|30|4|diamond||The Thing Below
+vex|5|18|3|diamond||Little Pests
+sulfur_cube|6|12|2|||Smell of Eggs
+zombie_horse|1|18|3|||Ghost Rider
+piglin|10|10|2|nether||Golden Grudge
+piglin_brute|2|16|4|nether||Bastion Bouncers
+hoglin|6|10|3|nether||Tusk Trouble
+zombified_piglin|15|9|2|nether||Lost Tribe
+blaze|10|12|3|nether||Put Out the Fire
+wither_skeleton|8|14|3|nether||Black Bones
+ghast|4|12|3|nether||Silence the Crying
+magma_cube|12|9|2|nether||Hot Jelly
+wither|1|30|4|nether||Three Heads Less
+shulker|6|16|3|end||Shell Shock
+ender_dragon|1|35|4|end||Queen of the End
+endermite|2|14|3|end||Tiny Stowaways
+pig|10|6|1|||Bacon Order
+cow|10|6|1|||Butcher's Morning
+sheep|10|6|1|||Mutton Monday
+chicken|12|6|1|||Feather Day
+rabbit|5|9|1|||Garden Raiders
+cod|10|8|1|||Fish Without a Rod
+salmon|10|8|1|||Up the River
+squid|8|8|1|||Ink Needed
+glow_squid|6|10|2|||Lights Out Below
+pufferfish|3|12|2|||Careful, Spikes
+tropical_fish|10|12|2|||Reef Census
+monster|30|12|1|||Monster Season
+monster|60|22|2|||The Long Watch
+monster|100|35|3|iron||One Hundred
+monster|20|11|2||unhurt|Not a Scratch
+monster|12|9|2||nojump|Feet on the Ground
+zombie|10|7|2||unhurt|Clean Hands
+skeleton|6|8|3||unhurt|Dodge the Arrows
+creeper|5|8|3||unhurt|Bomb Technician
+spider|8|8|2||unhurt|No Bites
+enderman|3|11|3||unhurt|Untouchable
+blaze|5|11|4|nether|unhurt|Never Burned
+wither_skeleton|4|12|4|nether|unhurt|Never Withered
+hoglin|3|9|4|nether|unhurt|The Matador
+piglin|6|9|3|nether|unhurt|Gold Without Blood
+
+[mining mine]
+coal_ore,deepslate_coal_ore|40|8|1|||Keep the Fires Burning
+iron_ore,deepslate_iron_ore|30|10|1|||Iron for the Smithy
+copper_ore,deepslate_copper_ore|40|9|1|||Copper Rush
+gold_ore,deepslate_gold_ore|15|12|2|iron||Gold Fever
+redstone_ore,deepslate_redstone_ore|24|11|2|iron||Red Dust
+lapis_ore,deepslate_lapis_ore|10|13|2|iron||Deep Blue
+diamond_ore,deepslate_diamond_ore|6|18|3|iron||Diamonds Are Forever
+emerald_ore,deepslate_emerald_ore|4|22|3|iron||Mountain Green
+nether_quartz_ore|40|9|2|nether||White Veins
+nether_gold_ore|24|9|2|nether||Gold in the Ceiling
+ancient_debris|3|28|4|nether||Older Than Fire
+stone|256|8|1|||A Hole in the Hill
+deepslate|200|9|1|||Down Where It Is Dark
+granite|96|7|1|||Pink Rock
+diorite|96|7|1|||Speckled Rock
+andesite|96|7|1|||Grey Rock
+tuff|96|8|1|||Volcano Leftovers
+calcite|48|11|2|||The Shell of the Geode
+smooth_basalt|48|11|2|||Rough Outside
+amethyst_block|24|11|2|||Crystal Heart
+dripstone_block|64|9|2|||Drip by Drip
+cinnabar|48|12|2|||Red Rock Rising
+sulfur|48|12|2|||Yellow Rock, Bad Smell
+obsidian|16|12|3|diamond||Black Glass
+crying_obsidian|6|14|3|diamond||Tears of a Portal
+gravel|128|6|1|||Flint Hunters
+sand|192|6|1|||The Glassmaker's Order
+red_sand|128|9|2|||Mars on Earth
+sandstone|96|7|1|||Desert Quarry
+red_sandstone|64|9|2|||Canyon Quarry
+clay|48|8|1|||The Potter's Lake
+dirt|256|6|1|||Landscaping
+mud|96|8|1|||Wellies Required
+snow_block|64|9|2|||Snowed In
+ice|64|8|1|||Break the Ice
+packed_ice|64|11|2|||Old Ice
+blue_ice|16|14|3|||The Coldest Colour
+terracotta|96|10|2|||Painted Hills
+moss_block|64|10|2|||Soft Floor
+sculk|64|12|3|iron|quiet|Do Not Wake It
+magma_block|32|9|2|||Warm Feet
+netherrack|384|7|1|nether||Red Desert
+basalt|128|8|2|nether||Columns of the Delta
+blackstone|96|8|2|nether||Dark Harvest
+soul_sand|96|8|2|nether||Voices in the Sand
+soul_soil|96|8|2|nether||Ground of Ghosts
+glowstone|24|9|2|nether||Take the Lamps Down
+nether_bricks|96|9|2|nether||Fortress for Sale
+gilded_blackstone|6|15|4|nether||Bastion Bonus
+end_stone|192|8|2|end||Yellow Moon
+oak_log|64|6|1|||Oak for the Mill
+birch_log|64|6|1|||White Wood
+spruce_log|64|6|1|||Tall Timber
+jungle_log|64|8|1|||Jungle Giants
+acacia_log|64|8|1|||Crooked Trees
+dark_oak_log|64|8|1|||Roof of the Dark Forest
+mangrove_log|48|10|2|||Roots and All
+cherry_log|48|10|2|||Pink Season
+pale_oak_log|48|13|2|||The Pale Order
+poplar_log|48|10|2|||Golden Leaves
+crimson_stem|48|9|2|nether||Red Mushroom Wood
+warped_stem|48|9|2|nether||Blue Mushroom Wood
+mushroom_stem,red_mushroom_block,brown_mushroom_block|48|11|2|||Giant Mushrooms
+cobweb|12|12|2|||Spring Cleaning
+pumpkin|24|9|1|||Before Halloween
+melon|24|9|1|||Melon Season
+iron_ore,deepslate_iron_ore|20|10|2||unhurt|Safety Inspector
+coal_ore,deepslate_coal_ore|30|9|2||quiet|The Peaceful Miner
+stone|200|8|2||nojump|Level Ground
+deepslate|160|10|2||unhurt|Deep and Careful
+diamond_ore,deepslate_diamond_ore|4|17|4|iron|unhurt|Perfect Diamonds
+
+[farming plant]
+wheat_seeds=wheat|64|6|1|||Bread Starts Here
+carrot=carrots|64|6|1|||Good for the Eyes
+potato=potatoes|64|6|1|||Potato Rows
+beetroot_seeds=beetroots|48|7|1|||Red Roots
+pumpkin_seeds=pumpkin_stem|24|7|1|||Pumpkin Patch
+melon_seeds=melon_stem|24|7|1|||Melon Patch
+torchflower_seeds=torchflower_crop|6|12|3|||The Sniffer's Flower
+pitcher_pod=pitcher_crop|6|12|3|||Ancient Garden
+nether_wart=nether_wart|48|7|2|nether||The Brewer's Garden
+cocoa_beans=cocoa|24|9|1|||Chocolate Trees
+sweet_berries=sweet_berry_bush|32|7|1|||Thorny Hedge
+sugar_cane|48|7|1|||Sweet Shore
+bamboo|48|7|1|||Panda Pantry
+cactus|24|8|1|||Prickly Fence
+kelp|48|8|1|||Underwater Fields
+glow_berries|16|10|2|||Ceiling Garden
+sea_pickle|16|10|2|||Lights of the Reef
+lily_pad|16|9|1|||Frog Bridge
+oak_sapling=oak_sapling|24|6|1|||Plant an Oak Wood
+birch_sapling=birch_sapling|24|6|1|||Plant a Birch Wood
+spruce_sapling=spruce_sapling|24|6|1|||Next Year's Christmas Trees
+jungle_sapling=jungle_sapling|16|8|1|||Bring the Jungle Back
+acacia_sapling=acacia_sapling|16|8|1|||Shade for the Savanna
+dark_oak_sapling=dark_oak_sapling|16|8|1|||A Darker Forest
+cherry_sapling=cherry_sapling|12|9|2|||Blossom Avenue
+pale_oak_sapling=pale_oak_sapling|12|12|2|||Ghost Garden
+poplar_sapling=poplar_sapling|12|9|2|||A Row of Poplars
+mangrove_propagule=mangrove_propagule|12|10|2|||Save the Coast
+azalea,flowering_azalea|8|10|2|||Azalea Hedge
+poppy|16|6|1|||Red for the Fields
+dandelion|16|6|1|||Yellow for the Bees
+cornflower|12|8|1|||Blue Border
+allium|8|9|1|||Purple Border
+azure_bluet|12|7|1|||Little White Flowers
+oxeye_daisy|12|7|1|||Loves Me, Loves Me Not
+lily_of_the_valley|8|9|1|||The Bride's Flowers
+red_tulip,orange_tulip,white_tulip,pink_tulip|16|9|1|||Dutch Garden
+blue_orchid|8|10|2|||The Swamp's Orchids
+sunflower|6|10|1|||Follow the Sun
+rose_bush|8|9|1|||The Rose Garden
+lilac|8|9|1|||Scent of Lilac
+peony|8|9|1|||Pink Clouds
+red_mushroom,brown_mushroom|24|8|1|||Cellar Mushrooms
+crimson_fungus|12|9|2|nether||Red Spores
+warped_fungus|12|9|2|nether||Blue Spores
+bone_meal|64|6|1|||Green Fingers
+
+[farming breed]
+cow|6|7|1|||Milk for the Village
+pig|6|7|1|||Little Piglets
+sheep|6|7|1|||Counting Lambs
+chicken|8|7|1|||Chicks Everywhere
+rabbit|5|9|1|||Multiplying Rabbits
+horse,donkey|2|14|2|||The Stud Farm
+mule|1|15|2|||Stubborn as Ordered
+llama|2|14|2|||Mountain Wool
+goat|3|12|2|||Kids on the Cliff
+wolf|2|12|2|||Puppies
+cat|2|12|2|||Kittens
+fox|2|14|2|||Fox Cubs
+bee|3|12|2|||New Swarm
+panda|1|18|3|||Save the Pandas
+turtle|2|13|2|||The Turtle Beach
+axolotl|2|15|2|||Smiling in the Water
+frog|3|13|2|||Spring Pond
+camel|1|15|2|||Ship of the Desert
+armadillo|3|12|2|||Little Rollers
+mooshroom|2|18|3|||Mushroom Calves
+hoglin|2|13|3|nether||The Bravest Farmer
+strider|3|12|2|nether||Hot Legs
+any|15|12|1|||Baby Boom
+any|30|20|2|||Noah's Ark
+
+[farming tame]
+wolf|2|10|2|||Man's Best Friend
+cat|2|11|2|||No More Mice
+parrot|2|13|2|||Talking Birds
+horse|2|11|2|||Wild Horses
+llama,trader_llama|2|12|2|||Mind the Spit
+donkey|2|12|2|||Hard Workers
+nautilus|1|15|2|||The Living Shell
+
+[farming stat]
+fish_caught|10|9|1|||Gone Fishing
+fish_caught|25|20|2|||Fish for the Whole Village
+fish_caught|8|9|2||unhurt|A Peaceful Afternoon
+
+[supply supply]
+bread|96||1|||Hungry Village
+baked_potato|256||1|||Potato Festival
+cooked_beef|160||1|||The Steak House
+cooked_porkchop|160||1|||Sunday Roast
+cooked_chicken|192||1|||Picnic Basket
+cooked_mutton|160||1|||Shepherd's Lunch
+cooked_cod|192||1|||Fish and Chips
+cooked_salmon|192||1|||Smoked Salmon
+cooked_rabbit|192||1|||The Hunter's Dinner
+beef|192||1|||Raw Beef
+porkchop|192||1|||Raw Pork
+chicken|192||1|||Raw Chicken
+mutton|192||1|||Raw Mutton
+cod|192||1|||Fresh Cod
+salmon|192||1|||Fresh Salmon
+pufferfish|40||1|||The Risky Chef
+tropical_fish|40||1|||The Aquarium
+wheat|256||1|||Flour Power
+carrot|256||1|||Carrots by the Cart
+potato|256||1|||Potatoes by the Cart
+beetroot|256||1|||Borscht Night
+apple|160||1|||An Apple a Day
+pumpkin|192||1|||Carving Contest
+melon|128||1|||Summer Party
+hay_block|64||2|||Winter Fodder
+sugar_cane|384||1|||Raw Sugar
+sugar|384||1|||Sweet Tooth
+egg|384||1|||The Omelette
+sweet_berries|384||1|||Berry Jam
+glow_berries|512||2|||Glowing Dessert
+cocoa_beans|256||1|||Hot Chocolate
+cactus|384||1|||Green Dye Works
+pumpkin_pie|96||1|||Pie Contest
+cake|12||1|||Birthday Party
+golden_carrot|64||2|||Better Than Steak
+golden_apple|12||3|||A Royal Gift
+glistering_melon_slice|64||2|||Healing Supplies
+rabbit_stew|24||1|||Grandma's Recipe
+beetroot_soup|24||1|||Red Soup
+honey_bottle|48||1|||Honey Season
+honeycomb|256||2|||Candle Makers
+honeycomb_block|32||1|||The Beeswax Order
+honey_block|24||1|||Sticky Trap
+dried_kelp_block|192||2|||Green Fuel
+chorus_fruit|256||1|end||Exotic Fruit
+nether_wart|256||2|nether||Brewing Season
+coal|256||1|||A Cold Winter
+charcoal|256||1|||Barbecue Weekend
+raw_iron|128||2|||Ore for the Foundry
+iron_ingot|128||2|||Iron Order
+iron_block|24||3|||Bars for the Bank
+raw_copper|256||2|||Ore for the Coppersmith
+copper_ingot|256||2|||Copper Pipes
+copper_block|48||3|||The New Roof
+raw_gold|112||3|iron||Ore for the Mint
+gold_ingot|112||3|iron||Crown Jewels
+gold_block|12||3|iron||The King's Bathroom
+redstone|256||1|iron||The Engineer's Order
+redstone_block|96||3|iron||Power Storage
+lapis_lazuli|256||2|iron||Ink of the Sky
+lapis_block|64||3|iron||Blue Mosaic
+diamond|16||3|iron||The Jeweller
+diamond_block|3||4|iron||The Vault
+emerald|112||3|iron||Villager Currency
+quartz|256||2|nether||White Stone
+quartz_block|160||3|nether||The Museum Floor
+glowstone_dust|256||2|nether||Bright Powder
+glowstone|96||2|nether||Street Lights
+amethyst_shard|256||2|||Crystal Shop
+obsidian|160||3|diamond||The Portal Builder
+netherite_scrap|4||4|nether||Scrap Dealer
+netherite_ingot|2||4|nether||The Hardest Metal
+flint|512||1|||Sparks
+clay_ball|512||1|||Clay for the Potter
+bricks|256||2|||The Bakery Oven
+glass|512||1|||New Windows
+tinted_glass|112||2|||The Dark Room
+terracotta|256||2|||Flower Pots
+stone_bricks|512||1|||Castle Repairs
+smooth_stone|512||1|||Kitchen Counter
+nether_bricks|512||2|nether||The Gothic House
+prismarine|192||3|diamond||The Pool
+sea_lantern|48||3|diamond||Underwater Lamps
+dark_prismarine|96||3|diamond||The Dark Pool
+packed_ice|96||2|||The Ice Road
+blue_ice|16||3|||The Fastest Road
+sponge|24||3|diamond||Flooded Cellar
+bone|192||1|||Dog Food
+bone_block|128||2|||Dinosaur Museum
+string|256||1|||The Weaver
+spider_eye|192||1|||Alchemist's Shopping
+rotten_flesh|512||1|||Do Not Ask Why
+gunpowder|192||2|||Fireworks Night
+tnt|32||2|||Controlled Demolition
+ender_pearl|48||2|||Quick Exit
+ender_eye|32||2|nether||Finding the Way
+slime_ball|256||2|||The Slime Farm
+slime_block|32||3|||The Trampoline
+sticky_piston|48||2|||Hidden Doors
+leather|128||1|||The Saddler
+feather|384||1|||New Pillows
+rabbit_foot|10||1|||Lucky Charm
+ink_sac|256||1|||The Newspaper
+glow_ink_sac|192||2|||Glowing Signs
+turtle_scute|16||2|||Shell Armour
+armadillo_scute|32||1|||Armour for a Dog
+phantom_membrane|24||1|||Broken Wings
+blaze_rod|112||3|nether||Fuel for the Brewer
+blaze_powder|112||2|nether||Hot Spice
+ghast_tear|16||2|nether||Tears for Medicine
+magma_cream|160||3|nether||Fireproof Ointment
+wither_skeleton_skull|2||3|nether||Something Is Coming
+shulker_shell|12||3|end||Moving House
+dragon_breath|32||1|end||Bottled Breath
+breeze_rod|24||2|iron||Captured Wind
+wind_charge|160||3|iron||Bag of Wind
+nautilus_shell|10||2|||Sea Treasure
+echo_shard|6||2|diamond||Echoes
+sculk_sensor|16||2|diamond||The Alarm System
+resin_clump|256||2|||Orange Glue
+shroomlight|192||2|nether||Forest Lamps
+magma_block|256||1|||The Hot Path
+sea_pickle|256||2|||Sour and Bright
+paper|384||1|||The Printing House
+book|112||2|||The School
+bookshelf|32||2|||The Library
+lectern|32||2|||The Lecture Hall
+painting|192||2|||The Gallery
+item_frame|160||2|||The Shop Window
+lantern|80||2|||Night Market
+torch|512||1|||Dark Roads
+campfire|128||2|||Scout Camp
+candle|160||2|||A Romantic Dinner
+jack_o_lantern|256||2|||Trick or Treat
+chest|128||1|||Storage Crisis
+barrel|160||1|||The Wine Cellar
+hopper|16||2|||The Sorting Machine
+rail|256||3|||The Branch Line
+powered_rail|96||3|iron||The Express Line
+minecart|12||2|||The Mine Company
+piston|112||3|||Moving Walls
+observer|96||2|nether||Watchful Eyes
+repeater|112||2|||The Clockmaker
+comparator|80||2|nether||The Calculator
+redstone_lamp|48||3|nether||The Disco
+dispenser|48||1|||The Vending Machine
+note_block|160||2|||The Orchestra
+jukebox|4||2|iron||The Village Dance
+iron_bars|192||2|||The New Prison
+iron_door|24||2|||Security First
+iron_chain|128||3|||Drawbridge
+anvil|2||2|||Heavy Delivery
+cauldron|8||2|||Laundry Day
+bucket|16||2|||The Fire Brigade
+shears|12||1|||Shearing Season
+compass|16||2|||Lost Tourists
+clock|12||2|||Never Late Again
+spyglass|18||1|||Stargazers
+saddle|12||1|||Riding School
+lead|112||1|||Dog Walkers
+shield|14||1|||The Town Guard
+crossbow|9||1|||The Hunting Party
+arrow|512||1|||Quivers
+spectral_arrow|112||2|nether||Marked Targets
+iron_sword|14||1|||Arming the Guard
+iron_pickaxe|9||1|||New Miners
+iron_axe|9||1|||The Lumber Company
+iron_helmet|6||1|||Helmets on Site
+iron_chestplate|4||1|||Plate for the Guard
+diamond_pickaxe|2||3|iron||The Master Miner
+diamond_sword|2||2|iron||The Champion
+diamond_chestplate|1||3|iron||The Champion's Armour
+firework_rocket|256||1|||New Year's Eve
+end_crystal|12||2|nether||Strange Crystals
+end_rod|256||3|end||Modern Lighting
+respawn_anchor|6||2|nether||A Second Chance
+lodestone|24||1|nether||The Lighthouse
+enchanting_table|1||1|diamond||The Wizard's Apprentice
+ender_chest|8||2|nether||The Travelling Salesman
+brewing_stand|24||1|nether||The Pharmacy
+target|32||2|||The Shooting Range
+white_wool|160||1|||Wool Market
+black_wool|128||1|||Mourning Clothes
+red_wool|128||1|||Red Carpet
+blue_wool|128||1|||Blue Uniforms
+yellow_wool|128||1|||Yellow Raincoats
+green_wool|128||1|||Football Shirts
+pink_wool|128||1|||Pink Wedding
+white_bed|18||1|||The New Inn
+red_bed|18||1|||The Hospital
+white_concrete|512||1|||The Modern House
+black_concrete|512||1|||The Racing Track
+yellow_concrete|512||1|||Road Markings
+light_blue_concrete|512||1|||The Swimming Pool
+white_stained_glass|512||1|||Milk Glass
+blue_stained_glass|512||1|||Chapel Windows
+
+[courier deliver]
+Letter|800|3|1|||Special Delivery
+Bread Basket|1000|4|1|||Still Warm
+Birthday Present|1200|5|1|||Before the Party
+Medicine|1500|6|2||swift|The Doctor Is Waiting
+Porcelain|1200|5|2||unhurt|Handle With Care
+Soup Pot|1000|4|2||nojump|Do Not Spill It
+Wedding Cake|900|4|2||nosprint|Walk, Do Not Run
+Old Maps|1500|6|2||dry|Keep It Dry
+Diplomatic Bag|2000|8|2||quiet|No Trouble on the Way
+Goldfish Bowl|1200|5|2||overworld|Not Too Hot
+Pilot's Fear of Heights|1800|8|2||nofly|Stay on the Ground
+Ice Sculpture|1500|6|2||swift|Before It Melts
+Crown|2500|10|3||unhurt|Royal Escort
+Sleeping Baby Panda|1500|7|3||quiet|Shhh
+Nitroglycerin|1500|7|4||unhurt|One Bump and Boom
+Newspapers|2000|8|1|||Morning Edition
+Spare Parts|2500|10|2|||The Machine Is Down
+Seeds|3000|12|2|||Before the Rain
+Love Letter|2000|8|2||swift|Tell Her Today
+Stolen Painting|2500|10|3||quiet|Back to the Museum
+Telescope|3000|12|3||unhurt|The Night of the Comet
+Election Papers|2200|9|2||nofly|Under Observation
+Vaccine|3500|14|3||swift|Race Against Time
+Library Books|1600|7|2||dry|Overdue
+Beehive|1300|6|2||nojump|Do Not Shake
+Fresh Fish|1800|8|2||swift|You Can Smell It
+Music Box|1700|7|2||nosprint|Out of Tune
+Meteorite|4000|16|3|||Heavy as the Sky
+Peace Treaty|4000|16|3||quiet|The War Ends Today
+Grandma's Vase|2800|11|3||unhurt|The Only One Left
+
+[exploring biome]
+badlands||20|2|||The Red Canyon
+bamboo_jungle||18|2|||Bamboo Everywhere
+beach||6|1|||A Day at the Beach
+birch_forest||9|1|||White Trunks
+cherry_grove||18|2|||Pink Hills
+dappled_forest||18|2|||Spots of Light
+dark_forest||13|1|||No Light Below
+deep_dark||20|3|iron||Where Nothing Lives
+deep_frozen_ocean||20|2|||Under the Icebergs
+deep_ocean||10|1|||The Big Blue
+desert||13|1|||Sea of Sand
+dripstone_caves||13|2|||Stone Teeth
+eroded_badlands||26|3|||The Hoodoos
+flower_forest||16|2|||All the Colours
+forest||5|1|||A Walk in the Woods
+frozen_ocean||17|2|||The White Sea
+frozen_peaks||20|2|||The Roof of Ice
+frozen_river||15|1|||Skating Season
+grove||16|2|||Snow on the Branches
+ice_caves||20|2|||The Frozen Cellar
+ice_spikes||26|3|||Towers of Ice
+jagged_peaks||20|2|||The Highest Hike
+jungle||18|2|||Lost in the Green
+lukewarm_ocean||13|1|||Nice Temperature
+lush_caves||14|2|||The Garden Below
+mangrove_swamp||20|2|||The Tangled Coast
+meadow||14|1|||Alpine Flowers
+mushroom_fields||35|4|||The Island Without Monsters
+old_growth_birch_forest||20|2|||Tall and White
+old_growth_pine_taiga||19|2|||The Mossy Boulders
+old_growth_spruce_taiga||19|2|||The Giants
+pale_garden||24|3|||The Garden That Watches
+plains||5|1|||Open Country
+savanna||13|1|||Golden Grass
+savanna_plateau||16|2|||Table With a View
+snowy_beach||16|1|||Winter Holiday
+snowy_plains||13|1|||White Silence
+snowy_slopes||16|2|||The Ski Resort
+snowy_taiga||14|1|||The Winter Forest
+sparse_jungle||16|2|||The Edge of the Jungle
+stony_peaks||18|2|||Bare Mountain
+stony_shore||12|1|||The Rocky Coast
+sulfur_caves||18|2|||Yellow Underground
+sunflower_plains||15|1|||All Facing East
+swamp||13|1|||Frogs and Fog
+taiga||10|1|||Berry Country
+warm_ocean||18|2|||The Coral Coast
+windswept_forest||17|2|||Trees in the Storm
+windswept_gravelly_hills||19|2|||Grey Hills
+windswept_hills||15|1|||Hold On to Your Hat
+windswept_savanna||26|3|||The Broken Plateau
+wooded_badlands||22|2|||Trees Above the Canyon
+basalt_deltas||12|3|nether||Ash in the Air
+crimson_forest||10|2|nether||The Red Forest
+warped_forest||10|2|nether||The Blue Forest
+soul_sand_valley||11|3|nether||Valley of Bones
+nether_wastes||6|2|nether||Hot Holiday
+end_highlands||14|3|end||Beyond the Void
+small_end_islands||13|3|end||Pebbles in the Void
+
+[exploring structure]
+abandoned_camp.*||14|2|||Nobody Home
+ancient_city||26|4|iron||The City That Listens
+bastion_remnant||16|3|nether||Piglin Headquarters
+desert_pyramid||16|2|||Do Not Step on the Plate
+end_city||20|4|end||Towers of the End
+fortress||14|3|nether||The Fortress
+igloo||22|3|||A Very Small House
+jungle_pyramid||22|3|||Arrows in the Wall
+mansion||35|4|iron||The House in the Dark Forest
+mineshaft.*||12|2|||Rails to Nowhere
+monument||22|3|iron||The Sunken Temple
+nether_fossil||13|3|nether||Bones Bigger Than You
+ocean_ruin.*||12|1|||The Drowned Village
+pillager_outpost||18|2|||The Watchtower
+ruined_portal.*||11|1|||Somebody Else's Portal
+shipwreck.*||12|1|||The Wreck
+stronghold||28|3|nether||The Library Under the Earth
+swamp_hut||22|2|||The Witch Is at Home
+trail_ruins||20|2|||The Buried Street
+trial_chambers||18|3|||The Chamber
+village_desert||16|2|||Sandstone Village
+village_plains||11|1|||A Friendly Village
+village_savanna||16|2|||Village Under Acacias
+village_snowy||17|2|||Village in the Snow
+village_taiga||16|2|||Village of Berries
+village.*||9|1|||Is Anybody There?
+
+[exploring loot]
+simple_dungeon|2|18|3|||The Cage in the Dark
+abandoned_mineshaft|3|15|2|||The Miners' Luggage
+ancient_city.*|3|28|4|iron||Steal From the Silence
+bastion.*|3|18|4|nether||Piglins Hate This
+buried_treasure|1|18|2|||X Marks the Spot
+desert_pyramid|2|16|2|||The Pharaoh's Savings
+end_city_treasure|2|22|4|end||Treasure Above the Void
+igloo_chest|1|25|3|||The Secret Cellar
+jungle_temple.*|1|22|3|||Pull the Right Lever
+nether_bridge|2|15|3|nether||Fortress Storage
+pillager_outpost|1|18|3|||From Under Their Noses
+ruined_portal|2|15|1|||Gold by the Portal
+shipwreck.*|3|16|1|||The Captain's Cargo
+stronghold.*|2|28|3|nether||The Forgotten Shelves
+trial_chambers/.*|4|18|3|||Behind the Copper Doors
+underwater_ruin.*|3|16|2|||Wet Treasure
+village/.*|3|13|1|||The Village Chests
+woodland_mansion|2|35|4|iron||Rooms Without Windows
+abandoned_camp.*|2|16|2|||What the Campers Left
+.*|5|14|1|||Finders Keepers
+.*|12|30|3|||The Treasure Hunter
+
+[exploring height]
+200||10|1|||Fresh Air
+250||18|2|||Above the Clouds
+315||12|2|||The Top of the World
+-50||10|1|||Down to the Bottom
+-58||12|2|||Knock on Bedrock
+
+[travelling distance]
+walk_one_cm|1500|6|1|||Sunday Walk
+walk_one_cm|4000|15|2|||The Pilgrim
+sprint_one_cm|2500|7|1|||Morning Run
+sprint_one_cm|8000|22|2|||The Marathon
+sprint_one_cm|3000|10|2||unhurt|Run Without Falling
+sprint_one_cm|2000|8|2||nojump|Flat Race
+crouch_one_cm|300|5|1|||On Tiptoe
+crouch_one_cm|800|11|2|||The Longest Sneak
+climb_one_cm|200|5|1|||Up the Ladder
+climb_one_cm|500|10|2|||A Thousand Rungs
+swim_one_cm|600|6|1|||Swimming Lesson
+swim_one_cm|2000|14|2|||The Channel
+walk_under_water_one_cm|300|8|2|||Walk on the Sea Floor
+boat_one_cm|1500|6|1|||Rowing Club
+boat_one_cm|5000|14|2|||Across the Sea
+boat_one_cm|3000|9|2||unhurt|A Quiet Cruise
+minecart_one_cm|800|6|1|||All Aboard
+minecart_one_cm|2500|12|2|||The Night Train
+horse_one_cm|2000|7|1|||Riding Lesson
+horse_one_cm|6000|16|2|||The Pony Express
+horse_one_cm|3000|10|2||unhurt|Dressage
+pig_one_cm|300|9|2|||When Pigs Walk
+pig_one_cm|800|14|3|||The Pig Race
+strider_one_cm|400|9|3|nether||The Lava Lake
+strider_one_cm|1200|15|3|nether||Across the Lava Sea
+happy_ghast_one_cm|1500|13|3|nether||The Balloon Ride
+nautilus_one_cm|1000|11|2|||Twenty Thousand Blocks
+aviate_one_cm|4000|5|2|elytra||Test Flight
+aviate_one_cm|12000|12|3|elytra||The Long Glide
+aviate_one_cm|6000|8|3|elytra|unhurt|A Soft Landing
+fly|3000|4|2|flight||The Test Pilot
+fly|10000|10|2|flight||The Survey Flight
+fly|5000|7|3|flight|unhurt|A Clean Flight Record
+fall_one_cm|300|7|1|||Mind the Gap
+
+[building build]
+cobblestone|256|6|1|||A Simple Wall
+stone_bricks|256|7|1|||The Castle Wall
+bricks|128|7|1|||The Chimney
+oak_planks|256|6|1|||The Barn
+spruce_planks|256|6|1|||The Mountain Cabin
+birch_planks|256|6|1|||The Bright Room
+dark_oak_planks|192|7|1|||The Tavern
+cherry_planks|128|8|2|||The Tea House
+bamboo_planks|128|8|1|||The Beach Hut
+mangrove_planks|128|8|2|||The Boathouse
+glass|128|6|1|||The Greenhouse
+glass_pane|128|6|1|||Double Glazing
+stone_brick_stairs|96|6|1|||The Tower Stairs
+oak_stairs|96|6|1|||The Roof
+spruce_stairs|96|6|1|||The Steep Roof
+oak_slab,spruce_slab,birch_slab|128|6|1|||The Terrace
+oak_fence|96|6|1|||The Paddock
+cobblestone_wall|96|6|1|||The Vineyard Wall
+torch|96|7|1|||Light the Road
+lantern|24|8|1|||The Promenade
+ladder|96|6|1|||The Lookout
+rail|96|7|1|||Lay the Tracks
+powered_rail|24|9|2|iron||The Fast Track
+scaffolding|96|6|1|||Under Construction
+sandstone,cut_sandstone,smooth_sandstone|192|7|1|||The Desert House
+quartz_block|96|10|2|nether||The Marble Hall
+polished_andesite|192|7|1|||The Office Block
+polished_diorite|192|7|1|||The Clean Kitchen
+polished_granite|192|7|1|||The Pink Palace
+deepslate_bricks|192|7|1|||The Dungeon
+deepslate_tiles|192|7|1|||The Dark Roof
+tuff_bricks|192|7|1|||The Old Bridge
+mud_bricks|128|8|1|||The Adobe House
+nether_bricks|128|9|2|nether||The Vampire's House
+polished_blackstone_bricks|128|9|2|nether||The Villain's Lair
+prismarine_bricks|64|12|3|diamond||The Aquarium Tunnel
+purpur_block|96|12|3|end||The Purple House
+copper_block,cut_copper|64|11|2|||The Statue
+white_wool|96|7|1|||The Big Tent
+white_concrete|128|10|2|||The Clean Line
+terracotta|128|9|2|||The Warm Wall
+bookshelf|24|10|2|||The Reading Room
+hay_block|48|8|1|||The Harvest Festival
+snow_block|64|8|1|||The Snow Fort
+packed_ice|64|10|2|||The Bobsleigh
+moss_block|64|9|2|||The Green Roof
+stone_brick_wall|96|6|1|||The Battlements
+flower_pot|16|8|1|||The Window Sill
+oak_door,spruce_door,birch_door|12|6|1|||Open House
+chest|16|6|1|||The Storage Room
+campfire|8|7|1|||The Camp Site
+redstone_lamp|24|11|2|nether||The Dance Floor
+sea_lantern|24|12|3|diamond||Lights Under the Water
+
+[building use]
+painting|16|7|1|||The Exhibition
+item_frame|16|7|1|||The Trophy Wall
+
+[challenge kill]
+zombie/bow|8|8|2|||Zombie Target Practice
+skeleton/bow|6|9|2|||A Taste of Their Medicine
+creeper/bow|6|9|2|||Keep Your Distance
+spider/bow|6|8|2|||Pin the Spider
+phantom/bow|3|14|3|||Anti-Air
+enderman/hand|1|11|3|||Handshake
+zombie/hand|5|9|2|||Boxing Match
+skeleton/hand|3|10|3|||Bare-Knuckle Archery
+creeper/hand|3|10|3|||Do Not Hug It
+spider/hand|4|9|2|||The Exterminator
+monster/hand|10|12|3|||Fight Club
+monster/bow|15|12|2|||Robin Hood
+monster/sword|20|12|2|||The Swordsman
+monster/axe|15|11|2|||The Woodcutter's Revenge
+monster/spear|12|11|2|||The Lancer
+monster/shovel|8|10|2|||The Gravedigger
+monster/hoe|8|10|2|||The Angry Farmer
+monster/pickaxe|8|10|2|||The Angry Miner
+monster/trident|8|13|3|trident||Fisher of Monsters
+monster/mace|6|14|4|mace||Hammer Time
+monster/crossbow|12|12|2|||Bolt Action
+monster/riding|8|13|3|||The Cavalry
+monster/sneaking|8|12|2|||Tiptoe Assassin
+monster/naked|10|14|3|||No Armour, No Fear
+monster/night|25|13|2|||The Night Shift
+monster/day|10|13|2|||Overtime
+monster/rain|10|15|2|||Bad Weather
+monster/deep|15|13|2|||Below Zero
+monster/high|8|14|3|||The Mountain Watch
+blaze/bow|5|12|3|nether||Shoot the Flames
+blaze/hand|2|13|4|nether||Hot Hands
+ghast/bow|3|13|3|nether||Shoot the Moon
+wither_skeleton/axe|4|14|4|nether||Lumber of Bones
+piglin/hand|4|11|3|nether||Bar Fight
+hoglin/bow|4|11|3|nether||Boar Hunt
+enderman/bow|1|15|4|||The Impossible Shot
+drowned/hand|3|11|3|||Wrestling Under Water
+witch/bow|2|12|3|||Outrange the Witch
+pillager/sword|5|13|3|||Bring a Sword to a Bow Fight
+
+[challenge stat]
+traded_with_villager|15|10|1|||The Trader
+traded_with_villager|50|18|2|||The Merchant Prince
+raid_win|1|35|4|iron||Hero of the Village
+enchant_item|3|13|2|diamond||The Enchanter
+target_hit|15|9|1|||Bullseye
+sleep_in_bed|3|15|1|||Early to Bed
+play_record|2|11|2|iron||Music for the Neighbours
+pot_flower|10|8|1|||Balcony Season
+bell_ring|10|10|2|||Ring the Bells
+damage_blocked_by_shield|400|10|2|||Behind the Shield
+jump|600|6|1|||Leg Day
+eat_cake_slice|7|7|1|||A Whole Cake
+clean_armor|2|9|1|||Out With the Colour
+
+[challenge use]
+snowball|64|7|1|||Snowball Fight
+egg|64|7|1|||The Egg Lottery
+ender_pearl|8|11|2|||Blink
+firework_rocket|32|8|1|||Light Up the Sky
+wind_charge|24|11|3|iron||Bounce
+experience_bottle|16|10|3|||Bottled Wisdom
+bread|10|8|1|||The Bread Diet
+cookie|24|8|1|||The Cookie Monster
+pufferfish|2|10|3|||The Bravest Eater
+rotten_flesh|10|9|2|||Iron Stomach
+spider_eye|4|9|2|||Strange Appetite
+golden_apple|2|11|2|iron||Golden Lunch
+suspicious_stew|3|9|2|||What Is in the Soup?
+chorus_fruit|8|10|3|end||Hiccups
+flint_and_steel|16|8|1|||The Fire Starter
+shears|16|8|1|||The Barber
+brush|10|12|3|||The Archaeologist
+goat_horn|3|15|3|||The Horn of the Goat
+honey_bottle|5|10|2|||Winnie's Breakfast
