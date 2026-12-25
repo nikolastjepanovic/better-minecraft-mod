@@ -65,7 +65,7 @@ final class LoanMenu extends ButtonMenu {
     }
 
     static String interval(int days) {
-        return days == 1 ? "every day" : days == 7 ? "every week, right after payday" : "every " + days + " days";
+        return days == 1 ? "every day" : days == 7 ? "every week" : "every " + days + " days";
     }
 
     private void show(Result result) {
@@ -133,8 +133,8 @@ final class LoanMenu extends ButtonMenu {
             ? button(Items.PAPER, Compat.text("You can borrow up to " + Money.format(credit), ChatFormatting.GREEN),
                 gray("Choose how often you pay, and how many times."),
                 gray("A day is 20 minutes. The longer it takes, the more it costs."),
-                economy.jobLimit(id) > 0 ? gray(Money.format(economy.jobLimit(id)) + " of your limit is for your work in /jobs.")
-                    : gray("Loans repaid on time raise your limit, and so do finished /jobs."),
+                economy.missionLimit(id) > 0 ? gray(Money.format(economy.missionLimit(id)) + " of your limit is for the missions you finished.")
+                    : gray("Loans repaid on time raise your limit, and so do missions in /jobs."),
                 Compat.text("Without enough money on the day,", ChatFormatting.RED),
                 Compat.text("10% interest is added to the whole debt,", ChatFormatting.RED),
                 Compat.text("and half of every sale goes to the bank.", ChatFormatting.RED))

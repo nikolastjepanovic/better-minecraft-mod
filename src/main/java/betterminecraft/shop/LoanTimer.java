@@ -64,7 +64,7 @@ public final class LoanTimer {
 
     private static void show(ServerBossEvent bar, Economy economy, UUID id, long now) {
         long payment = economy.nextPayment(id);
-        long missing = payment - economy.funds(id, now);
+        long missing = payment - economy.balance(id);
         String time = time(economy, id, now);
         boolean overdue = economy.overdue(id) > 0;
         String text = missing > 0 ? (overdue ? "Loan overdue! " : "Loan: ") + Money.format(missing) + " missing, 10% interest in " + time

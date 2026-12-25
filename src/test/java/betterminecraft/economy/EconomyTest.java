@@ -162,18 +162,16 @@ class EconomyTest {
     }
 
     @Test
-    void weeklyInstallmentsComeWithTheWages() {
+    void weeklyInstallmentsWarnWhenTheMoneyIsNotThere() {
         economy.collect(0);
         economy.borrow(PLAYER, 10_000_00, 5, 7, 0);
+        assertEquals(7 * Economy.DAY, economy.untilPayment(PLAYER, 0));
         spendAll();
-        assertEquals(Economy.untilPayday(0), economy.untilPayment(PLAYER, 0));
-        economy.finishJob(PLAYER, 0, 12_000_00, 1, "Test");
-        spendAll();
-        assertEquals(6_000_00, economy.funds(PLAYER, 0));
-        assertTrue(economy.collect(Economy.WEEK - Economy.WARNING).isEmpty(), "the wages are enough, so no warning");
-        List<Economy.Notice> notices = economy.collect(Economy.WEEK);
-        assertEquals(2, notices.size());
-        assertTrue(notices.get(0).good && notices.get(1).good);
+        assertEquals(1, economy.collect(7 * Economy.DAY - Economy.WARNING).size(), "a warning");
+        economy.earn(PLAYER, 12_000_00, "Test", "paper");
+        List<Economy.Notice> notices = economy.collect(7 * Economy.DAY);
+        assertEquals(1, notices.size());
+        assertTrue(notices.get(0).good);
         assertEquals(0, economy.overdue(PLAYER));
     }
 
@@ -271,8 +269,8 @@ class EconomyTest {
         assertEquals(total - total / 2, economy.balance(PLAYER));
         assertEquals(11_495_00 - total / 2, economy.debt(PLAYER));
         spendAll();
-        assertEquals(250_00, economy.finishJob(PLAYER, 80_00, 1_000_00, 1, "Test"), "the same with the pay for a job");
-        assertEquals(330_00, economy.balance(PLAYER), "but the entry fee is the player's own money");
+        assertEquals(250_00, economy.finishMission(PLAYER, 500_00, 1, "Test"), "the same with a mission");
+        assertEquals(250_00, economy.balance(PLAYER));
     }
 
     @Test
@@ -290,52 +288,45 @@ class EconomyTest {
     }
 
     @Test
-    void halfOfThePayComesOnPaydayWithABonus() {
-        economy.collect(100);
-        for (int i = 0; i < 6; i++) {
-            economy.pay(PLAYER, 50_00, "Test", "paper");
-            economy.finishJob(PLAYER, 50_00, 1_000_00, 1, "Test");
-        }
-        assertEquals(10000 + 6 * 500_00, economy.balance(PLAYER));
-        assertEquals(3_000_00, economy.wages(PLAYER));
-        assertTrue(economy.collect(Economy.WEEK - 1).isEmpty());
-        assertEquals(1, economy.collect(Economy.WEEK).size());
-        assertEquals(10000 + 3_000_00 + 3_300_00, economy.balance(PLAYER));
-        assertEquals(0, economy.wages(PLAYER));
-        assertEquals(0, economy.jobsThisWeek(PLAYER));
-        assertTrue(economy.collect(2 * Economy.WEEK).isEmpty(), "no job, no pay");
-        assertEquals(3, Economy.jobsForNextBonus(0));
-        assertEquals(15, Economy.jobsForNextBonus(10));
-        assertEquals(0, Economy.jobsForNextBonus(20));
+    void workPaysAtOnce() {
+        long before = economy.balance(PLAYER);
+        assertEquals(0, economy.earn(PLAYER, 15_00, "Work as a miner", "iron_pickaxe"));
+        assertEquals(before + 15_00, economy.balance(PLAYER));
+        assertEquals(0, economy.finishMission(PLAYER, 1_500_00, 1, "Test"));
+        assertEquals(before + 1_515_00, economy.balance(PLAYER));
+        assertEquals(1, economy.missionsFinished(PLAYER));
     }
 
     @Test
-    void goodWorkersCanBorrowMore() {
-        for (int i = 0; i < 9; i++) {
-            economy.finishJob(PLAYER, 0, 0, 2, "Test");
-        }
-        assertEquals(Economy.FIRST_LIMIT, economy.limit(PLAYER), "a few jobs are not enough");
-        economy.finishJob(PLAYER, 0, 0, 2, "Test");
-        assertEquals(Economy.FIRST_LIMIT + 20_000_00, economy.limit(PLAYER));
-        economy.failJob(PLAYER);
-        economy.failJob(PLAYER);
-        assertEquals(83, economy.success(PLAYER));
-        long lower = economy.limit(PLAYER);
-        assertTrue(lower < Economy.FIRST_LIMIT + 20_000_00 && lower > Economy.FIRST_LIMIT);
-        economy.failJob(PLAYER);
-        assertEquals(Economy.FIRST_LIMIT, economy.limit(PLAYER), "too many failures");
+    void wagesFromOlderVersionsArePaidOut() throws IOException {
+        Path file = dir.resolve("wages.properties");
+        Files.write(file, ("salt=1\nweek=3\nbalance." + PLAYER + "=100\nwork." + PLAYER + "=60000@4@30@12@SSSF\n").getBytes());
+        Economy old = new Economy(file);
+        assertEquals(1, old.collect(5).size());
+        assertEquals(601_00, old.balance(PLAYER));
+        assertEquals(12, old.missionsFinished(PLAYER));
+        assertEquals(30_000_00, old.missionLimit(PLAYER));
+        assertTrue(old.collect(6).isEmpty(), "only once");
+        old.save();
+        assertEquals(601_00, new Economy(file).balance(PLAYER));
+        assertTrue(new String(Files.readAllBytes(file)).contains("=0@0@30@12@"), "older versions can still read it");
+    }
+
+    @Test
+    void missionsRaiseTheLimit() {
+        economy.finishMission(PLAYER, 0, 2, "Test");
+        assertEquals(Economy.FIRST_LIMIT + 2_000_00, economy.limit(PLAYER));
         for (int i = 0; i < 1000; i++) {
-            economy.finishJob(PLAYER, 0, 0, 4, "Test");
+            economy.finishMission(PLAYER, 0, 3, "Test");
         }
-        assertEquals(Economy.FIRST_LIMIT + Economy.HIGHEST_JOB_LIMIT, economy.limit(PLAYER), "a bad start can be made good");
+        assertEquals(Economy.FIRST_LIMIT + Economy.HIGHEST_MISSION_LIMIT, economy.limit(PLAYER));
     }
 
     @Test
-    void loansAndWagesSurviveARestart() throws IOException {
+    void loansAndMissionsSurviveARestart() throws IOException {
         economy.collect(0);
         economy.borrow(PLAYER, 10_000_00, 5, 3, 0);
-        economy.finishJob(PLAYER, 0, 600_00, 3, "Test");
-        economy.failJob(PLAYER);
+        economy.finishMission(PLAYER, 600_00, 3, "Test");
         economy.died(PLAYER);
         assertTrue(economy.isTimerShown(PLAYER));
         economy.switchTimer(PLAYER);
@@ -347,11 +338,10 @@ class EconomyTest {
         assertEquals(economy.payoff(PLAYER), loaded.payoff(PLAYER));
         assertEquals(2_190_00, loaded.nextPayment(PLAYER));
         assertEquals(3 * Economy.DAY, loaded.untilPayment(PLAYER, 3 * Economy.DAY));
-        assertEquals(300_00, loaded.wages(PLAYER));
-        assertEquals(1, loaded.jobsFinished(PLAYER));
-        assertEquals(50, loaded.success(PLAYER));
+        assertEquals(economy.balance(PLAYER), loaded.balance(PLAYER));
+        assertEquals(1, loaded.missionsFinished(PLAYER));
+        assertEquals(3_000_00, loaded.missionLimit(PLAYER));
         assertTrue(loaded.canPostpone(PLAYER));
-        assertEquals(1, loaded.collect(Economy.WEEK).stream().filter(n -> n.text.startsWith("Payday")).count());
     }
 
     @Test
@@ -455,7 +445,7 @@ class EconomyTest {
         assertFalse(economy.pay(PLAYER, 1_000_000_00, "Too expensive", "paper"));
 
         economy.borrow(PLAYER, 5_000_00, 3, 1, now);
-        economy.finishJob(PLAYER, 80_00, 1_000_00, 1, "Dig");
+        economy.finishMission(PLAYER, 1_000_00, 1, "Dig");
         economy.collect(now + Economy.DAY);
         assertEquals("Loan installment", economy.history().of(PLAYER).get(0).text());
         spendAll();

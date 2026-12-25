@@ -1,7 +1,7 @@
 package betterminecraft.mixin;
 
 import betterminecraft.inventory.ExtraSlots;
-import betterminecraft.jobs.JobTracker;
+import betterminecraft.jobs.Work;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Counts kills for jobs. */
+/** Pays hunters, and keeps the extra slots. */
 @Mixin(ServerPlayer.class)
 abstract class ServerPlayerMixin {
     @Inject(method = "initMenu", at = @At("HEAD"))
@@ -29,7 +29,7 @@ abstract class ServerPlayerMixin {
     private void betterMinecraftMod$count(Entity victim, DamageSource source, CallbackInfo ci) {
         ServerPlayer player = (ServerPlayer) (Object) this;
         if (victim != player) {
-            JobTracker.killed(player, victim, source.getWeaponItem(), source.isDirect() && source.getDirectEntity() == player);
+            Work.killed(player, victim, source);
         }
     }
 }

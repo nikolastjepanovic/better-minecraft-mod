@@ -1,7 +1,7 @@
 package betterminecraft.mixin;
 
 import betterminecraft.Compat;
-import betterminecraft.jobs.JobTracker;
+import betterminecraft.jobs.Work;
 import betterminecraft.power.PowerBlock;
 import betterminecraft.tools.Digging;
 import net.minecraft.core.BlockPos;
@@ -44,7 +44,7 @@ abstract class ServerPlayerGameModeMixin {
     private void betterMinecraftMod$dig(BlockPos pos, CallbackInfoReturnable<Boolean> ci) {
         if (ci.getReturnValue()) {
             PowerBlock.brokenBy(player, pos);
-            JobTracker.broke(player, betterMinecraftMod$broken);
+            Work.broke(player, betterMinecraftMod$broken, pos, betterMinecraftMod$busy);
         }
         Digging digging = betterMinecraftMod$digging;
         if (betterMinecraftMod$busy || digging == null) {

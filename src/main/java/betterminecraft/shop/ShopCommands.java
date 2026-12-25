@@ -5,6 +5,7 @@ import static net.minecraft.commands.Commands.literal;
 
 import betterminecraft.BetterMinecraftMod;
 import betterminecraft.Compat;
+import betterminecraft.Growth;
 import betterminecraft.economy.Economy;
 import betterminecraft.economy.Money;
 import betterminecraft.power.Device;
@@ -65,6 +66,13 @@ public final class ShopCommands {
             Screens.openHistory(player, source.getServer());
             return 1;
         })));
+        dispatcher.register(literal("growth")
+            .executes(c -> run(c, (source, player, economy) -> {
+                Compat.reply(source, growth());
+                return Growth.speed();
+            }))
+            .then(argument("times", Compat.restOfLine())
+                .executes(c -> run(c, (source, player, economy) -> growth(source, c.getArgument("times", String.class))))));
         dispatcher.register(literal("upgrade").executes(c -> run(c, ShopCommands::upgrade)));
         dispatcher.register(literal("repair").executes(c -> run(c, ShopCommands::repair)));
         dispatcher.register(literal("teleporter").then(argument("x z", Compat.restOfLine())
@@ -122,6 +130,23 @@ public final class ShopCommands {
         }
         Compat.reply(source, Compat.text(result.message, ChatFormatting.GREEN));
         return 1;
+    }
+
+    private static Component growth() {
+        int speed = Growth.speed();
+        return Compat.text("Baby villagers grow up " + (speed == Growth.NORMAL ? "as fast as usual" : speed + " times as fast")
+            + ". Change it with /growth and a number from " + Growth.NORMAL + " to " + Growth.FASTEST, ChatFormatting.GREEN);
+    }
+
+    private static int growth(CommandSourceStack source, String times) throws IOException {
+        int speed = times.trim().matches("\\d{1,3}") ? Integer.parseInt(times.trim()) : 0;
+        if (speed < Growth.NORMAL || speed > Growth.FASTEST) {
+            source.sendFailure(Compat.text("Type a number from " + Growth.NORMAL + " to " + Growth.FASTEST + ", for example /growth 10"));
+            return 0;
+        }
+        Growth.set(speed);
+        Compat.reply(source, growth());
+        return speed;
     }
 
     private static int teleport(CommandSourceStack source, ServerPlayer player, String target) {

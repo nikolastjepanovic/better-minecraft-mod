@@ -296,6 +296,43 @@ public final class Compat {
         target.addEffect(quietly(new MobEffectInstance(MobEffects.JUMP_BOOST, 30, 1)));
     }
 
+    /** Digging faster, until a little after the next look. */
+    public static void haste(LivingEntity target, int more) {
+        target.addEffect(new MobEffectInstance(MobEffects.HASTE, 30, more, true, false, false));
+    }
+
+    public static void luck(LivingEntity target, int more) {
+        target.addEffect(new MobEffectInstance(MobEffects.LUCK, 30, more, true, false, false));
+    }
+
+    /** @param blocks how much further than usual the player can build */
+    public static void reach(Player player, int blocks) {
+        modify(player, net.minecraft.world.entity.ai.attributes.Attributes.BLOCK_INTERACTION_RANGE, "builder", blocks,
+            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_VALUE);
+    }
+
+    /** @param share how much faster than usual the player runs */
+    public static void run(Player player, double share) {
+        modify(player, net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED, "explorer", share,
+            net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
+    }
+
+    private static void modify(Player player, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> what, String name,
+            double amount, net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation how) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance attribute = player.getAttribute(what);
+        net.minecraft.world.entity.ai.attributes.AttributeModifier now = attribute.getModifier(modId(name));
+        if (amount == 0 && now != null) {
+            attribute.removeModifier(modId(name));
+        } else if (amount != 0 && (now == null || now.amount() != amount)) {
+            attribute.addOrUpdateTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(modId(name), amount, how));
+        }
+    }
+
+    /** Drops what a monster leaves behind once more. */
+    public static void dropAgain(LivingEntity victim, ServerLevel level, net.minecraft.world.damagesource.DamageSource source) {
+        victim.getLootTable().ifPresent(table -> victim.dropFromLootTable(level, source, true, table));
+    }
+
     /** Brings somebody down safely. */
     public static void glide(LivingEntity target) {
         target.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 400, 0));
@@ -303,6 +340,87 @@ public final class Compat {
 
     public static net.minecraft.world.entity.player.Abilities abilities(Player player) {
         return player.getAbilities();
+    }
+
+    /** Makes a creature that is not in the world yet, with nothing the game would add by chance, or null if it does not exist. */
+    public static net.minecraft.world.entity.Mob mob(ServerLevel level, String id) {
+        if (!isEntity(id)) {
+            return null;
+        }
+        Entity entity = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id)).create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
+        return entity instanceof net.minecraft.world.entity.Mob ? (net.minecraft.world.entity.Mob) entity : null;
+    }
+
+    /** Sets one of the attributes of a creature, such as its health. Nothing happens if it does not have that one. */
+    public static void attribute(LivingEntity entity, net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> what, double value) {
+        net.minecraft.world.entity.ai.attributes.AttributeInstance attribute = entity.getAttribute(what);
+        if (attribute != null) {
+            attribute.setBaseValue(value);
+        }
+    }
+
+    /** Somebody who is loaded now, in any dimension, or null. */
+    public static Entity find(MinecraftServer server, java.util.UUID id) {
+        return server.overworld().getEntityInAnyDimension(id);
+    }
+
+    /** Gives a creature something that it never drops. */
+    public static void equip(net.minecraft.world.entity.Mob mob, net.minecraft.world.entity.EquipmentSlot slot, String item) {
+        mob.setItemSlot(slot, new ItemStack(item(item)));
+        mob.setDropChance(slot, 0);
+    }
+
+    /** A chest that fills itself when it is opened. */
+    public static void treasure(ServerLevel level, BlockPos pos, String table) {
+        level.setBlock(pos, net.minecraft.world.level.block.Blocks.CHEST.defaultBlockState(), 3);
+        if (level.getBlockEntity(pos) instanceof net.minecraft.world.RandomizableContainer) {
+            ((net.minecraft.world.RandomizableContainer) level.getBlockEntity(pos)).setLootTable(net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.LOOT_TABLE, Identifier.withDefaultNamespace("chests/" + table)), level.getRandom().nextLong());
+        }
+    }
+
+    /** The first free place above the ground, not counting leaves. */
+    public static int ground(ServerLevel level, int x, int z) {
+        return level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
+    }
+
+    /** Whether this place is most likely land. Works where nobody has been yet. */
+    public static boolean isLand(ServerLevel level, int x, int z) {
+        String biome = level.getUncachedBiome(x >> 2, 16, z >> 2).unwrapKey().map(key -> key.identifier().getPath()).orElse("");
+        if (biome.contains("ocean") || biome.contains("river") || biome.contains("beach") || biome.contains("shore") || biome.contains("swamp")) {
+            return false;
+        }
+        // Bays and lakes belong to the biome beside them, so the height of the ground counts too
+        net.minecraft.world.level.chunk.ChunkGenerator generator = level.getChunkSource().getGenerator();
+        for (int[] side : new int[][] {{0, 0}, {10, 0}, {-10, 0}, {0, 10}, {0, -10}}) {
+            if (generator.getFirstFreeHeight(x + side[0], z + side[1], net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR_WG,
+                    level, level.getChunkSource().randomState()) <= generator.getSeaLevel()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Whether this is ground that nobody has built. */
+    public static boolean isWild(BlockState state) {
+        return state.is(net.minecraft.tags.BlockTags.DIRT) || state.is(net.minecraft.tags.BlockTags.SAND)
+            || state.is(net.minecraft.tags.BlockTags.BASE_STONE_OVERWORLD) || state.is(net.minecraft.tags.BlockTags.TERRACOTTA)
+            || id(state.getBlock()).matches("minecraft:(grass_block|podzol|mycelium|gravel|snow_block|sandstone|moss_block)");
+    }
+
+    /** The nearest village, or null if there is none close by. */
+    public static BlockPos village(ServerLevel level, BlockPos from) {
+        return level.findNearestMapStructure(net.minecraft.tags.StructureTags.VILLAGE, from, 2, false);
+    }
+
+    /** Fire and smoke that can be seen from far away. */
+    public static void flames(ServerLevel level, double x, double y, double z) {
+        level.sendParticles(ParticleTypes.FLAME, true, true, x, y, z, 12, 0.25, 0.1, 0.25, 0.02);
+        level.sendParticles(ParticleTypes.CAMPFIRE_SIGNAL_SMOKE, true, true, x, y, z, 1, 0.1, 0.1, 0.1, 0.01);
+    }
+
+    public static void puff(ServerLevel level, Entity entity) {
+        level.sendParticles(ParticleTypes.POOF, entity.getX(), entity.getY() + 1, entity.getZ(), 15, 0.3, 0.6, 0.3, 0.02);
     }
 
     /** Takes an entity out of the world without drops. */
@@ -371,10 +489,6 @@ public final class Compat {
         return player.getStats().getValue(Stats.CUSTOM, BuiltInRegistries.CUSTOM_STAT.getValue(Identifier.withDefaultNamespace(name)));
     }
 
-    public static boolean isStatistic(String name) {
-        return BuiltInRegistries.CUSTOM_STAT.containsKey(Identifier.withDefaultNamespace(name));
-    }
-
     public static long mined(ServerPlayer player, String block) {
         return player.getStats().getValue(Stats.BLOCK_MINED, BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(block)));
     }
@@ -384,18 +498,18 @@ public final class Compat {
         return player.getStats().getValue(Stats.ITEM_USED, BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(item)));
     }
 
-    public static long pickedUp(ServerPlayer player, String item) {
-        return player.getStats().getValue(Stats.ITEM_PICKED_UP, BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(item)));
-    }
-
     /** Null if the game does not have the item. */
     public static Item item(String name) {
         return isItem(name) ? BuiltInRegistries.ITEM.getValue(Identifier.withDefaultNamespace(name)) : null;
     }
 
-    static boolean isItem(String name) {
+    public static boolean isItem(String name) {
         Identifier id = Identifier.tryParse("minecraft:" + name); // null for text that cannot be an id
         return id != null && BuiltInRegistries.ITEM.containsKey(id);
+    }
+
+    public static Block block(String name) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name));
     }
 
     public static boolean isBlock(String name) {
@@ -406,22 +520,22 @@ public final class Compat {
         return BuiltInRegistries.ENTITY_TYPE.containsKey(Identifier.withDefaultNamespace(name));
     }
 
-    public static boolean hasAdvancement(ServerPlayer player, String name) {
-        net.minecraft.advancements.AdvancementHolder advancement = ((ServerLevel) level(player)).getServer().getAdvancements()
-            .get(Identifier.withDefaultNamespace(name));
-        return advancement != null && player.getAdvancements().getOrStartProgress(advancement).isDone();
-    }
-
     // --- places
 
     public static String biome(ServerPlayer player) {
         return level(player).getBiome(player.blockPosition()).unwrapKey().map(key -> key.identifier().toString()).orElse("");
     }
 
-    /** Whether the player stands inside a structure whose name matches. */
-    public static boolean isInStructure(ServerPlayer player, String pattern) {
-        return ((ServerLevel) level(player)).structureManager().getStructureWithPieceAt(player.blockPosition(),
-            structure -> structure.unwrapKey().map(key -> key.identifier().getPath().matches(pattern)).orElse(false)) != null;
+    /** The structure around the player, such as "village_plains@12,-40" with its place, or null. */
+    public static String structure(ServerPlayer player) {
+        net.minecraft.world.level.levelgen.structure.StructureStart start = ((ServerLevel) level(player)).structureManager()
+            .getStructureWithPieceAt(player.blockPosition(), structure -> true);
+        if (start == null) {
+            return null;
+        }
+        net.minecraft.core.BlockPos corner = start.getChunkPos().getWorldPosition();
+        String found = level(player).registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.STRUCTURE).getKey(start.getStructure()).getPath();
+        return found + "@" + corner.getX() + "," + corner.getZ();
     }
 
     public static boolean isInsideBorder(ServerLevel level, int x, int z) {
@@ -432,18 +546,13 @@ public final class Compat {
         return entity.getType().getCategory() == net.minecraft.world.entity.MobCategory.MONSTER;
     }
 
-    public static boolean wearsArmor(LivingEntity entity) {
-        for (net.minecraft.world.entity.EquipmentSlot slot : net.minecraft.world.entity.EquipmentSlot.values()) {
-            if (slot.getType() == net.minecraft.world.entity.EquipmentSlot.Type.HUMANOID_ARMOR && !entity.getItemBySlot(slot).isEmpty()) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     /** With wings, the power suit or a drone. */
     public static boolean isFlying(ServerPlayer player) {
         return abilities(player).flying || player.isFallFlying();
+    }
+
+    public static boolean hasAge(BlockState state) {
+        return state.getProperties().stream().anyMatch(property -> property.getName().equals("age"));
     }
 
     /** Whether a plant is fully grown. Plants without an age, such as saplings, never are. */

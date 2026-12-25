@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.11.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.12.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.11.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.11.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.12.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.12.0.jar`
 
 ## Installation
 
@@ -91,7 +91,7 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 1. Mine, chop and hunt as always. Type `/sell` and Shift-click what you do not need.
 2. Type `/shop` to buy blocks, food and tools with the money.
 3. Save $5,000 for a Fuel Generator and a Grid Exporter under **Electricity**. Feed it with coal you mined, and it earns money for you.
-4. Take a job in `/jobs` on the way. The easy ones fit what you do anyway.
+4. Choose two careers in `/jobs`. From then on you are also paid for the work itself, for example for every ore you mine.
 5. From there on it is up to you: super tools, automatic mines and farms, a reactor, or a suit that flies.
 
 ## Commands
@@ -105,7 +105,8 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 | `/upgrade` | Buys enchantments for the item you are holding, beyond the normal maximum |
 | `/repair` | Repairs the super tool you are holding |
 | `/teleporter <x> <z>` | Sends you there, if you stand next to a charged teleporter |
-| `/jobs` | Opens the job board, your jobs and your wages |
+| `/jobs` | Opens your careers and today's three missions |
+| `/growth <times>` | Lets baby villagers grow up faster, for example `/growth 10` for 2 minutes instead of 20. `/growth 1` is as usual, 100 the fastest |
 | `/loan` | Opens the bank, where you borrow and repay money |
 | `/loan borrow <amount> <installments> <days>` | Borrows without the window, for example `/loan borrow 5000 10 7` for ten weekly installments. Without the last numbers it is 5 installments, one every 3 days |
 | `/loan repay <amount>` | Repays without the window. `/loan repay all` repays everything |
@@ -275,43 +276,55 @@ Damaged items sell for less. Enchantments do not add value, and super tools cann
 
 **Potions** have a page of their own in `/shop`: every one in the game, to drink, to throw, lingering, or as eight tipped arrows. They cost as much as the ingredients to brew a single bottle, so brewing three at a time stays cheaper.
 
-Your balance is stored inside the world folder, in `better-minecraft-mod/economy.properties`. Machines and blueprints are in `electricity.tsv` next to it, and jobs in `jobs.properties`.
+Your balance is stored inside the world folder, in `better-minecraft-mod/economy.properties`. Machines and blueprints are in `electricity.tsv` next to it, and careers and missions in `careers.properties` and `missions.properties`.
 
-### Jobs
+### Careers
 
-`/jobs` has more than 700 jobs. Choose a type, and you see three offers. New ones come every Minecraft day, and **no job comes back before you have seen all others of its type**.
+Choose up to two careers in `/jobs`. A career **pays at once for what you do anyway**: there is no fee, no deadline and nothing to hand in. You can change it whenever you like, and your level waits for you.
 
-| Type | For example |
+| Career | Pays for | Perk |
+| --- | --- | --- |
+| Miner | Stone and ores, for example $15 for iron and $120 for diamond | Haste with a pickaxe from level 10, Haste II from 30 |
+| Hunter | Every monster, from $3 for a slime to $2,500 for a boss | A kill sometimes drops everything twice |
+| Farmer | Ripe crops, wood, and bred or tamed animals | A harvest sometimes gives twice as much |
+| Fisher | $20 for every catch | Luck while you hold a fishing rod |
+| Builder | $0.50 for every building block | Reaches up to 3 blocks further |
+| Explorer | New land, biomes, structures and treasure chests, up to $2,000 for a mansion | Runs up to 25% faster |
+
+- **There are 50 levels.** Each one adds 3% to the pay, makes the perk better and brings a bonus of $50 times the level.
+- Blocks that you placed yourself do not count as mined, and a block that you break and place again does not count as built.
+- Monster farms pay the hunter in full for 40 kills at one place, and a fifth after that until it has been quiet for 10 minutes.
+
+### Missions
+
+Every Minecraft day brings three missions: an easy one, a hard one and a deadly one.
+
+| Mission | What happens |
 | --- | --- |
-| Hunting | Kill 15 zombies, or a Wither |
-| Mining | Mine 30 iron ore, or 6 diamond ore |
-| Farming | Plant 64 wheat, breed cows, tame a wolf, go fishing |
-| Supplies | Bring 96 bread, or 10 diamonds |
-| Courier | Carry a parcel 1,500 blocks in time, perhaps without jumping |
-| Exploring | Find a cherry grove, a village or a treasure chest |
-| Travelling | Row, ride, swim or glide a long way |
-| Building | Place 256 stone bricks |
-| Challenges | Kill 10 monsters with your bare hands, win a raid |
+| Bounty | Find an outlaw and end the hunt, although the gang disagrees |
+| Beast hunt | A giant spider, a troll or an iron giant is out there |
+| Dangerous delivery | Carry a parcel through one to three ambushes. If you die, it is lost |
+| Treasure map | Follow the clues, beat the cursed guards and dig up the chest |
+| Defend the village | Hold out against three to five waves and their chief. Only offered near a village |
+| Heist | Take the stolen goods out of a bandit camp and bring them back |
 
-- **You pay an entry fee** of 8% to 20% of the pay. When you finish, it comes back together with the pay. If you fail, run out of time or give up, only the fee is lost.
-- **Half of the pay comes at once, the other half on payday,** every 7 Minecraft days. 3, 6, 10 or 15 jobs in a week add 5%, 10%, 20% or 30% to that half.
-- **The pay follows from the work:** $150 a minute for easy jobs, up to $320 for extreme ones. Jobs that you cannot do yet, for example in the Nether, are not offered.
-- **Goods must be your own.** They pay 60% of the shop price, far more than a sale. While you have such a job, the shop does not sell those goods, and what you bought since the offer appeared does not count.
-- Blocks that you placed yourself do not count as mined, nor plants that you dig up again as planted.
-- You can have three jobs at once. A bar at the top of the screen shows how far one of them is.
-- A parcel cannot go through the Teleporter, but a drone may carry it.
+- **They pay** about $1,500, $3,500 or $8,000, and an item on top, such as diamonds, a totem of undying or a netherite ingot.
+- **Failing or giving up costs nothing,** and there is no time limit. You can have one mission at a time.
+- A bar at the top of the screen shows the way, the health of the boss and how many are left.
+- Missions start in the Overworld, and not on Peaceful. What bandits put up for their camp disappears again, and they never replace your blocks.
+- A parcel cannot go through the Teleporter, but you may fly with it. The bandits then wait at the destination.
 
 ### Loans
 
 `/loan` lends you up to $10,000 at first, and the next loan only after this one is repaid. The window shows what you pay back in total before you borrow.
 
-- **You choose how often you pay:** every Minecraft day (20 minutes), every 3 days, or every 7 days right after payday. **And how many times:** 3, 5, 7 or 10. The bank takes the installments from your balance on its own.
+- **You choose how often you pay:** every Minecraft day (20 minutes), every 3 days, or every 7 days. **And how many times:** 3, 5, 7 or 10. The bank takes the installments from your balance on its own.
 - **Short loans cost little, long ones more:** 2%, plus 0.5% for every day the loan runs. For $10,000 that is $350 over 3 days, $950 over 15 days and $3,700 over 70 days.
 - **Repaying early saves money.** Installments that have not started yet cost nothing. Paying a whole installment ahead also gives you more time.
 - **Loans repaid on time raise your limit** by half of the loan: $15,000, then $22,500, up to $100,000. Only installments whose day has come count, so repaying everything at once does not raise it.
-- **Good workers can borrow more.** After 10 finished [jobs](#jobs) with at least 80% success, every job adds $500 to $4,000 to the limit, depending on its level and your success, up to $400,000. If too many jobs fail, that part shrinks again. A loan you already have does not change.
+- **Heroes can borrow more.** Every finished [mission](#missions) adds $1,000, $2,000 or $3,000 to the limit, depending on its level, up to $400,000. A loan you already have does not change.
 - **If you die,** you can put off the next installment in `/loan`, once per loan.
-- **If the money is not there on the day, it gets expensive.** The bank takes what you have, adds 10% interest to the whole debt, and does so again with every installment you miss. Half of every sale goes to the bank until you have caught up, including the electricity you sell and the pay for jobs. That loan does not raise your limit.
+- **If the money is not there on the day, it gets expensive.** The bank takes what you have, adds 10% interest to the whole debt, and does so again with every installment you miss. Half of every sale goes to the bank until you have caught up, including the electricity you sell and what careers and missions pay. That loan does not raise your limit.
 - **A bar at the top of the screen counts down** to the next installment. It turns red if you do not have enough money. The clock in `/loan` hides it.
 - You also get a warning five minutes before an installment you cannot pay.
 - Time only counts while the world is open, and a debt stops growing at $1,000,000.

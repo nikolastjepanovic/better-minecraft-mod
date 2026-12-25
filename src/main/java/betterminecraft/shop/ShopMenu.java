@@ -9,8 +9,6 @@ import betterminecraft.economy.Economy;
 import betterminecraft.economy.Money;
 import betterminecraft.inventory.ExtraSlots;
 import betterminecraft.economy.Price;
-import betterminecraft.jobs.Job;
-import betterminecraft.jobs.JobBoard;
 import betterminecraft.power.Machine;
 import betterminecraft.power.PowerItems;
 import betterminecraft.tools.SuperTool;
@@ -172,20 +170,13 @@ final class ShopMenu extends ButtonMenu {
 
     private void buy(Item item, int count) {
         Price price = Goods.price(item);
-        JobBoard board = BetterMinecraftMod.jobs(server);
-        Job job = board == null ? null : board.forbids(player.getUUID(), price.market);
         if (!price.buyable) {
             fail("The shop only buys this item");
         } else if (room(item) < count) {
             fail("Not enough room in your inventory");
-        } else if (job != null) {
-            fail("Not while you have the job \"" + job.title + "\". Get it yourself");
         } else if (!economy.buy(player.getUUID(), price, count)) {
             fail("You need " + Money.format(price.buyCents * count) + " for this");
         } else {
-            if (board != null) {
-                board.bought(player.getUUID(), price.market, price.buyCents * count);
-            }
             Compat.give(player, new ItemStack(item, count));
             status = done("Bought " + count + " x ", item, price.buyCents * count);
             Compat.playSound(player, SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8F);
@@ -256,8 +247,8 @@ final class ShopMenu extends ButtonMenu {
             drawGoods();
         }
         slots.setItem(STATUS, button(Items.GOLD_INGOT, balance(), status));
-        slots.setItem(JOBS, button(Items.WRITABLE_BOOK, Compat.text("Jobs", ChatFormatting.GREEN),
-            gray("Earn money by hunting, mining, planting, exploring and more"), gray("Same as /jobs")));
+        slots.setItem(JOBS, button(Items.WRITABLE_BOOK, Compat.text("Careers and Missions", ChatFormatting.GREEN),
+            gray("Get paid for mining, hunting, farming and more, or hunt outlaws"), gray("Same as /jobs")));
         slots.setItem(HISTORY, button(Items.BOOK, Compat.text("History", ChatFormatting.GREEN),
             gray("Where your money came from and where it went"), gray("Same as /history")));
         slots.setItem(LOAN, button(Items.EMERALD, Compat.text("Bank loan", ChatFormatting.GREEN),

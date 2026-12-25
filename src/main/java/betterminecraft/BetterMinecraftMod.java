@@ -1,8 +1,10 @@
 package betterminecraft;
 
 import betterminecraft.economy.Economy;
-import betterminecraft.jobs.JobBoard;
-import betterminecraft.jobs.JobTracker;
+import betterminecraft.jobs.Careers;
+import betterminecraft.jobs.MissionBoard;
+import betterminecraft.jobs.Missions;
+import betterminecraft.jobs.Work;
 import betterminecraft.power.Drone;
 import betterminecraft.power.PowerGrid;
 import betterminecraft.power.Suit;
@@ -23,11 +25,14 @@ public final class BetterMinecraftMod {
     private static Economy economy;
     private static MinecraftServer powerServer;
     private static PowerGrid power;
-    private static MinecraftServer jobServer;
-    private static JobBoard jobs;
+    private static MinecraftServer careerServer;
+    private static Careers careers;
+    private static MinecraftServer missionServer;
+    private static MissionBoard missions;
     private static final Suit SUIT = new Suit();
     public static final LoanTimer LOAN_TIMER = new LoanTimer();
-    public static final JobTracker JOB_TRACKER = new JobTracker();
+    public static final Work WORK = new Work();
+    public static final Missions MISSIONS = new Missions();
 
     private BetterMinecraftMod() {
     }
@@ -55,18 +60,32 @@ public final class BetterMinecraftMod {
         return power;
     }
 
-    /** The jobs of all players. Null if the save file cannot be read; it is left alone then. */
-    public static synchronized JobBoard jobs(MinecraftServer current) {
-        if (jobServer != current) {
-            jobServer = current;
+    /** The careers of all players. Null if the save file cannot be read; it is left alone then. */
+    public static synchronized Careers careers(MinecraftServer current) {
+        if (careerServer != current) {
+            careerServer = current;
             try {
-                jobs = new JobBoard(Compat.worldFolder(current).resolve(ID).resolve("jobs.properties"));
+                careers = new Careers(Compat.worldFolder(current).resolve(ID).resolve("careers.properties"));
             } catch (IOException e) {
-                jobs = null;
-                LOGGER.error("Could not load the jobs. There are none in this world.", e);
+                careers = null;
+                LOGGER.error("Could not load the careers. There are none in this world.", e);
             }
         }
-        return jobs;
+        return careers;
+    }
+
+    /** The missions of all players. Null if the save file cannot be read; it is left alone then. */
+    public static synchronized MissionBoard missions(MinecraftServer current) {
+        if (missionServer != current) {
+            missionServer = current;
+            try {
+                missions = new MissionBoard(Compat.worldFolder(current).resolve(ID).resolve("missions.properties"));
+            } catch (IOException e) {
+                missions = null;
+                LOGGER.error("Could not load the missions. There are none in this world.", e);
+            }
+        }
+        return missions;
     }
 
     public static void tick(MinecraftServer current) {
@@ -96,9 +115,11 @@ public final class BetterMinecraftMod {
             }
         }
         LOAN_TIMER.tick(current, economy);
-        JobBoard board = jobs(current);
-        if (board != null) {
-            JOB_TRACKER.tick(current, economy, board);
+        if (careers(current) != null) {
+            WORK.tick(current, careers);
+        }
+        if (missions(current) != null) {
+            MISSIONS.tick(current, economy, missions);
         }
     }
 
@@ -111,11 +132,14 @@ public final class BetterMinecraftMod {
             if (powerServer == current && power != null) {
                 power.save();
             }
-            if (jobServer == current && jobs != null) {
-                jobs.save();
+            if (careerServer == current && careers != null) {
+                careers.save();
+            }
+            if (missionServer == current && missions != null) {
+                missions.save();
             }
         } catch (IOException e) {
-            LOGGER.error("Could not save the economy, the machines or the jobs", e);
+            LOGGER.error("Could not save the economy, the machines, the careers or the missions", e);
         }
     }
 }

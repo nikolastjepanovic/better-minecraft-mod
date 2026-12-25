@@ -53,19 +53,9 @@ public final class Economy {
     /** Ticks before an installment at which a player without enough money is warned. */
     static final long WARNING = 6000;
 
-    /** Half of the pay for a job is held back until payday, which is the same for everyone. */
-    public static final long WEEK = 7 * DAY;
-    /** A weekly loan never wants its first installment sooner than this. */
-    private static final long GRACE = 2 * DAY;
-    /** Finished jobs in a week, and the bonus in percent for them. */
-    private static final int[][] BONUS = {{15, 30}, {10, 20}, {6, 10}, {3, 5}};
-    /** Good workers can borrow more: this much for each level of every finished job. */
+    /** Players who finish missions can borrow more: this much for each level of every mission. */
     static final long LIMIT_PER_LEVEL = 1_000_00;
-    public static final long HIGHEST_JOB_LIMIT = 400_000_00;
-    public static final int JOBS_FOR_LIMIT = 10;
-    public static final int SUCCESS_FOR_LIMIT = 80;
-    /** The success rate looks at this many jobs, so that a bad start can be made good. */
-    private static final int REMEMBERED_JOBS = 50;
+    public static final long HIGHEST_MISSION_LIMIT = 400_000_00;
 
     private final Path file;
     private final Map<UUID, Loan> loans = new HashMap<>();
@@ -73,8 +63,6 @@ public final class Economy {
     private final Set<UUID> hiddenTimers = new HashSet<>();
     private final Map<UUID, Work> work = new HashMap<>();
     private long lastCollection = -1;
-    /** The week whose payday was last. */
-    private long week = -1;
     private final Map<UUID, Long> balances = new HashMap<>();
     private final History history = new History();
     private long salt = new Random().nextLong();
@@ -101,21 +89,13 @@ public final class Economy {
     /** Whoever dies can put off one installment of each loan. */
     private enum Mercy { NONE, OFFERED, USED }
 
-    /** What somebody has earned with jobs. */
+    /** The missions somebody has finished. */
     private static final class Work {
-        /** Pay that is held back until payday, and the jobs it comes from. */
-        long held;
-        int jobs;
-        /** The levels of all finished jobs, added up. */
+        /** The levels of all of them, added up. */
         long levels;
         int finished;
-        /** The last jobs, oldest first: + for finished and - for failed. */
-        String record = "";
-
-        void remember(char result) {
-            record += result;
-            record = record.substring(Math.max(0, record.length() - REMEMBERED_JOBS));
-        }
+        /** Until 1.11.0, half of the pay for a job was held back for a week. It is paid out at the next chance. */
+        long held;
     }
 
     /** Something the bank tells a player. */
@@ -177,18 +157,13 @@ public final class Economy {
 
     /** The largest loan the player can get when there is no debt. */
     public long limit(UUID player) {
-        return limits.getOrDefault(player, FIRST_LIMIT) + jobLimit(player);
+        return limits.getOrDefault(player, FIRST_LIMIT) + missionLimit(player);
     }
 
-    /** The part of the limit that comes from finished jobs. It shrinks when the player fails too many. */
-    public long jobLimit(UUID player) {
+    /** The part of the limit that comes from finished missions. */
+    public long missionLimit(UUID player) {
         Work done = work.get(player);
-        int success = success(player);
-        if (done == null || done.finished < JOBS_FOR_LIMIT || success < SUCCESS_FOR_LIMIT) {
-            return 0;
-        }
-        long limit = done.levels * LIMIT_PER_LEVEL * (success - 60) / 40; // half at 80%, all of it at 100%
-        return Math.min(HIGHEST_JOB_LIMIT, limit - limit % 100_00);
+        return done == null ? 0 : Math.min(HIGHEST_MISSION_LIMIT, done.levels * LIMIT_PER_LEVEL);
     }
 
     /** What the player can borrow now: one loan at a time. */
@@ -300,9 +275,6 @@ public final class Economy {
         loan.left = installments;
         loan.every = every;
         loan.due = now + every * DAY;
-        if (every * DAY == WEEK) { // right after payday
-            loan.due = now + untilPayday(now) + (untilPayday(now) < GRACE ? WEEK : 0);
-        }
         loans.put(player, loan);
         add(player, cents, 0, "Borrowed from the bank", "emerald");
         return true;
@@ -348,12 +320,12 @@ public final class Economy {
             return notices; // the time can be frozen
         }
         lastCollection = now;
-        payWages(now, notices); // first, so that they can cover the installments
+        payHeld(notices); // first, so that it can cover the installments
         for (UUID player : new ArrayList<>(loans.keySet())) {
             while (loans.containsKey(player) && loans.get(player).due <= now) {
                 collect(player, notices);
             }
-            if (untilPayment(player, now) == WARNING && nextPayment(player) > funds(player, now)) {
+            if (untilPayment(player, now) == WARNING && nextPayment(player) > balance(player)) {
                 notices.add(new Notice(player, "The bank wants " + Money.format(nextPayment(player)) + " in 5 minutes, and you have only "
                     + Money.format(balance(player)), false));
             }
@@ -389,86 +361,29 @@ public final class Economy {
             + Money.format(interest) + " interest. You owe " + Money.format(loan.debt) + ", and half of every sale goes to the bank", false));
     }
 
-    // --- jobs
+    // --- work
 
-    /** Ticks until everyone gets their wages. */
-    public static long untilPayday(long now) {
-        return WEEK - Math.floorMod(now, WEEK);
-    }
-
-    /** What is held back for the player until payday, without the bonus. */
-    public long wages(UUID player) {
-        Work done = work.get(player);
-        return done == null ? 0 : done.held;
-    }
-
-    /** Jobs finished since the last payday. */
-    public int jobsThisWeek(UUID player) {
-        Work done = work.get(player);
-        return done == null ? 0 : done.jobs;
-    }
-
-    public int jobsFinished(UUID player) {
+    public int missionsFinished(UUID player) {
         Work done = work.get(player);
         return done == null ? 0 : done.finished;
     }
 
-    /** Percent of the last jobs that were finished. */
-    public int success(UUID player) {
-        Work done = work.get(player);
-        if (done == null || done.record.isEmpty()) {
-            return 100;
-        }
-        return (int) (100 * done.record.chars().filter(c -> c == '+').count() / done.record.length());
-    }
-
-    /** Percent added to the wages for this many jobs in a week. */
-    public static int bonus(int jobs) {
-        for (int[] step : BONUS) {
-            if (jobs >= step[0]) {
-                return step[1];
-            }
-        }
-        return 0;
-    }
-
-    /** How many jobs the next higher bonus takes, or 0 if there is none. */
-    public static int jobsForNextBonus(int jobs) {
-        int next = 0;
-        for (int[] step : BONUS) {
-            next = jobs < step[0] ? step[0] : next;
-        }
-        return next;
-    }
-
-    /** The balance when the next installment is due, if nothing is earned or spent until then. */
-    public long funds(UUID player, long now) {
-        long wages = wages(player);
-        boolean paidBefore = untilPayday(now) <= untilPayment(player, now);
-        return balance(player) + (paidBefore ? wages + wages * bonus(jobsThisWeek(player)) / 100 : 0);
-    }
-
     /**
-     * Gives back the entry fee and pays half of the money. The other half comes on payday.
+     * Pays for work that is done.
      *
      * @return what the bank kept, as with a sale
      */
-    public long finishJob(UUID player, long fee, long pay, int level, String title) {
-        Work done = work.computeIfAbsent(player, p -> new Work());
-        done.held += pay / 2;
-        done.jobs++;
-        done.finished++;
-        done.levels += level;
-        done.remember('+');
-        add(player, fee, 0, "Entry fee back: " + title, "writable_book");
-        add(player, pay - pay / 2, 0, "Job done, half of the pay: " + title, "writable_book");
-        return share(player, pay - pay / 2);
+    public long earn(UUID player, long cents, String reason, String icon) {
+        add(player, cents, 0, reason, icon);
+        return share(player, cents);
     }
 
-    /** The entry fee is gone already. */
-    public void failJob(UUID player) {
-        work.computeIfAbsent(player, p -> new Work()).remember('-');
-        dirty = true;
+    /** @return what the bank kept */
+    public long finishMission(UUID player, long pay, int level, String title) {
+        Work done = work.computeIfAbsent(player, p -> new Work());
+        done.finished++;
+        done.levels += level;
+        return earn(player, pay, "Mission done: " + title, "filled_map");
     }
 
     /** Gives up to half of what the player just got to the bank while a loan is overdue. Returns what the bank kept. */
@@ -481,28 +396,14 @@ public final class Economy {
         return kept;
     }
 
-    private void payWages(long now, List<Notice> notices) {
-        long current = now / WEEK;
-        if (current == week) {
-            return;
-        }
-        boolean first = week < 0;
-        week = current;
-        dirty = true;
-        if (first) {
-            return;
-        }
+    private void payHeld(List<Notice> notices) {
         work.forEach((player, done) -> {
             if (done.held > 0) {
-                int percent = bonus(done.jobs);
-                long pay = done.held + done.held * percent / 100;
-                add(player, pay, 0, "Payday for " + done.jobs + (done.jobs == 1 ? " job" : " jobs"), "clock");
-                long kept = share(player, pay);
-                notices.add(new Notice(player, "Payday! You get " + Money.format(pay) + " for " + done.jobs + (done.jobs == 1 ? " job" : " jobs")
-                    + (percent > 0 ? ", with a bonus of " + percent + "%" : "") + (kept > 0 ? ". " + Money.format(kept) + " of it went to the bank" : ""), true));
+                long pay = done.held;
+                done.held = 0;
+                earn(player, pay, "The rest of your pay from the old jobs", "clock");
+                notices.add(new Notice(player, "You get the last " + Money.format(pay) + " of your pay from the old jobs", true));
             }
-            done.held = 0;
-            done.jobs = 0;
         });
     }
 
@@ -634,16 +535,12 @@ public final class Economy {
                         loan.mercy = Mercy.valueOf(parts[9]);
                     }
                     loans.put(UUID.fromString(key.substring("loan.".length())), loan);
-                } else if (key.equals("week")) {
-                    week = Long.parseLong(value);
                 } else if (key.startsWith("work.")) {
                     String[] parts = value.split("@", -1);
                     Work done = new Work();
                     done.held = Long.parseLong(parts[0]);
-                    done.jobs = Integer.parseInt(parts[1]);
                     done.levels = Long.parseLong(parts[2]);
                     done.finished = Integer.parseInt(parts[3]);
-                    done.record = parts[4];
                     work.put(UUID.fromString(key.substring("work.".length())), done);
                 } else if (key.startsWith("history.")) {
                     history.read(UUID.fromString(key.substring("history.".length())), value);
@@ -669,9 +566,8 @@ public final class Economy {
         loans.forEach((id, loan) -> p.setProperty("loan." + id, loan.debt + "@" + loan.planned + "@" + loan.installment
             + "@" + loan.due + "@" + loan.onTime + "@" + loan.wasLate + "@" + loan.every + "@" + loan.interest + "@" + loan.left
             + "@" + loan.mercy));
-        p.setProperty("week", Long.toString(week));
-        work.forEach((id, done) -> p.setProperty("work." + id, done.held + "@" + done.jobs + "@" + done.levels + "@" + done.finished
-            + "@" + done.record));
+        // The empty fields are what versions before 1.12.0 expect there.
+        work.forEach((id, done) -> p.setProperty("work." + id, done.held + "@0@" + done.levels + "@" + done.finished + "@"));
         history.write().forEach((id, text) -> p.setProperty("history." + id, text));
         hiddenTimers.forEach(id -> p.setProperty("hidden-timer." + id, "true"));
         limits.forEach((id, cents) -> p.setProperty("limit." + id, Long.toString(cents)));

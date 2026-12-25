@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.12.0
+
+- **Careers and missions** replace the 700 jobs in `/jobs`, with their fees, deadlines and paydays
+- **Six careers:** miner, hunter, farmer, fisher, builder and explorer. Choose two, and you are paid at once for what you do anyway. There are 50 levels with better pay and a perk for each career, such as faster digging or double drops
+- **Six kinds of missions,** three new ones every Minecraft day: hunt an outlaw or a giant beast, carry a parcel through ambushes, follow a treasure map, defend a village, or rob a bandit camp. They pay money and an item, and failing costs nothing
+- **`/growth 10`** lets baby villagers grow up in 2 minutes instead of 20. Any number from 1 to 100 works, in all your worlds. It stays as usual until you change it
+- Finished missions raise your loan limit. What you could borrow for finished jobs stays
+- Wages from old jobs that were still held back are paid out when you open your world. Jobs that were under way are gone
+
 ## 1.11.0
 
 - **`/history`** shows where your money came from and where it went: every purchase, sale, job, payday and loan installment, with the time and what was left afterwards. It is also in `/shop`

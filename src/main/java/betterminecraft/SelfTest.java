@@ -2,8 +2,7 @@ package betterminecraft;
 
 import betterminecraft.economy.PriceTable;
 import betterminecraft.furniture.Furniture;
-import betterminecraft.jobs.Job;
-import betterminecraft.jobs.JobTable;
+import betterminecraft.jobs.JobCheck;
 import betterminecraft.power.Machine;
 import betterminecraft.power.PowerItems;
 import betterminecraft.shop.Goods;
@@ -142,7 +141,7 @@ public final class SelfTest implements PreLaunchEntrypoint {
 
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
         ShopCommands.register(dispatcher);
-        for (String name : new String[] {"shop", "sell", "balance", "bal", "upgrade", "repair", "teleporter", "loan", "jobs"}) {
+        for (String name : new String[] {"shop", "sell", "balance", "bal", "upgrade", "repair", "teleporter", "loan", "jobs", "growth"}) {
             if (dispatcher.getRoot().getChild(name) == null) {
                 throw new IllegalStateException("/" + name + " is not registered");
             }
@@ -151,14 +150,7 @@ public final class SelfTest implements PreLaunchEntrypoint {
         // The game sends the command list to the client and crashes on arguments it does not know.
         SerializableArgument.castOrThrow(Compat.restOfLine());
 
-        for (Job job : JobTable.all()) {
-            job.describe(job.amount);
-            for (String target : job.targets()) {
-                if (!exists(job, target)) {
-                    throw new IllegalStateException("The job " + job.id + " needs something that does not exist");
-                }
-            }
-        }
+        JobCheck.requireNames();
 
         int priced = 0;
         StringBuilder untraded = new StringBuilder();
@@ -172,30 +164,6 @@ public final class SelfTest implements PreLaunchEntrypoint {
         }
         System.out.println("SELFTEST PRICED " + priced);
         System.out.println("SELFTEST UNTRADED" + untraded);
-    }
-
-    /** Biomes, structures and chests belong to a world. The play test looks at those. */
-    static boolean exists(Job job, String target) {
-        switch (job.goal) {
-            case KILL:
-            case BREED:
-            case TAME:
-                return Compat.isEntity(target) || target.equals("monster") || target.equals("any");
-            case MINE:
-                return Compat.isBlock(target);
-            case BUILD:
-                return Compat.isBlock(target) && Compat.isItem(target);
-            case PLANT:
-            case USE:
-                return Compat.isItem(target);
-            case SUPPLY:
-                return Goods.item(target) != null && PriceTable.get("minecraft:" + target).buyable;
-            case STAT:
-            case DISTANCE:
-                return target.equals("fly") || Compat.isStatistic(target);
-            default:
-                return true;
-        }
     }
 
     private static void requireMixin(Class<?> target) {

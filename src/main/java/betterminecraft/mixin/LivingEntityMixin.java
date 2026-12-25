@@ -1,5 +1,6 @@
 package betterminecraft.mixin;
 
+import betterminecraft.jobs.Missions;
 import betterminecraft.power.Suit;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -8,11 +9,17 @@ import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** The power suit lets less through than any other armor. */
+/** The power suit lets less through than any other armor, and missions hear of every death. */
 @Mixin(LivingEntity.class)
 abstract class LivingEntityMixin {
+    @Inject(method = "die", at = @At("HEAD"))
+    private void betterMinecraftMod$died(DamageSource source, CallbackInfo ci) {
+        Missions.died((LivingEntity) (Object) this);
+    }
+
     @Inject(method = "getDamageAfterArmorAbsorb", at = @At("RETURN"), cancellable = true)
     private void betterMinecraftMod$protect(DamageSource source, float damage, CallbackInfoReturnable<Float> cir) {
         if ((Object) this instanceof Player && !source.is(DamageTypeTags.BYPASSES_ARMOR) && Suit.isComplete((Player) (Object) this)) {
