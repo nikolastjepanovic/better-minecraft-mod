@@ -67,7 +67,7 @@ public final class PlayTest implements ClientModInitializer {
             try {
                 client = Minecraft.getInstance();
                 createWorld();
-                // Everything, or one part of it, so that several games can share the work: trade, power, newest, jobs, home, slots or vehicles
+                // Everything, or one part of it, so that several games can share the work: trade, power, newest, jobs, home, slots, buttons or vehicles
                 String part = System.getenv().getOrDefault("PLAYTEST_PART", "all");
                 boolean everything = part.equals("all");
                 if (everything || part.equals("trade")) {
@@ -106,6 +106,9 @@ public final class PlayTest implements ClientModInitializer {
                 }
                 if (everything || part.equals("slots")) {
                     extraSlots();
+                }
+                if (everything || part.equals("slots") || part.equals("buttons")) {
+                    buttons();
                 }
                 checkLog();
                 finish("OK");
@@ -2584,6 +2587,86 @@ public final class PlayTest implements ClientModInitializer {
             .filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum());
         check(server == shown, "client shows " + shown + " x " + item + " in the extra slots, server has " + server);
         return main + server;
+    }
+
+    /** The extra slots must not catch clicks that are meant for something else in the window. */
+    private void buttons() throws Exception {
+        platform(30, -6, 6, -6, 6, Blocks.SMOOTH_STONE);
+        Block[] blocks = {null, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.ANVIL};
+        for (int i = 1; i < blocks.length; i++) {
+            Block block = blocks[i];
+            BlockPos pos = lab.offset(i, 0, 0);
+            onServer(() -> {
+                set(pos, block.defaultBlockState());
+                return null;
+            });
+        }
+        for (int columns = 0; columns < 2; columns++) {
+            for (int i = 0; i < blocks.length; i++) {
+                if (blocks[i] == null) {
+                    onClient(() -> {
+                        client.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(client.player));
+                        return null;
+                    });
+                } else {
+                    face(i + 0.5, 0, 2.5, 180);
+                    select(0);
+                    clickBlock(lab.offset(i, 0, 0));
+                    waitFor("the window", 10, () -> client.player.containerMenu.containerId != 0);
+                }
+                pause(400);
+                String covered = onClient(() -> {
+                    Screen screen = client.gui.screen();
+                    for (net.minecraft.client.gui.components.events.GuiEventListener child : screen.children()) {
+                        if (child instanceof net.minecraft.client.gui.components.AbstractWidget widget && widget.isActive()
+                                && !(child instanceof net.minecraft.client.gui.components.inventory.SlotGroup)) {
+                            Object hit = screen.getChildAt(widget.getX() + widget.getWidth() / 2.0, widget.getY() + widget.getHeight() / 2.0).orElse(null);
+                            if (hit != child) {
+                                return child + " is covered by " + hit;
+                            }
+                        }
+                    }
+                    return "";
+                });
+                check(covered.isEmpty(), screenName() + ": " + covered);
+                if (blocks[i] != Blocks.ANVIL) {
+                    int before = bookButton(false);
+                    bookButton(true);
+                    pause(400);
+                    check(bookButton(false) == before + 77, "the recipe book opens in " + screenName());
+                    screenshot("recipe-book");
+                    bookButton(true);
+                    pause(200);
+                    check(bookButton(false) == before, "and closes");
+                }
+                close();
+            }
+            onServer(() -> {
+                extra().buy();
+                return null;
+            });
+        }
+    }
+
+    private String screenName() throws Exception {
+        return onClient(() -> client.gui.screen().getClass().getSimpleName());
+    }
+
+    /** Where the button of the recipe book is. It moves aside with the window when the book opens. */
+    private int bookButton(boolean click) throws Exception {
+        return onClient(() -> {
+            Screen screen = client.gui.screen();
+            for (net.minecraft.client.gui.components.events.GuiEventListener child : screen.children()) {
+                if (child instanceof net.minecraft.client.gui.components.ImageButton button && child.getClass().getSimpleName().equals("RecipeBookToggleButton")) {
+                    if (click) {
+                        screen.mouseClicked(new net.minecraft.client.input.MouseButtonEvent(button.getX() + 10, button.getY() + 9,
+                            new net.minecraft.client.input.MouseButtonInfo(1, 0)), false);
+                    }
+                    return button.getX();
+                }
+            }
+            throw new AssertionError("no button for the recipe book");
+        });
     }
 
     private void extraSlots() throws Exception {

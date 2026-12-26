@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.12.1.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.12.2.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.12.1.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.12.1.jar`
+On Linux: `sha256sum better-minecraft-mod-1.12.2.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.12.2.jar`
 
 ## Installation
 

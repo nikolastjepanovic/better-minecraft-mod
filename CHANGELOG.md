@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.12.2
+
+- **The recipe book opens again.** Since 1.10.0, its button did nothing in the inventory, at crafting tables and at furnaces. The text field of the anvil did not react to clicks either
+
 ## 1.12.1
 
 - **The Electric Furnace gives experience,** as much as a normal furnace. You get it when you take something out or break the furnace. If it fills a chest, click the bottle in its window
