@@ -19,6 +19,8 @@ public final class Device {
     public long energy;
     /** Energy in the fuel that is waiting to be burned. */
     public long fuel;
+    /** What a furnace has earned for its owner to collect, in thousandths of an experience point. */
+    public long experience;
     /** Seconds spent on the current item. */
     int progress;
     /** The ore of a miner, the mode of an exporter, the target of a teleporter or wireless link. */

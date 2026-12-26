@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.12.1
+
+- **The Electric Furnace gives experience,** as much as a normal furnace. You get it when you take something out or break the furnace. If it fills a chest, click the bottle in its window
+- **Loans:** after repaying a lot ahead, `/loan` and the countdown named less than the bank took on the day. Now it is the same amount. `/loan` also says how much gives you more time: only the total counts, not the number of payments
+
 ## 1.12.0
 
 - **Careers and missions** replace the 700 jobs in `/jobs`, with their fees, deadlines and paydays

@@ -136,6 +136,7 @@ public final class PowerGrid {
             Block.popResource(level, pos, PowerItems.create(device.machine, (long) (device.energy * salvage)));
             drop(level, pos, device.in);
             drop(level, pos, device.out);
+            Compat.dropExperience((ServerLevel) level, Compat.center(pos), points(device));
         }
     }
 
@@ -602,6 +603,7 @@ public final class PowerGrid {
             String item = device.in.keySet().iterator().next();
             Device.add(device.in, item, -1);
             Device.add(device.out, Smelting.result(item), 1);
+            device.experience += Smelting.experience(item);
         } else if (device.machine == Machine.MINER && device.progress >= Machine.MINER_SECONDS) {
             device.progress = 0;
             int found = found(device.choice, random.nextDouble());
@@ -738,6 +740,23 @@ public final class PowerGrid {
         return new ItemStack(item, count);
     }
 
+    /** Gives a player the experience that waits in a furnace. Returns false if there is none. */
+    public boolean collectExperience(Device device, ServerPlayer player) {
+        if (device.experience == 0) {
+            return false;
+        }
+        Compat.dropExperience((ServerLevel) Compat.level(player), player.position(), points(device));
+        return true;
+    }
+
+    /** Empties the experience of a furnace. As in the furnace of the game, a part of a point is a chance for a whole one. */
+    private int points(Device device) {
+        int points = (int) (device.experience / 1000) + (random.nextInt(1000) < device.experience % 1000 ? 1 : 0);
+        device.experience = 0;
+        dirty = true;
+        return points;
+    }
+
     public void choose(Device device, String choice) {
         device.choice = choice;
         device.progress = 0;
@@ -783,6 +802,7 @@ public final class PowerGrid {
                     read(f[11], device.out);
                     device.enabled = !f[12].equals("off");
                     device.name = f[13];
+                    device.experience = f.length > 14 ? Long.parseLong(f[14]) : 0; // since 1.12.1
                     devices.computeIfAbsent(f[1], d -> new HashMap<>()).put(pos, device);
                 }
             }
@@ -815,7 +835,7 @@ public final class PowerGrid {
         lines.add("# Better Minecraft Mod electricity");
         blueprints.forEach((player, set) -> set.forEach(m -> lines.add("blueprint\t" + player + "\t" + m.id)));
         devices.forEach((dimension, map) -> map.values().forEach(d -> lines.add(String.join("\t", "device", dimension, d.machine.id,
-            "" + d.pos.getX(), "" + d.pos.getY(), "" + d.pos.getZ(), "" + d.owner, "" + d.energy, "" + d.fuel, d.choice, write(d.in), write(d.out), d.enabled ? "on" : "off", d.name))));
+            "" + d.pos.getX(), "" + d.pos.getY(), "" + d.pos.getZ(), "" + d.owner, "" + d.energy, "" + d.fuel, d.choice, write(d.in), write(d.out), d.enabled ? "on" : "off", d.name, "" + d.experience))));
         Files.createDirectories(file.getParent());
         Path temp = file.resolveSibling(file.getFileName() + ".tmp");
         Files.write(temp, lines, StandardCharsets.UTF_8);

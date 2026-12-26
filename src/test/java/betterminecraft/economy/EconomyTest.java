@@ -210,6 +210,69 @@ class EconomyTest {
     }
 
     @Test
+    void onlyTheAmountCountsNotTheNumberOfPayments() {
+        earn(20_000_00);
+        for (int parts : new int[] {1, 5, 500}) {
+            economy.borrow(PLAYER, 10_000_00, 10, 7, 0); // 10 x $1,370
+            for (int i = 1; i <= parts; i++) {
+                assertEquals(5_000_00 / parts, economy.repay(PLAYER, 5_000_00 / parts));
+                long paid = (long) i * 5_000_00 / parts;
+                assertEquals(13_700_00 - paid, economy.debt(PLAYER));
+                assertEquals((1 + paid / 1_370_00) * 7 * Economy.DAY, economy.untilPayment(PLAYER, 0));
+                assertEquals(1_370_00 - paid % 1_370_00, economy.nextPayment(PLAYER));
+            }
+            assertEquals(5_370_00, economy.payoff(PLAYER), "however it was split");
+            economy.repay(PLAYER, Long.MAX_VALUE);
+        }
+    }
+
+    /** Like a bill for January that is paid in December: the one for February still comes in February. */
+    @Test
+    void payingEarlyDoesNotMoveTheDaysOfTheOthers() {
+        economy.finishMission(PLAYER, 0, 8, "Test");
+        economy.collect(0);
+        assertTrue(economy.borrow(PLAYER, 18_000_00, 10, 7, 0)); // 10 x $2,466
+        long now = 2 * Economy.DAY + 1234;
+        economy.collect(now);
+        economy.repay(PLAYER, 2_400_00);
+        assertEquals(66_00, economy.nextPayment(PLAYER), "almost all of it: the rest on the same day");
+        assertEquals(7 * Economy.DAY - now, economy.untilPayment(PLAYER, now));
+        economy.repay(PLAYER, 66_00);
+        assertEquals(2_466_00, economy.nextPayment(PLAYER));
+        assertEquals(7 * Economy.DAY - now + 7 * Economy.DAY, economy.untilPayment(PLAYER, now), "the time that was left, and seven days");
+        long before = economy.balance(PLAYER);
+        assertTrue(economy.collect(7 * Economy.DAY).isEmpty(), "the first day is paid already");
+        assertEquals(before, economy.balance(PLAYER));
+        assertTrue(economy.collect(14 * Economy.DAY).get(0).good);
+        assertEquals(before - 2_466_00, economy.balance(PLAYER));
+        assertEquals(7 * Economy.DAY, economy.untilPayment(PLAYER, 14 * Economy.DAY));
+    }
+
+    @Test
+    void theBankTakesWhatItAnnounced() {
+        long start = 0;
+        for (int count : Economy.INSTALLMENTS) {
+            for (long ahead = 0; ahead <= 10_000_00; ahead += 250_00) {
+                earn(5_000_00);
+                economy.collect(start);
+                assertTrue(economy.borrow(PLAYER, 10_000_00, count, 7, start));
+                economy.repay(PLAYER, ahead);
+                while (economy.debt(PLAYER) > 0) {
+                    long announced = economy.nextPayment(PLAYER);
+                    long before = economy.balance(PLAYER);
+                    start += economy.untilPayment(PLAYER, start);
+                    assertEquals(before, economy.balance(PLAYER));
+                    economy.collect(start - 1);
+                    assertEquals(announced, economy.nextPayment(PLAYER), "the same until the day comes");
+                    economy.collect(start);
+                    assertEquals(before - announced, economy.balance(PLAYER));
+                }
+                start += Economy.DAY;
+            }
+        }
+    }
+
+    @Test
     void missedInstallmentsCostInterestOnTheWholeDebt() {
         economy.collect(0);
         economy.borrow(PLAYER, 10_000_00, 5, 1, 0);

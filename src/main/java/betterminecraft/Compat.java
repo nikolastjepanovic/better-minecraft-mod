@@ -227,6 +227,10 @@ public final class Compat {
         player.level().playSound(null, player.getX(), player.getY(), player.getZ(), sound, SoundSource.PLAYERS, 0.4F, pitch);
     }
 
+    public static void dropExperience(ServerLevel level, Vec3 pos, int points) {
+        net.minecraft.world.entity.ExperienceOrb.award(level, pos, points);
+    }
+
     public static void tell(ServerPlayer player, Component message) {
         player.sendSystemMessage(message);
     }

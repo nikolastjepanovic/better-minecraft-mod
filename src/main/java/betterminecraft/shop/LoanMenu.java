@@ -143,6 +143,8 @@ final class LoanMenu extends ButtonMenu {
                     + time, ChatFormatting.YELLOW),
                 overdue > 0 ? Compat.text("Overdue: " + Money.format(overdue) + ". Half of every sale goes to the bank", ChatFormatting.RED)
                     : gray("Have the money ready, or 10% interest is added"),
+                gray("Repay early in parts of any size: every " + Money.format(economy.installment(id))),
+                gray("in total gives you " + (economy.interval(id) == 1 ? "a day" : economy.interval(id) + " days") + " more until the next installment"),
                 gray("Paying everything today: " + Money.format(economy.payoff(id))),
                 gray("Your limit: " + Money.format(economy.limit(id)))));
 

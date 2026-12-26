@@ -189,7 +189,17 @@ public final class Economy {
     /** What the bank will take at the next installment that is not paid yet, together with everything overdue. */
     public long nextPayment(UUID player) {
         Loan loan = loans.get(player);
-        return loan == null ? 0 : Math.min(payoff(loan), loan.debt - Math.max(0, loan.planned - (paidAhead(loan) + 1) * loan.installment));
+        if (loan == null) {
+            return 0;
+        }
+        int ahead = paidAhead(loan);
+        return Math.min(payoff(loan, loan.left - ahead - 1), loan.debt - Math.max(0, loan.planned - (ahead + 1) * loan.installment));
+    }
+
+    /** The usual installment. Every time this much is repaid, in one or in many payments, the next one is an interval later. */
+    public long installment(UUID player) {
+        Loan loan = loans.get(player);
+        return loan == null ? 0 : loan.installment;
     }
 
     /** What it takes to be free of debt today. Installments that have not started yet cost nothing. */
@@ -199,7 +209,12 @@ public final class Economy {
     }
 
     private static long payoff(Loan loan) {
-        return Math.max(0, loan.debt - loan.interest * Math.max(0, loan.left - 1));
+        return payoff(loan, loan.left);
+    }
+
+    /** @param left installments that are not due yet */
+    private static long payoff(Loan loan, int left) {
+        return Math.max(0, loan.debt - loan.interest * Math.max(0, left - 1));
     }
 
     /** What a loan costs on top of what is borrowed. */

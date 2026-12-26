@@ -37,6 +37,7 @@ final class MachineMenu extends ButtonMenu {
     private static final int SWITCH = 51;
     private static final int BEFORE = 45;
     private static final int NEXT = 53;
+    private static final int EXPERIENCE = 53;
     private static final int PAGE = 36;
     private static final int[] STEPS = {-100_000, -10_000, -1000, -100, 0, 100, 1000, 10_000, 100_000};
 
@@ -123,6 +124,12 @@ final class MachineMenu extends ButtonMenu {
             }
         } else if (machine == Machine.SELLER && slot == MODE) {
             grid.choose(device, device.choice.equals("all") ? "" : "all");
+        } else if (machine == Machine.FURNACE && slot == EXPERIENCE) {
+            if (grid.collectExperience(device, player)) {
+                succeed(Compat.text("Experience collected", ChatFormatting.GREEN));
+            } else {
+                fail("No experience yet");
+            }
         } else if (slot == FILL && machine.isBattery()) {
             portable(true);
         } else if (slot == emptySlot()) {
@@ -165,6 +172,7 @@ final class MachineMenu extends ButtonMenu {
             return;
         }
         Compat.give(player, grid.take(device, names.get(index)));
+        grid.collectExperience(device, player);
         succeed(Compat.text("Taken", ChatFormatting.GREEN));
     }
 
@@ -205,6 +213,11 @@ final class MachineMenu extends ButtonMenu {
         slots.setItem(NAME, button(Items.NAME_TAG, Compat.text("Rename", ChatFormatting.AQUA), gray("Now called " + device.label())));
         if (machine.hasSwitch()) {
             slots.setItem(SWITCH, button(device.enabled ? Items.REDSTONE_TORCH : Items.LEVER, power(device), gray("Click to switch")));
+        }
+        if (machine == Machine.FURNACE) {
+            slots.setItem(EXPERIENCE, button(Items.EXPERIENCE_BOTTLE,
+                Compat.text(String.format(java.util.Locale.ROOT, "Experience: %,.1f", device.experience / 1000.0), ChatFormatting.GREEN),
+                gray("The same as in a furnace. Click to collect")));
         }
         if (listsMachines()) {
             drawMachines();

@@ -572,6 +572,23 @@ public final class PlayTest implements ClientModInitializer {
         long stored = device(battery).energy;
         check(stored > 0 && stored <= 200, "the battery fills with what is left, but has " + stored);
 
+        // 2 x 0.1 for the stone above, and 10 x 0.7 for iron: 7.2, and the rest is a chance for one more
+        put(9, new ItemStack(Items.RAW_IRON, 10));
+        openMachine(furnace);
+        click(54, 0, "PICKUP");
+        waitFor("ten smelted iron", 40, () -> device(furnace).experience >= 7000);
+        check(device(furnace).experience == 7200, "a furnace earns what the game's own does, but has " + device(furnace).experience);
+        pause(1100);
+        screenshot("furnace-experience");
+        int oldExperience = onServer(() -> player().totalExperience);
+        click(53, 0, "PICKUP");
+        close();
+        waitFor("the experience", 10, () -> onServer(() -> player().totalExperience) >= oldExperience + 7);
+        pause(1500);
+        int gained = onServer(() -> player().totalExperience) - oldExperience;
+        check(gained == 7 || gained == 8, "it is collected once, but gave " + gained);
+        check(device(furnace).experience == 0, "nothing is left to collect");
+
         // Without conduits, through a hub
         BlockPos far = place(Machine.LAMP, 2, 0, 7, 0);
         pause(1500);

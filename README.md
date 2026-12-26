@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.12.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.12.1.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.12.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.12.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.12.1.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.12.1.jar`
 
 ## Installation
 
@@ -184,7 +184,7 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 | Street Light | $1,500, ready-made | 3 E per second at night. 8 blocks high, with an arm over the street |
 | Double Street Light | $2,500, ready-made | 6 E per second at night, with an arm on both sides |
 | Park Light | $800, ready-made | 2 E per second at night. 5 blocks high, for paths and gardens |
-| Electric Furnace | $8,000 | 20 E per item, five times as fast as a furnace |
+| Electric Furnace | $8,000 | 20 E per item, five times as fast as a furnace, with the same experience. Collect it in its window |
 | Auto Miner | $40,000 | 20 E per second. Every 10 seconds it has a chance to find the ore you chose |
 | Auto Farm | $30,000 | 20 E per second. Sows, grows and harvests the 9x9 field around it |
 | Item Magnet | $30,000 | 3 E per second. Puts items within 8 blocks into the chests beside it |
@@ -320,7 +320,7 @@ Every Minecraft day brings three missions: an easy one, a hard one and a deadly 
 
 - **You choose how often you pay:** every Minecraft day (20 minutes), every 3 days, or every 7 days. **And how many times:** 3, 5, 7 or 10. The bank takes the installments from your balance on its own.
 - **Short loans cost little, long ones more:** 2%, plus 0.5% for every day the loan runs. For $10,000 that is $350 over 3 days, $950 over 15 days and $3,700 over 70 days.
-- **Repaying early saves money.** Installments that have not started yet cost nothing. Paying a whole installment ahead also gives you more time.
+- **Repaying early saves money.** Installments that have not started yet cost nothing. Paying a whole installment ahead also gives you more time. Only the total counts, not in how many parts you pay it.
 - **Loans repaid on time raise your limit** by half of the loan: $15,000, then $22,500, up to $100,000. Only installments whose day has come count, so repaying everything at once does not raise it.
 - **Heroes can borrow more.** Every finished [mission](#missions) adds $1,000, $2,000 or $3,000 to the limit, depending on its level, up to $400,000. A loan you already have does not change.
 - **If you die,** you can put off the next installment in `/loan`, once per loan.

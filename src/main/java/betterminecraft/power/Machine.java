@@ -62,7 +62,7 @@ public enum Machine {
         "Keeps its energy when you carry it elsewhere"),
     SELLER("grid_exporter", "Grid Exporter", 0, 2500, "gold_ingot 16, redstone_block 4", "Sells electricity for money", "The price is always the same"),
     FURNACE("electric_furnace", "Electric Furnace", 0, 8000, "furnace 1, iron_block 2, redstone_block 2",
-        "Smelts five times as fast as a furnace", Machine.SMELT_ENERGY + " E per item"),
+        "Smelts five times as fast as a furnace", "and gives the same experience", Machine.SMELT_ENERGY + " E per item"),
     MINER("auto_miner", "Auto Miner", 0, 40000, "diamond_block 2, iron_block 16, redstone_block 16, diamond_pickaxe 1",
         "Finds the ore of your choice while it has power", Machine.MINER_USE + " E per second, a chance every 10 seconds"),
     TELEPORTER("teleporter", "Teleporter", 500_000, 150000, "obsidian 64, ender_eye 16, diamond_block 8",
