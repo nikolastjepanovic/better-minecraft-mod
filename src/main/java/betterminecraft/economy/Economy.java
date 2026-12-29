@@ -62,6 +62,7 @@ public final class Economy {
     private final Map<UUID, Loan> loans = new HashMap<>();
     private final Map<UUID, Long> limits = new HashMap<>();
     private final Set<UUID> hiddenTimers = new HashSet<>();
+    private final Set<UUID> hiddenBoards = new HashSet<>();
     private final Map<UUID, Work> work = new HashMap<>();
     private long lastCollection = -1;
     private final Map<UUID, Long> balances = new HashMap<>();
@@ -265,6 +266,20 @@ public final class Economy {
             hiddenTimers.add(player);
         }
         dirty = true;
+    }
+
+    /** Whether the player wants to see the money at the right of the screen. */
+    public boolean isBoardShown(UUID player) {
+        return !hiddenBoards.contains(player);
+    }
+
+    /** Returns whether it is shown from now on. */
+    public boolean toggleBoard(UUID player) {
+        if (!hiddenBoards.remove(player)) {
+            hiddenBoards.add(player);
+        }
+        dirty = true;
+        return isBoardShown(player);
     }
 
     /** Ticks until the next installment that is not paid yet. */
@@ -560,6 +575,8 @@ public final class Economy {
                     work.put(UUID.fromString(key.substring("work.".length())), done);
                 } else if (key.startsWith("history.")) {
                     history.read(UUID.fromString(key.substring("history.".length())), value);
+                } else if (key.startsWith("hidden-board.")) {
+                    hiddenBoards.add(UUID.fromString(key.substring("hidden-board.".length())));
                 } else if (key.startsWith("hidden-timer.")) {
                     hiddenTimers.add(UUID.fromString(key.substring("hidden-timer.".length())));
                 } else if (key.startsWith("limit.")) {
@@ -586,6 +603,7 @@ public final class Economy {
         work.forEach((id, done) -> p.setProperty("work." + id, done.held + "@0@" + done.levels + "@" + done.finished + "@"));
         history.write().forEach((id, text) -> p.setProperty("history." + id, text));
         hiddenTimers.forEach(id -> p.setProperty("hidden-timer." + id, "true"));
+        hiddenBoards.forEach(id -> p.setProperty("hidden-board." + id, "true"));
         limits.forEach((id, cents) -> p.setProperty("limit." + id, Long.toString(cents)));
         Files.createDirectories(file.getParent());
         Path temp = file.resolveSibling(file.getFileName() + ".tmp");

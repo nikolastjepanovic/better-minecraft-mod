@@ -67,7 +67,7 @@ public final class PlayTest implements ClientModInitializer {
             try {
                 client = Minecraft.getInstance();
                 createWorld();
-                // Everything, or one part of it, so that several games can share the work: trade, power, newest, jobs, home, slots, buttons, travel or vehicles
+                // Everything, or one part of it, so that several games can share the work: trade, power, newest, jobs, home, slots, buttons, travel, vehicles, workers, house, windows or store
                 String part = System.getenv().getOrDefault("PLAYTEST_PART", "all");
                 boolean everything = part.equals("all");
                 if (everything || part.equals("trade")) {
@@ -122,6 +122,10 @@ public final class PlayTest implements ClientModInitializer {
                     tidy = true;
                     turbine();
                     tidy = false;
+                }
+                if (everything || part.equals("store")) {
+                    shopPages();
+                    sideBoard();
                 }
                 if (part.equals("designs")) { // only to look at
                     platform(60, -4, 4, -4, 4, Blocks.STONE);
@@ -190,6 +194,7 @@ public final class PlayTest implements ClientModInitializer {
         long price = PriceTable.get("minecraft:iron_ingot").buyCents;
         check(balance() == Economy.STARTING_BALANCE, "players start with $100");
         open("shop");
+        click(19, 0, "PICKUP");
         click(16, 0, "PICKUP");
         click(45, 0, "PICKUP");
         close();
@@ -446,7 +451,8 @@ public final class PlayTest implements ClientModInitializer {
         earn(2_000_000_00L);
         long before = balance();
         open("shop");
-        click(14, 0, "PICKUP");
+        click(21, 0, "PICKUP");
+        click(31, 0, "PICKUP");
         waitFor("the tools page", 10, () -> title().equals("Super Tools"));
         pause(1000);
         screenshot("tools");
@@ -552,7 +558,8 @@ public final class PlayTest implements ClientModInitializer {
         // Blueprint first, then materials
         long before = balance();
         open("shop");
-        click(28, 0, "PICKUP");
+        click(25, 0, "PICKUP");
+        click(19, 0, "PICKUP");
         waitFor("the electricity page", 10, () -> title().equals("Electricity"));
         click(18, 0, "PICKUP");
         check(balance() == before - Machine.GENERATOR.cents, "the blueprint costs its price");
@@ -1849,7 +1856,8 @@ public final class PlayTest implements ClientModInitializer {
         System.out.println("PLAYTEST potions: " + prices);
 
         open("shop");
-        click(13, 0, "PICKUP");
+        click(21, 0, "PICKUP");
+        click(29, 0, "PICKUP");
         waitFor("the potions", 5, () -> title().equals("Potions"));
         screenshot("potions");
         long before = balance();
@@ -1875,6 +1883,207 @@ public final class PlayTest implements ClientModInitializer {
         clear();
     }
 
+    // --- the pages of the shop, its search, and the board at the right
+
+    private void shopPages() throws Exception {
+        clear();
+        earn(20_000_000_00L);
+        open("shop");
+        pause(400);
+        screenshot("store-start");
+        for (int slot = 0; slot < 36; slot++) {
+            check(button(slot).getItem() == Goods.item("gray_stained_glass_pane") != java.util.List.of(19, 21, 23, 25).contains(slot), "only the four groups are above: " + slot);
+        }
+        int[] pages = {8, 6, 7, 7};
+        for (int group = 0; group < 4; group++) {
+            click(19 + 2 * group, 0, "PICKUP");
+            pause(300);
+            screenshot("store-group-" + group);
+            int found = 0;
+            for (int slot = 9; slot < 45; slot++) {
+                found += button(slot).getItem() == Goods.item("gray_stained_glass_pane") ? 0 : 1;
+            }
+            check(found == pages[group], "group " + group + " has " + found + " pages");
+            click(45, 0, "PICKUP");
+        }
+        // Into a page and back, one step at a time
+        click(19, 0, "PICKUP");
+        click(30, 0, "PICKUP");
+        check(name(0).length() > 0 && !name(45).isEmpty() && name(45).equals("Back to Blocks & Materials"), "back to the group");
+        click(45, 0, "PICKUP");
+        check(name(45).equals("Back to the shop") && name(4).equals("Blocks & Materials"), "the page of the group");
+        click(45, 0, "PICKUP");
+        click(25, 0, "PICKUP");
+        click(20, 0, "PICKUP");
+        waitFor("cables and batteries", 5, () -> title().equals("Electricity"));
+        click(45, 0, "PICKUP");
+        waitFor("the way back", 5, () -> title().equals("Shop"));
+        check(name(4).equals("Electricity"), "back to the electricity");
+        close();
+
+        // Everything that is for sale can be found
+        for (String[] each : new String[][] {{"solar", "Solar Panel"}, {"solar panels", "Solar Panel"}, {"Water Turbine", "Water Turbine"}, {"turbine", "Turbine"},
+                {"helicopter", "Helicopter"}, {"laser", "Laser Drill"}, {"red sofa", "Red Sofa"}, {"croatia", "Croatia"}, {"super axe", "Super Axe"},
+                {"handbook", "The Handbook"}, {"sticks", "Stick"}, {"iron ingot", "Iron Ingot"}, {"chestplate suit", "Chestplate"}, {"stove", "Stove"}}) {
+            open("search " + each[0]);
+            check(title().equals("Shop") && name(0).contains(each[1]), "/search " + each[0] + " finds " + each[1] + ", not " + name(0));
+            close();
+        }
+        open("shop solar");
+        pause(300);
+        screenshot("store-search");
+        long before = balance();
+        click(0, 1, "PICKUP");
+        check(balance() == before - Machine.SOLAR.cents, "the blueprint is bought from the search");
+        pause(300);
+        check(lore(0).contains("Right-click to build one for "), "and shows at once what it takes: " + lore(0));
+        screenshot("store-known");
+        long all = 0;
+        for (java.util.Map.Entry<String, Integer> e : Machine.SOLAR.materials.entrySet()) {
+            all += betterminecraft.economy.PriceTable.get("minecraft:" + e.getKey()).buyCents * e.getValue();
+        }
+        before = balance();
+        click(0, 0, "PICKUP");
+        check(balance() == before && count(null) == 0, "nothing without materials");
+        click(0, 1, "PICKUP");
+        check(balance() == before - all && count(null) == 1, "paid for all materials");
+        close();
+        clear();
+        onServer(() -> {
+            int slot = 9;
+            for (java.util.Map.Entry<String, Integer> e : Machine.SOLAR.materials.entrySet()) {
+                Compat.inventory(player()).setItem(slot++, new ItemStack(Goods.item(e.getKey()), e.getValue()));
+            }
+            return null;
+        });
+        open("shop solar");
+        before = balance();
+        click(0, 0, "PICKUP");
+        check(balance() == before && count(null) == 1 && onServer(() -> {
+            int things = 0;
+            for (int i = 0; i < 36; i++) {
+                things += Compat.inventory(player()).getItem(i).isEmpty() ? 0 : 1;
+            }
+            return things;
+        }) == 1, "a left-click takes the materials");
+        close();
+        clear();
+        open("shop red sofa");
+        before = balance();
+        click(0, 1, "PICKUP");
+        check(balance() == before && count(furnitureItem("red_sofa")) == 0, "a right-click, which sells other things, buys no sofa");
+        click(0, 0, "PICKUP");
+        check(balance() == before - 350_00 && count(furnitureItem("red_sofa")) == 1, "a left-click does");
+        close();
+        clear();
+    }
+
+    private String name(int slot) throws Exception {
+        return button(slot).getHoverName().getString();
+    }
+
+    private String lore(int slot) throws Exception {
+        return button(slot).get(net.minecraft.core.component.DataComponents.LORE).lines().stream().map(line -> line.getString()).collect(java.util.stream.Collectors.joining("|"));
+    }
+
+    private void sideBoard() throws Exception {
+        console("gamerule minecraft:advance_time false");
+        console("time set noon");
+        console("weather clear");
+        platform(60, -4, 6, -4, 4, Blocks.STONE);
+        place(Machine.SMALL_BATTERY, 2, 0, 0, 0);
+        place(Machine.SOLAR, 3, 0, 0, 0);
+        place(Machine.SOLAR, 1, 0, 0, 0);
+        waitFor("the panels on the board", 15, () -> onServer(() -> grid().made(player().getUUID()) > 0 && shown().size() == 3
+            && shown().get(1).equals(PowerItems.format(grid().made(player().getUUID())) + "/s")));
+        check(onServer(() -> shown().get(0).equals(betterminecraft.economy.Money.format(BetterMinecraftMod.economy(client.getSingleplayerServer()).balance(player().getUUID())))), "the money is on the board");
+        check(sidebar().equals("better-minecraft-mod"), "the player sees it");
+        check(onServer(() -> shown().get(2).equals("$0.00/s")), "nothing is sold yet");
+        long start = balance();
+        BlockPos exporter = place(Machine.SELLER, 2, 1, 0, 0);
+        pause(2200);
+        check(onServer(() -> shown().get(2).equals("$0.00/s") && grid().made(player().getUUID()) == 20), "the battery is filled first");
+        onServer(() -> {
+            device(lab.offset(2, 0, 0)).energy = Machine.SMALL_BATTERY.capacity;
+            return null;
+        });
+        BlockPos panel = lab.offset(3, 0, 0);
+        waitFor("a sale on the board", 15, () -> onServer(() -> grid().sold(player().getUUID()) == 20 && shown().get(2).equals("$0.84/s")));
+        waitFor("the money for it", 30, () -> balance() > start);
+        long first = balance(); // for less than ten seconds, as the battery was filled in the first ones
+        waitFor("the next money", 30, () -> balance() > first);
+        check(balance() - first == 10 * 84, "ten seconds bring what the board says: " + (balance() - first));
+        check(meters(exporter).equals("20 E/s\n$0.84/s|20 E/s\n$0.84/s|20 E/s\n$0.84/s|20 E/s\n$0.84/s"), "all sides say it: " + meters(exporter));
+        face(2.5, 0, 2.2, 180);
+        pause(800);
+        screenshot("meter");
+        onServer(() -> {
+            set(exporter.east(), Blocks.STONE.defaultBlockState());
+            return null;
+        });
+        pause(1500);
+        check(meters(exporter).split("\\|").length == 3, "not on a side that is covered");
+        onServer(() -> {
+            grid().stop();
+            return null;
+        });
+        check(meters(exporter).isEmpty(), "they are not saved with the world");
+        pause(1500);
+        check(meters(exporter).split("\\|").length == 3, "and come back");
+        openMachine(panel);
+        pause(700);
+        screenshot("earning-plant");
+        close();
+        openMachine(exporter);
+        pause(700);
+        screenshot("earning-exporter");
+        close();
+        screenshot("board");
+        earn(1_00);
+        pause(1000);
+        check(onServer(() -> shown().get(0).equals(betterminecraft.economy.Money.format(BetterMinecraftMod.economy(client.getSingleplayerServer()).balance(player().getUUID())))), "and it follows the money");
+        // A world with a sidebar of its own keeps it
+        console("scoreboard objectives add mine dummy");
+        console("scoreboard objectives setdisplay sidebar mine");
+        pause(1500);
+        check(sidebar().equals("mine"), "the world comes first: " + sidebar());
+        console("scoreboard objectives remove mine");
+        pause(1500);
+        check(sidebar().equals("better-minecraft-mod"), "and then it is back: " + sidebar());
+        command("board");
+        pause(1200);
+        check(sidebar().isEmpty(), "/board hides it");
+        command("board");
+        pause(1200);
+        check(sidebar().equals("better-minecraft-mod"), "and shows it again");
+        check(onServer(() -> client.getSingleplayerServer().getScoreboard().getObjectives().isEmpty()), "nothing of it is in the world");
+    }
+
+    /** What the screens of a Grid Exporter say. */
+    private String meters(BlockPos pos) throws Exception {
+        return onServer(() -> {
+            java.util.List<String> texts = new java.util.ArrayList<>();
+            for (net.minecraft.world.entity.Display.TextDisplay display : Compat.level(player()).getEntitiesOfClass(
+                    net.minecraft.world.entity.Display.TextDisplay.class, new net.minecraft.world.phys.AABB(pos).inflate(1))) {
+                java.lang.reflect.Method text = net.minecraft.world.entity.Display.TextDisplay.class.getDeclaredMethod("getText");
+                text.setAccessible(true);
+                texts.add(((net.minecraft.network.chat.Component) text.invoke(display)).getString());
+            }
+            return String.join("|", texts);
+        });
+    }
+
+    private java.util.List<String> shown() {
+        return BetterMinecraftMod.BOARD.shown(player());
+    }
+
+    private String sidebar() throws Exception {
+        return onClient(() -> {
+            net.minecraft.world.scores.Objective objective = client.level.getScoreboard().getDisplayObjective(net.minecraft.world.scores.DisplaySlot.SIDEBAR);
+            return objective == null ? "" : objective.getName();
+        });
+    }
+
     private void drone() throws Exception {
         onServer(() -> {
             lab = position().above(40);
@@ -1891,7 +2100,8 @@ public final class PlayTest implements ClientModInitializer {
         earn(100_000_00);
         long money = balance();
         open("shop");
-        click(33, 0, "PICKUP");
+        click(25, 0, "PICKUP");
+        click(24, 0, "PICKUP");
         waitFor("the electricity page", 5, () -> title().equals("Electricity"));
         click(20, 0, "PICKUP");
         close();
@@ -2196,7 +2406,8 @@ public final class PlayTest implements ClientModInitializer {
         earn(2_000_000_00L);
         long before = balance();
         open("shop");
-        click(31, 0, "PICKUP");
+        click(25, 0, "PICKUP");
+        click(22, 0, "PICKUP");
         waitFor("the electricity page", 10, () -> title().equals("Electricity"));
         click(19, 0, "PICKUP");
         click(20, 0, "PICKUP");
@@ -2406,7 +2617,8 @@ public final class PlayTest implements ClientModInitializer {
         earn(1_000_000_00L);
         long before = balance();
         open("shop");
-        click(33, 0, "PICKUP");
+        click(25, 0, "PICKUP");
+        click(24, 0, "PICKUP");
         waitFor("the electricity page", 10, () -> title().equals("Electricity"));
         click(18, 0, "PICKUP");
         click(19, 0, "PICKUP");
@@ -2703,7 +2915,8 @@ public final class PlayTest implements ClientModInitializer {
         long before = balance();
         open("shop");
         screenshot("shop-start");
-        click(15, 0, "PICKUP");
+        click(21, 0, "PICKUP");
+        click(33, 0, "PICKUP");
         waitFor("the page", 10, () -> title().equals("Extra Inventory"));
         click(20, 0, "PICKUP");
         check(balance() == before, "columns are bought in order");
@@ -3321,6 +3534,7 @@ public final class PlayTest implements ClientModInitializer {
         long before = balance();
         click(50, 0, "PICKUP");
         check(balance() == before - 1000_00 && count(Items.WRITTEN_BOOK) == 1, "the handbook is sold");
+        click(23, 0, "PICKUP");
         click(19, 0, "PICKUP");
         waitFor("the furniture store", 10, () -> title().equals("Furniture Store"));
         pause(500);
@@ -3349,7 +3563,8 @@ public final class PlayTest implements ClientModInitializer {
         close();
         // Every page of the electricity part
         open("shop");
-        click(28, 0, "PICKUP");
+        click(25, 0, "PICKUP");
+        click(19, 0, "PICKUP");
         for (int section = 0; section < 7; section++) {
             click(section, 0, "PICKUP");
             pause(400);

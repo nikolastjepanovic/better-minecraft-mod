@@ -49,7 +49,7 @@ final class JobsMenu extends ButtonMenu {
     @Override
     protected void handle(int slot, boolean left, boolean shift) {
         if (slot == BACK) {
-            open(() -> Screens.openShop(player, server, null));
+            open(() -> Screens.openShop(player, server, (String) null));
         } else if (slot == CURRENT && shift && !left && board.current(id) != null) {
             BetterMinecraftMod.MISSIONS.giveUp(player, board);
             status = gray("You gave up. It cost you nothing");

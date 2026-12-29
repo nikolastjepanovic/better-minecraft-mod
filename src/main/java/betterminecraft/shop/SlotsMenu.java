@@ -30,7 +30,7 @@ final class SlotsMenu extends ButtonMenu {
     @Override
     protected void handle(int slot, boolean left, boolean shift) {
         if (slot == BACK) {
-            open(() -> Screens.openShop(player, server, null));
+            open(() -> Screens.openShop(player, server, ShopMenu.Group.TOOLS));
         } else if (extra.columns() < ExtraSlots.COLUMNS && slot == PLACES[extra.columns()]) {
             long price = extra.price();
             if (economy.pay(player.getUUID(), price, "Extra Inventory, column " + (extra.columns() + 1), "chest")) {

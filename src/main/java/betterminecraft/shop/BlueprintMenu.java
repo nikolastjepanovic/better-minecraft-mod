@@ -6,6 +6,7 @@ import static betterminecraft.shop.Screens.gray;
 import betterminecraft.Compat;
 import betterminecraft.economy.Economy;
 import betterminecraft.economy.Money;
+import betterminecraft.economy.PriceTable;
 import betterminecraft.power.Drone;
 import betterminecraft.power.EnergyWeapon;
 import betterminecraft.power.Machine;
@@ -17,9 +18,11 @@ import betterminecraft.power.Surveyor;
 import betterminecraft.vehicle.ElectricVehicle;
 import betterminecraft.vehicle.Vehicles;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -64,8 +67,14 @@ final class BlueprintMenu extends ButtonMenu {
 
     private final PowerGrid grid;
     private Section section;
+    private interface Click {
+        void on(boolean left, boolean shift);
+    }
+
     /** What a click on a slot of this page does. */
-    private final Map<Integer, java.util.function.Consumer<Boolean>> actions = new LinkedHashMap<>();
+    private final Map<Integer, Click> actions = new LinkedHashMap<>();
+    /** The slots with machines that are built from materials or paid for. */
+    private final Set<Integer> blueprints = new HashSet<>();
     private int next;
 
     BlueprintMenu(int id, Inventory inventory, ServerPlayer player, MinecraftServer server, Economy economy, PowerGrid grid, Section section) {
@@ -78,23 +87,27 @@ final class BlueprintMenu extends ButtonMenu {
     @Override
     protected void handle(int slot, boolean left, boolean shift) {
         if (slot == BACK) {
-            open(() -> Screens.openShop(player, server, null));
+            open(() -> Screens.openShop(player, server, ShopMenu.Group.ELECTRICITY));
         } else if (slot >= 0 && slot < Section.values().length) {
             section = Section.values()[slot];
         } else if (slot == GUIDE) {
             buy(Handbook.create(), Handbook.CENTS);
         } else if (actions.containsKey(slot)) {
-            actions.get(slot).accept(shift);
+            actions.get(slot).on(left, shift);
         }
     }
 
-    private void choose(Machine machine, boolean shift) {
+    private void choose(Machine machine, boolean left, boolean shift) {
         if (!machine.needsBlueprint()) {
             ItemStack stack = PowerItems.create(machine, 0);
             stack.setCount(shift ? 16 : 1);
             buy(stack, machine.cents * stack.getCount());
         } else if (grid.hasBlueprint(player.getUUID(), machine)) {
-            build(machine);
+            if (left) {
+                build(machine);
+            } else {
+                buy(PowerItems.create(machine, 0), materialCents(machine));
+            }
         } else if (!economy.pay(player.getUUID(), machine.cents, "Blueprint: " + machine.title, "paper")) {
             fail("You need " + Money.format(machine.cents) + " for this");
         } else {
@@ -112,6 +125,11 @@ final class BlueprintMenu extends ButtonMenu {
             succeed(Compat.text("Bought for " + Money.format(cents), ChatFormatting.GREEN));
             Compat.give(player, stack);
         }
+    }
+
+    /** What the shop takes for all materials of one machine. */
+    static long materialCents(Machine machine) {
+        return machine.materials.entrySet().stream().mapToLong(e -> PriceTable.get("minecraft:" + e.getKey()).buyCents * e.getValue()).sum();
     }
 
     private void build(Machine machine) {
@@ -153,6 +171,16 @@ final class BlueprintMenu extends ButtonMenu {
         return count;
     }
 
+    /** Everything on this page, for the search of the shop. */
+    List<Catalog.Find> finds() {
+        List<Catalog.Find> finds = new ArrayList<>();
+        actions.forEach((slot, action) -> finds.add(new Catalog.Find(slots.getItem(slot).getHoverName().getString(), section.title, slots.getItem(slot), blueprints.contains(slot), (left, shift) -> {
+            action.on(left, shift);
+            return status;
+        })));
+        return finds;
+    }
+
     // --- drawing
 
     @Override
@@ -165,6 +193,7 @@ final class BlueprintMenu extends ButtonMenu {
             gray("Explains every machine: what it does and"), gray("how it has to be placed to work"),
             Compat.text("Price: " + Money.format(Handbook.CENTS), ChatFormatting.GOLD))));
         actions.clear();
+        blueprints.clear();
         next = FIRST;
         switch (section) {
             case PLANTS -> {
@@ -195,12 +224,12 @@ final class BlueprintMenu extends ButtonMenu {
                 weapon(EnergyWeapon.Kind.STUNNER, "Freezes what you look at for five seconds");
                 ItemStack arrows = Compat.electricArrows(16);
                 add(Compat.icon(arrows, Compat.text("16 Electric Arrows", ChatFormatting.GREEN), List.of(gray("Stun what they hit for five seconds"),
-                    gray("For any bow or crossbow"), price(16 * Machine.ELECTRIC_ARROW_CENTS))), shift -> buy(Compat.electricArrows(16), 16 * Machine.ELECTRIC_ARROW_CENTS));
+                    gray("For any bow or crossbow"), price(16 * Machine.ELECTRIC_ARROW_CENTS))), (left, shift) -> buy(Compat.electricArrows(16), 16 * Machine.ELECTRIC_ARROW_CENTS));
             }
             case VEHICLES -> {
                 for (ElectricVehicle.Kind kind : new ElectricVehicle.Kind[] {ElectricVehicle.Kind.HELICOPTER, ElectricVehicle.Kind.BOAT}) {
                     add(vehicle(kind, kind == ElectricVehicle.Kind.BOAT ? "Twice as fast as other boats, for two" : "Flies with a pilot and a passenger"),
-                        shift -> buy(Vehicles.create(kind, 0), kind.cents));
+                        (left, shift) -> buy(Vehicles.create(kind, 0), kind.cents));
                 }
                 sell(PowerItems.createDrone(0), Drone.CENTS, 1, gray("Right-click to fly as the drone, while your"), gray("body stays behind with the controller"),
                     gray("Holds " + PowerItems.format(Drone.CAPACITY) + ", enough for " + Drone.CAPACITY / Drone.USE / 60 + " minutes"),
@@ -225,14 +254,17 @@ final class BlueprintMenu extends ButtonMenu {
         next = (next / 9 + 2) * 9;
     }
 
-    private void add(ItemStack shown, java.util.function.Consumer<Boolean> click) {
+    private void add(ItemStack shown, Click click) {
         slots.setItem(next, shown);
         actions.put(next++, click);
     }
 
     private void offer(Machine... machines) {
         for (Machine machine : machines) {
-            add(offer(machine), shift -> choose(machine, shift));
+            if (machine.needsBlueprint()) {
+                blueprints.add(next);
+            }
+            add(offer(machine), (left, shift) -> choose(machine, left, shift));
         }
     }
 
@@ -247,7 +279,7 @@ final class BlueprintMenu extends ButtonMenu {
         if (many > 1) {
             lore.add(Compat.text("Shift-click: buy " + many, ChatFormatting.DARK_GRAY));
         }
-        add(Compat.icon(stack.copy(), null, lore), shift -> buy(stack.copyWithCount(shift ? many : 1), cents * (shift ? many : 1)));
+        add(Compat.icon(stack.copy(), null, lore), (left, shift) -> buy(stack.copyWithCount(shift ? many : 1), cents * (shift ? many : 1)));
     }
 
     private void weapon(EnergyWeapon.Kind kind, String what) {
@@ -273,7 +305,7 @@ final class BlueprintMenu extends ButtonMenu {
             lore.add(Compat.text("Shift-click: buy 16", ChatFormatting.DARK_GRAY));
         } else {
             boolean known = grid.hasBlueprint(player.getUUID(), machine);
-            lore.add(known ? Compat.text("Click to build one from:", ChatFormatting.GREEN)
+            lore.add(known ? Compat.text("Left-click to build one from:", ChatFormatting.GREEN)
                 : Compat.text("Blueprint: " + Money.format(machine.cents), ChatFormatting.GOLD));
             if (!known) {
                 lore.add(gray("Then each one takes:"));
@@ -284,6 +316,8 @@ final class BlueprintMenu extends ButtonMenu {
                 lore.add(Compat.join(Compat.text(owned + "/" + count + " ", owned >= count ? ChatFormatting.GREEN : ChatFormatting.RED),
                     new ItemStack(item).getHoverName()));
             });
+            String all = Money.format(materialCents(machine)) + " for all of it";
+            lore.add(Compat.text(known ? "Right-click to build one for " + all : "or " + all, ChatFormatting.GOLD));
         }
         return Compat.icon(PowerItems.create(machine, 0), null, lore);
     }

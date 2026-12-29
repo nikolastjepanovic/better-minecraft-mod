@@ -58,7 +58,7 @@ final class HistoryMenu extends ButtonMenu {
     @Override
     protected void handle(int slot, boolean left, boolean shift) {
         if (slot == BACK) {
-            open(() -> Screens.openShop(player, server, null));
+            open(() -> Screens.openShop(player, server, (String) null));
         } else if (slot == FILTER) {
             filter = Filter.values()[(filter.ordinal() + 1) % Filter.values().length];
             page = 0;

@@ -32,13 +32,20 @@ public final class Screens {
 
     /** @param query words to search for, or null for the start page */
     public static void openShop(ServerPlayer player, MinecraftServer server, String query) throws IOException {
-        if (query != null && PotionMenu.isFor(server, query)) {
+        Economy economy = BetterMinecraftMod.economy(server);
+        if (query != null && PotionMenu.isFor(server, query) && !new ShopMenu(0, Compat.inventory(player), player, server, economy, query, null).hasOthers()) {
             openPotions(player, server, query);
             return;
         }
+        player.openMenu(new SimpleMenuProvider(
+            (id, inventory, p) -> new ShopMenu(id, inventory, player, server, economy, query, null), Compat.text("Shop")));
+    }
+
+    /** The page of one group, on which the way back from its windows ends. */
+    static void openShop(ServerPlayer player, MinecraftServer server, ShopMenu.Group group) throws IOException {
         Economy economy = BetterMinecraftMod.economy(server);
         player.openMenu(new SimpleMenuProvider(
-            (id, inventory, p) -> new ShopMenu(id, inventory, player, server, economy, query), Compat.text("Shop")));
+            (id, inventory, p) -> new ShopMenu(id, inventory, player, server, economy, null, group), Compat.text("Shop")));
     }
 
     /** @param query words to search for, or an empty text for all potions */

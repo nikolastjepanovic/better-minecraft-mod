@@ -73,7 +73,7 @@ final class SellMenu extends ChestMenu {
     private void press(int slot, boolean pressed) {
         if (pressed && slot == SHOP) {
             try {
-                Screens.openShop(player, server, null);
+                Screens.openShop(player, server, (String) null);
             } catch (IOException e) {
                 BetterMinecraftMod.LOGGER.error("Could not open the shop", e);
             }

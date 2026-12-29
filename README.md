@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.13.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.13.1.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.13.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.13.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.13.1.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.13.1.jar`
 
 ## Installation
 
@@ -90,7 +90,7 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 
 1. Mine, chop and hunt as always. Type `/sell` and Shift-click what you do not need.
 2. Type `/shop` to buy blocks, food and tools with the money.
-3. Save $5,000 for a Fuel Generator and a Grid Exporter in the **Electricity** row. The Handbook ($1,000) explains how every machine has to be placed. Feed it with coal you mined, and it earns money for you.
+3. Save $5,000 for a Fuel Generator and a Grid Exporter on the **Electricity** page. The Handbook ($1,000) explains how every machine has to be placed. Feed it with coal you mined, and it earns money for you.
 4. Choose two careers in `/jobs`. From then on you are also paid for the work itself, for example for every ore you mine.
 5. From there on it is up to you: super tools, automatic mines and farms, a reactor, or a suit that flies.
 
@@ -98,8 +98,8 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 
 | Command | What it does |
 | --- | --- |
-| `/shop` | Opens the shop. Every row has one subject |
-| `/shop <words>` | Searches, for example `/shop oak stairs` |
+| `/shop` | Opens the shop with its four groups |
+| `/shop <words>` or `/search <words>` | Finds everything that is for sale, for example `/search solar` or `/shop oak stairs` |
 | `/sell` | Opens a window to sell many items at once |
 | `/sell hand` | Sells the stack you are holding |
 | `/upgrade` | Buys enchantments for the item you are holding, beyond the normal maximum |
@@ -111,6 +111,7 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 | `/loan borrow <amount> <installments> <days>` | Borrows without the window, for example `/loan borrow 5000 10 7` for ten weekly installments. Without the last numbers it is 5 installments, one every 3 days |
 | `/loan repay <amount>` | Repays without the window. `/loan repay all` repays everything |
 | `/balance` or `/bal` | Shows your money and your debt |
+| `/board` | Hides or shows the board at the right of the screen, with your money, what your power plants make and what selling it earns per second |
 | `/history` | Shows what you earned and spent, and when |
 | `/stocks` | Opens the stock exchange |
 | `/sethome <name>`, `/delhome <name>` | Makes the place where you stand a home, or gives one up |
@@ -157,7 +158,7 @@ For comparison: a player who sells the harvest of five good farms every Minecraf
 
 ![The electricity page of the shop](docs/machines.png)
 
-Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then on build that machine there from your own materials. Nothing electric can be made in a crafting table. Energy is measured in E.
+Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then on you build that machine there: a left-click takes your own materials, a right-click pays the shop for all of them. Nothing electric can be made in a crafting table. Energy is measured in E.
 
 | Produces | Blueprint | |
 | --- | --- | --- |
@@ -255,13 +256,17 @@ Both are ready to use and only sold on the electricity page. Right-click the gro
 
 A good start is one generator and a Grid Exporter, which pay for themselves in about 5 hours if you mine the coal. Four solar panels need about 9 hours, an Auto Miner about 16 and an Auto Farm about 20. A reactor costs the most and earns by far the most: it pays for itself in about 4 hours.
 
+A Grid Exporter shows on its sides what it sells at this moment, and the board at the right adds it all up:
+
+![A Grid Exporter with its screen, and the board](docs/exporter.png)
+
 ## Furniture and flags
 
 ![A kitchen](docs/kitchen.png)
 
 ![Flags in the wind](docs/flags.png)
 
-The pink row of `/shop` is a furniture store.
+**Home & Decoration** in `/shop` is a furniture store.
 
 | | |
 | --- | --- |

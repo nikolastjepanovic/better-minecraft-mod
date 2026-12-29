@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.13.1
+
+- **The search of the shop finds everything:** machines, vehicles, the suit, furniture, paintings, flags and super tools too, and you buy them right there. `/search <words>` does the same as `/shop <words>`
+- **Machines without collecting materials:** when you have the blueprint, a right-click pays the shop for all materials and builds the machine at once. A left-click takes your own materials as before
+- **A clearer start page:** `/shop` shows four groups, Blocks & Materials, Tools & Equipment, Home & Decoration, and Electricity. Their pages are inside
+- **A board at the right of the screen** shows your money, what your power plants make, and how many dollars a second you get for it. `/board` hides it
+- **Screens on the Grid Exporter** show what it sells at this moment, in E and in dollars
+- **The window of a power plant or Grid Exporter** says how many dollars a second the electricity earns
+
 ## 1.13.0
 
 - **The shop is sorted anew.** Every row of `/shop` has one subject: blocks and materials, tools and equipment, home and decoration, electricity, and today's demand. Electricity has seven pages, from power plants to the suit

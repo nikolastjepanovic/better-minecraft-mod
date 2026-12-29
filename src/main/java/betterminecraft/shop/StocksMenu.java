@@ -74,7 +74,7 @@ public final class StocksMenu extends ButtonMenu {
         Company[] all = Company.values();
         if (company == null) {
             if (slot == BACK) {
-                open(() -> Screens.openShop(player, server, null));
+                open(() -> Screens.openShop(player, server, (String) null));
             } else if (slot >= FIRST_COMPANY && slot < FIRST_COMPANY + all.length) {
                 company = all[slot - FIRST_COMPANY];
                 status = gray(company.about);

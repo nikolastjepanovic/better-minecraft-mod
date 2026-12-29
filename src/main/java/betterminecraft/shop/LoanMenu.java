@@ -42,7 +42,7 @@ final class LoanMenu extends ButtonMenu {
     @Override
     protected void handle(int slot, boolean left, boolean shift) {
         if (slot == BACK) {
-            open(() -> Screens.openShop(player, server, null));
+            open(() -> Screens.openShop(player, server, (String) null));
         } else if (slot == TIMER && economy.debt(id) > 0) {
             economy.switchTimer(id);
             succeed(gray(economy.isTimerShown(id) ? "The countdown is at the top of your screen" : "The countdown is hidden"));

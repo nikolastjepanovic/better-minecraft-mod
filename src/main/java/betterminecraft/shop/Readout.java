@@ -1,6 +1,7 @@
 package betterminecraft.shop;
 
 import betterminecraft.Compat;
+import betterminecraft.economy.Money;
 import betterminecraft.power.Device;
 import betterminecraft.power.Machine;
 import betterminecraft.power.PowerGrid;
@@ -57,15 +58,25 @@ public final class Readout {
             boolean makes = machine.isPlant() || all.made > 0;
             String does = machine == Machine.SELLER ? "sells " : makes ? "makes " : "uses ";
             if (!alone) {
-                lines.add("gTogether: " + does + energy(makes ? all.made : all.used) + " per second");
+                lines.add("gTogether: " + does + energy(makes ? all.made : all.used) + " per second" + earned(machine, all.used));
             }
-            lines.add((alone ? "g" : "w") + "This one: " + does + energy(makes ? device.made : device.spent) + " per second");
+            lines.add((alone ? "g" : "w") + "This one: " + does + energy(makes ? device.made : device.spent) + " per second" + earned(machine, device.spent));
+            if (machine.isPlant()) {
+                Device.Group sellers = device.network.groups.get(Machine.SELLER);
+                lines.add(sellers == null ? "wNot sold: a Grid Exporter earns money with it"
+                    : sellers.used == 0 && device.network.stored < device.network.capacity ? "wFills the batteries first, then it is sold"
+                    : "yThis network earns " + Money.format(PowerGrid.saleCents(sellers.used)) + " per second");
+            }
         }
         String state = PowerGrid.state(device);
         if (!state.isEmpty()) {
             lines.add(state);
         }
         return lines;
+    }
+
+    private static String earned(Machine machine, long energy) {
+        return machine == Machine.SELLER ? " for " + Money.format(PowerGrid.saleCents(energy)) : "";
     }
 
     /** For the description of the icon. */

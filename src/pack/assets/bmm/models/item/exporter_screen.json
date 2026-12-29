@@ -1,0 +1,68 @@
+{
+  "textures": {
+    "all": "bmm:item/exporter_screen",
+    "particle": "bmm:item/exporter_screen"
+  },
+  "elements": [
+    {
+      "from": [
+        4,
+        9,
+        -0.12
+      ],
+      "to": [
+        12,
+        12,
+        0
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "texture": "#all",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        },
+        "east": {
+          "texture": "#all",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        },
+        "west": {
+          "texture": "#all",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        },
+        "up": {
+          "texture": "#all",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        },
+        "down": {
+          "texture": "#all",
+          "uv": [
+            0,
+            0,
+            16,
+            6
+          ]
+        }
+      }
+    }
+  ]
+}

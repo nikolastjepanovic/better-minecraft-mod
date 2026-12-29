@@ -58,7 +58,7 @@ final class PotionMenu extends ButtonMenu {
     protected void handle(int slot, boolean left, boolean shift) {
         List<Potions.Offer> shown = shown();
         if (slot == BACK) {
-            open(() -> Screens.openShop(player, server, null));
+            open(() -> Screens.openShop(player, server, ShopMenu.Group.TOOLS));
         } else if (slot == PREVIOUS && page > 0) {
             page--;
         } else if (slot == NEXT && (page + 1) * PAGE_SIZE < shown.size()) {

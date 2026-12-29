@@ -8,10 +8,10 @@ import betterminecraft.tools.SuperTool;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.world.item.Item;
@@ -70,22 +70,18 @@ public final class Goods {
 
     /** Items whose id contains every word of the query, best matches first. */
     static List<Item> search(String query) {
-        String[] words = query.trim().toLowerCase(Locale.ROOT).split("[\\s_]+");
-        String exact = String.join("_", words);
         List<Item> found = new ArrayList<>();
         for (Item item : Compat.items()) {
-            Price price = PRICES.get(item);
-            if (price != null && Arrays.stream(words).allMatch(price.item::contains)) {
+            if (PRICES.containsKey(item) && rank(item, query) >= 0) {
                 found.add(item);
             }
         }
-        found.sort((a, b) -> Integer.compare(rank(a, exact), rank(b, exact)));
+        found.sort(Comparator.comparingInt(item -> rank(item, query)));
         return found;
     }
 
-    private static int rank(Item item, String query) {
-        String name = PRICES.get(item).item;
-        return name.equals(query) ? 0 : name.startsWith(query) ? 1 : 2;
+    static int rank(Item item, String query) {
+        return Catalog.rank(PRICES.get(item).item, "", query);
     }
 
     static boolean canSell(ItemStack stack) {

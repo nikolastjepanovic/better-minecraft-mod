@@ -42,7 +42,7 @@ final class HomesMenu extends ButtonMenu {
         int index = slot - FIRST;
         List<String> names = names();
         if (slot == BACK) {
-            open(() -> Screens.openShop(player, server, null));
+            open(() -> Screens.openShop(player, server, (String) null));
         } else if (slot == DEATH) {
             leave(BetterMinecraftMod.TRAVEL.back(player, economy, homes));
         } else if (index >= 0 && index < names.size()) {

@@ -4,12 +4,15 @@ import betterminecraft.Compat;
 import betterminecraft.mixin.BlockDisplayAccess;
 import betterminecraft.mixin.DisplayAccess;
 import betterminecraft.mixin.ItemDisplayAccess;
+import betterminecraft.mixin.TextDisplayAccess;
 import com.mojang.math.Transformation;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Brightness;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -61,6 +64,20 @@ final class Shape {
         ((DisplayAccess) shape.entity).betterMinecraftMod$moveDuration(moveTicks);
         level.addFreshEntity(shape.entity);
         return shape;
+    }
+
+    /** A text without a background, which stands on this place. @param degrees 0 to be read from the south */
+    static Shape text(ServerLevel level, BlockPos machine, Component text, Vec3 at, float degrees, float size) {
+        Shape shape = add(level, machine, "text_display", at);
+        ((TextDisplayAccess) shape.entity).betterMinecraftMod$background(0);
+        shape.show(text);
+        shape.turn(degrees, size, 0);
+        level.addFreshEntity(shape.entity);
+        return shape;
+    }
+
+    void show(Component text) {
+        ((TextDisplayAccess) entity).betterMinecraftMod$show(text);
     }
 
     /** The edges of a box, as beams. */
@@ -118,7 +135,11 @@ final class Shape {
     }
 
     void turn(float degrees, float size) {
-        change(new Transformation(new Vector3f(), new Quaternionf().rotationY((float) Math.toRadians(degrees)), new Vector3f(size), new Quaternionf()), 5);
+        turn(degrees, size, 5);
+    }
+
+    void turn(float degrees, float size, int ticks) {
+        change(new Transformation(new Vector3f(), new Quaternionf().rotationY((float) Math.toRadians(degrees)), new Vector3f(size), new Quaternionf()), ticks);
     }
 
     private void change(Transformation transformation, int ticks) {
@@ -134,8 +155,13 @@ final class Shape {
 
     /** Takes away what a machine has shown, also before the world was opened the last time. */
     static void clear(ServerLevel level, BlockPos machine, AABB around) {
+        clear(level, machine, around, List.of());
+    }
+
+    /** @param kept what stays */
+    static void clear(ServerLevel level, BlockPos machine, AABB around, Collection<Shape> kept) {
         for (Display display : level.getEntitiesOfClass(Display.class, around)) {
-            if (display.entityTags().contains(tag(machine))) {
+            if (display.entityTags().contains(tag(machine)) && kept.stream().noneMatch(shape -> shape.entity == display)) {
                 display.discard();
             }
         }

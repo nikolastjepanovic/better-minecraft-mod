@@ -10,6 +10,7 @@ import betterminecraft.power.Drone;
 import betterminecraft.power.PowerGrid;
 import betterminecraft.power.Surveyor;
 import betterminecraft.power.Suit;
+import betterminecraft.shop.Board;
 import betterminecraft.shop.LoanTimer;
 import betterminecraft.travel.Homes;
 import betterminecraft.travel.Travel;
@@ -40,6 +41,7 @@ public final class BetterMinecraftMod {
     private static Homes homes;
     private static final Suit SUIT = new Suit();
     public static final LoanTimer LOAN_TIMER = new LoanTimer();
+    public static final Board BOARD = new Board();
     public static final Work WORK = new Work();
     public static final Missions MISSIONS = new Missions();
     public static final Travel TRAVEL = new Travel();
@@ -159,6 +161,7 @@ public final class BetterMinecraftMod {
             }
         }
         LOAN_TIMER.tick(current, economy);
+        BOARD.tick(current, economy, power(current));
         if (careers(current) != null) {
             WORK.tick(current, careers);
         }

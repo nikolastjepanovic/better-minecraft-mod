@@ -36,7 +36,7 @@ public final class ShopCommands {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(literal("shop")
             .executes(c -> run(c, (source, player, economy) -> {
-                Screens.openShop(player, source.getServer(), null);
+                Screens.openShop(player, source.getServer(), (String) null);
                 return 1;
             }))
             .then(argument("item", Compat.restOfLine())
@@ -44,6 +44,11 @@ public final class ShopCommands {
                     Screens.openShop(player, source.getServer(), c.getArgument("item", String.class));
                     return 1;
                 }))));
+        dispatcher.register(literal("search").then(argument("item", Compat.restOfLine())
+            .executes(c -> run(c, (source, player, economy) -> {
+                Screens.openShop(player, source.getServer(), c.getArgument("item", String.class));
+                return 1;
+            }))));
         dispatcher.register(literal("sell")
             .executes(c -> run(c, (source, player, economy) -> {
                 Screens.openSell(player, source.getServer());
@@ -101,6 +106,11 @@ public final class ShopCommands {
         dispatcher.register(literal("repair").executes(c -> run(c, ShopCommands::repair)));
         dispatcher.register(literal("teleporter").then(argument("x z", Compat.restOfLine())
             .executes(c -> run(c, (source, player, economy) -> teleport(source, player, c.getArgument("x z", String.class))))));
+        dispatcher.register(literal("board").executes(c -> run(c, (source, player, economy) -> {
+            boolean shown = economy.toggleBoard(player.getUUID());
+            Compat.reply(source, Compat.text(shown ? "The board is at the right of your screen" : "The board is hidden. /board shows it again", ChatFormatting.GREEN));
+            return shown ? 1 : 0;
+        })));
         for (String name : new String[] {"balance", "bal"}) {
             dispatcher.register(literal(name).executes(c -> run(c, (source, player, economy) -> {
                 Compat.reply(source, Screens.balance(economy, player));

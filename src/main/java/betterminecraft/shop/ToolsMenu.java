@@ -7,7 +7,9 @@ import betterminecraft.Compat;
 import betterminecraft.economy.Economy;
 import betterminecraft.economy.Money;
 import betterminecraft.tools.SuperTool;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.MinecraftServer;
@@ -37,10 +39,20 @@ final class ToolsMenu extends ButtonMenu {
     @Override
     protected void handle(int slot, boolean left, boolean shift) {
         if (slot == BACK) {
-            open(() -> Screens.openShop(player, server, null));
+            open(() -> Screens.openShop(player, server, ShopMenu.Group.TOOLS));
         } else if (offers.containsKey(slot)) {
             buy(offers.get(slot));
         }
+    }
+
+    /** Everything on this page, for the search of the shop. */
+    List<Catalog.Find> finds() {
+        List<Catalog.Find> finds = new ArrayList<>();
+        offers.forEach((slot, tool) -> finds.add(new Catalog.Find(slots.getItem(slot).getHoverName().getString(), "Super Tools", slots.getItem(slot), false, (left, shift) -> {
+            buy(tool);
+            return status;
+        })));
+        return finds;
     }
 
     private void buy(SuperTool tool) {

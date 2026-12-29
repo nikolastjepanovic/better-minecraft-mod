@@ -95,6 +95,33 @@ public final class PowerGrid {
         return in(level).values();
     }
 
+    /** What all power plants of a player made in the last second, in every dimension. Nobody is there to run what is not loaded. */
+    public long made(UUID player) {
+        long made = 0;
+        for (Map<BlockPos, Device> level : devices.values()) {
+            for (Device device : level.values()) {
+                made += device.network != null && device.owner.equals(player) ? device.made : 0;
+            }
+        }
+        return made;
+    }
+
+    /** The energy that all Grid Exporters of a player took to sell in the last second. */
+    public long sold(UUID player) {
+        long sold = 0;
+        for (Map<BlockPos, Device> level : devices.values()) {
+            for (Device device : level.values()) {
+                sold += device.network != null && device.machine == Machine.SELLER && device.owner.equals(player) ? device.spent : 0;
+            }
+        }
+        return sold;
+    }
+
+    /** What a Grid Exporter gets for so much energy, in cents. */
+    public static long saleCents(long energy) {
+        return Math.round(ENERGY.buyCents * Economy.SOLD_SHARE * energy);
+    }
+
     private Map<BlockPos, Device> in(Level level) {
         return devices.getOrDefault(Compat.dimension(level), Collections.emptyMap());
     }
@@ -245,10 +272,13 @@ public final class PowerGrid {
             run(server, economy, network, links);
         }
         workers.clear();
-        running.stream().filter(device -> device.machine.isWorker()).forEach(workers::add);
+        running.stream().filter(device -> device.machine.isWorker() || device.machine == Machine.SELLER).forEach(workers::add);
         guard.watch(running);
         for (Device device : running) { // last, because a link works for machines of other networks
             BlockState state = device.level.getBlockState(device.pos);
+            if (device.machine == Machine.SELLER) {
+                Meter.update((ServerLevel) device.level, device);
+            }
             if (device.machine == Machine.CONDUIT) { // it shines a little longer, so that it does not flicker
                 device.flow = device.network != null && device.network.flows() ? FLOW_SECONDS : Math.max(0, device.flow - 1);
                 if (state.getBlock() == PowerItems.block(Machine.CONDUIT) && state.getValue(PowerBlock.LIT) != device.flow > 0) {

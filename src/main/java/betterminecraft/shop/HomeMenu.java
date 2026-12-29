@@ -145,7 +145,7 @@ final class HomeMenu extends ButtonMenu {
         } else if (slot == BACK && within != null) {
             show(tab);
         } else if (slot == BACK) {
-            open(() -> Screens.openShop(player, server, null));
+            open(() -> Screens.openShop(player, server, ShopMenu.Group.HOME));
         } else if (slot == PREVIOUS && page > 0) {
             page--;
         } else if (slot == NEXT && (page + 1) * PAGE < offers.size()) {
@@ -159,13 +159,28 @@ final class HomeMenu extends ButtonMenu {
                     offers = offer.inside.get();
                     page = 0;
                 } else {
-                    buy(offer, shift && offer.stack.getMaxStackSize() > 1 ? MANY : 1);
+                    buy(offer, shift);
                 }
             }
         }
     }
 
-    private void buy(Offer offer, int count) {
+    /** Everything on this page, in every color and wood, for the search of the shop. */
+    List<Catalog.Find> finds() {
+        List<Catalog.Find> finds = new ArrayList<>();
+        for (Offer shown : offers) {
+            for (Offer offer : shown.inside == null ? List.of(shown) : shown.inside.get()) {
+                finds.add(new Catalog.Find(title(offer), tab.title, icon(offer), false, (left, shift) -> {
+                    buy(offer, shift);
+                    return status;
+                }));
+            }
+        }
+        return finds;
+    }
+
+    private void buy(Offer offer, boolean many) {
+        int count = many && offer.stack.getMaxStackSize() > 1 ? MANY : 1;
         if (Compat.inventory(player).getFreeSlot() < 0) {
             fail("Not enough room in your inventory");
         } else if (!economy.pay(player.getUUID(), offer.cents * count, count, "Bought # x " + title(offer), icon())) {
@@ -196,6 +211,17 @@ final class HomeMenu extends ButtonMenu {
         return offers.size() <= 9 ? FIRST + 9 + (9 - offers.size()) / 2 : FIRST;
     }
 
+    private static ItemStack icon(Offer offer) {
+        List<Component> lore = new ArrayList<>(offer.lore);
+        if (offer.cents > 0) {
+            lore.add(Compat.text("Price: " + Money.format(offer.cents), ChatFormatting.GOLD));
+        }
+        if (offer.inside == null && offer.stack.getMaxStackSize() > 1) {
+            lore.add(Compat.text("Shift-click: buy " + MANY, ChatFormatting.DARK_GRAY));
+        }
+        return Compat.icon(offer.stack.copy(), offer.name, lore);
+    }
+
     @Override
     protected void draw() {
         for (Tab each : Tab.values()) {
@@ -203,15 +229,7 @@ final class HomeMenu extends ButtonMenu {
             slots.setItem(each.ordinal(), each == tab ? Compat.glowing(icon) : icon);
         }
         for (int i = 0; i < PAGE && page * PAGE + i < offers.size(); i++) {
-            Offer offer = offers.get(page * PAGE + i);
-            List<Component> lore = new ArrayList<>(offer.lore);
-            if (offer.cents > 0) {
-                lore.add(Compat.text("Price: " + Money.format(offer.cents), ChatFormatting.GOLD));
-            }
-            if (offer.inside == null && offer.stack.getMaxStackSize() > 1) {
-                lore.add(Compat.text("Shift-click: buy " + MANY, ChatFormatting.DARK_GRAY));
-            }
-            slots.setItem(first() + i, Compat.icon(offer.stack.copy(), offer.name, lore));
+            slots.setItem(first() + i, icon(offers.get(page * PAGE + i)));
         }
         slots.setItem(BACK, button(Items.OAK_DOOR, Compat.text(within == null ? "Back to the shop" : "Back to " + tab.title, ChatFormatting.AQUA)));
         if (page > 0) {

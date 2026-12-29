@@ -27,7 +27,7 @@ Diagonal does not count:
 |.G...
 |..M..   
 ## Blueprints
-Most machines are not sold ready to use. First you buy the blueprint, once and for ever. Then every machine is built from materials you carry: click it again on its page.
+Most machines are not sold ready to use. First you buy the blueprint, once and for ever. Then a left-click builds one from materials you carry, and a right-click pays the shop for all of them.
 
 The number in front of each material shows how many you have.
 ## The window
@@ -494,7 +494,7 @@ Leave your body in a safe place: the first hit ends the flight.
 
 # Your home
 ## Furniture
-The shop has a furniture store: click a room in the pink row.
+The shop has a furniture store: click Home & Decoration in /shop.
 
 Living room: sofas join beside each other and around corners. Sit down with a right-click. A curtain opens and closes as a whole.
 
@@ -542,7 +542,9 @@ What you lost waits there for you, even in lava.
 ## Buying and selling
 /shop opens the shop, and
 /shop oak stairs
-searches in it. /sell sells many things at once.
+searches in it, for machines and furniture too. /sell sells many things at once.
+
+/board hides or shows the board at the right with your money and what your electricity earns.
 
 Selling pays 35% of the price. Goods in demand pay 50% more, and they change every day.
 ## Jobs

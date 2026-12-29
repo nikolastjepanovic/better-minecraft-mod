@@ -50,7 +50,7 @@ final class UpgradeMenu extends ButtonMenu {
     @Override
     protected void handle(int slot, boolean left, boolean shift) {
         if (slot == SHOP) {
-            open(() -> Screens.openShop(player, server, null));
+            open(() -> Screens.openShop(player, server, (String) null));
         } else if (!stillThere()) {
             fail("The item is gone");
         } else if (slot == REPAIR && SuperTool.of(item) != null) {

@@ -393,10 +393,14 @@ class EconomyTest {
         economy.died(PLAYER);
         assertTrue(economy.isTimerShown(PLAYER));
         economy.switchTimer(PLAYER);
+        assertTrue(economy.isBoardShown(PLAYER));
+        assertFalse(economy.toggleBoard(PLAYER));
         economy.collect(3 * Economy.DAY);
         economy.save();
         Economy loaded = new Economy(dir.resolve("data/economy.properties"));
         assertFalse(loaded.isTimerShown(PLAYER));
+        assertFalse(loaded.isBoardShown(PLAYER));
+        assertTrue(loaded.toggleBoard(PLAYER));
         assertEquals(economy.debt(PLAYER), loaded.debt(PLAYER));
         assertEquals(economy.payoff(PLAYER), loaded.payoff(PLAYER));
         assertEquals(2_190_00, loaded.nextPayment(PLAYER));
