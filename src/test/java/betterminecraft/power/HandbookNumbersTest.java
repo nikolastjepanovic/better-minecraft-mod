@@ -80,6 +80,7 @@ class HandbookNumbersTest {
         fact.accept("Fuel Generator", "Coal: " + e(Machine.GENERATOR.fuel("coal")));
         fact.accept("Fuel Generator", "Charcoal: " + e(Machine.GENERATOR.fuel("charcoal")));
         fact.accept("Fuel Generator", "Coal block: " + e(Machine.GENERATOR.fuel("coal_block")));
+        fact.accept("Fuel Generator", "It holds " + Machine.FUEL_STACKS + " stacks");
         fact.accept("Solar Panel", Machine.SOLAR_POWER + " E per second in daylight, " + Machine.SOLAR_POWER / 2 + " in rain, 0 at night");
         fact.accept("Wind Turbine", "2 to " + Machine.WIND_MAX + " E per second");
         fact.accept("Wind Turbine", "At sea level it makes only 2 E. Every 8 blocks higher add 1 E");

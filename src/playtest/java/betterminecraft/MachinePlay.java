@@ -903,24 +903,39 @@ final class MachinePlay extends MorePlay {
             chest.setItem(8, new ItemStack(Items.CHARCOAL, 3));
             chest.setItem(9, new ItemStack(Items.COAL_BLOCK, 2));
             seconds(300);
-            same(3 * 50L + 1800, battery.energy + generator.fuel, "charcoal and coal blocks from a chest");
-            expect(battery.energy == 1950 && generator.fuel == 0, "all of it is burned: " + battery.energy);
+            same(3 * 50L + 1800, battery.energy + generator.allFuel(), "charcoal and coal blocks from a chest");
+            expect(battery.energy == 1950 && generator.allFuel() == 0, "all of it is burned: " + battery.energy);
             // Full window
-            ItemStack coal = new ItemStack(Items.COAL, 64);
-            grid().insert(generator, coal);
+            for (int i = 0; i < 18; i++) {
+                ItemStack coal = new ItemStack(Items.COAL, 64);
+                expect(grid().insert(generator, coal) && coal.isEmpty(), "stack " + (i + 1) + " fits");
+            }
             ItemStack more = new ItemStack(Items.COAL, 64);
-            grid().insert(generator, more);
-            expect(generator.fuel == 10_000 && coal.isEmpty() && more.getCount() == 28, "100 coal fit: " + generator.fuel + ", left " + more.getCount());
+            expect(!grid().insert(generator, more) && more.getCount() == 64, "a 19th stack does not fit: " + more.getCount());
+            same(115_200L, generator.allFuel(), "18 stacks of coal");
+            ItemStack back = grid().takeFuel(generator, "coal");
+            expect(back.is(Items.COAL) && back.getCount() == 64 && grid().take(generator, "coal").isEmpty(), "a stack can be taken out again");
+            // Hoppers
+            set(lab.offset(0, 0, -1), Blocks.HOPPER.defaultBlockState().setValue(BlockStateProperties.FACING_HOPPER, Direction.SOUTH));
+            set(lab.offset(0, 0, 1), Blocks.HOPPER.defaultBlockState().setValue(BlockStateProperties.FACING_HOPPER, Direction.SOUTH));
+            chest(lab.offset(0, 0, -1)).setItem(0, new ItemStack(Items.COAL, 60));
+            chest(lab.offset(0, 0, -1)).setItem(1, new ItemStack(Items.STICK, 3));
+            chest(lab.offset(0, 0, 1)).setItem(0, new ItemStack(Items.COAL, 9));
+            battery.energy = battery.machine.capacity;
+            seconds(1);
+            expect(in(chest(lab.offset(0, 0, -1)), Items.COAL) == 0 && in(chest(lab.offset(0, 0, -1)), Items.STICK) == 3, "a hopper fills it with coal and nothing else");
+            same(9, in(chest(lab.offset(0, 0, 1)), Items.COAL), "a hopper that points away keeps its coal while the generator has some");
+            long full = generator.allFuel();
             expect(!grid().insert(generator, new ItemStack(Items.LAVA_BUCKET)), "lava is no fuel");
             battery.energy = battery.machine.capacity;
             seconds(50);
-            same(10_000L, generator.fuel, "nothing is burned without need");
+            same(full, generator.allFuel(), "nothing is burned without need");
             // Not enough for the only machine that wants something
             PowerCheats.remove(grid(), level(), battery.pos);
             set(battery.pos, Blocks.AIR.defaultBlockState());
             Device shield = make(Machine.SHIELD, 1, 0, 0, 0);
             seconds(10);
-            expect(!shield.isActive() && generator.fuel == 10_000, "nothing is burned for a shield that needs more: " + generator.fuel);
+            expect(!shield.isActive() && generator.allFuel() == full, "nothing is burned for a shield that needs more: " + generator.allFuel());
         });
         fresh();
         doNow(() -> {

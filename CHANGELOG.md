@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.15.0
+
+- **Fuel Generator:** holds 18 stacks of coal instead of 100 pieces. One button puts in all the coal you carry, and you can take it out again. The window shows how long the fuel lasts, and coal that is still inside drops when you break the generator
+- **Hoppers** that point at a Fuel Generator fill it as long as there is room, not only when it has run out
+- **Power plants show what their own kind earns,** such as all your solar panels together, and below it what the whole network earns
+
 ## 1.14.0
 
 Everything in the mod was tried out in every situation we could think of, and more than 70 mistakes are corrected. The economy was played through for 1,000 Minecraft days in a simulation, by investors, builders of power plants, normal players and cheaters, and is balanced anew. Your money, shares, loans and machines stay as they are.

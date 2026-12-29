@@ -133,6 +133,56 @@ class PowerFlowTest {
     }
 
     @Test
+    void coalInAGeneratorIsBurnedToTheLastPiece() {
+        Device generator = device(Machine.GENERATOR, 0, 0);
+        generator.in.put("coal", 2);
+        generator.in.put("charcoal", 1);
+        generator.in.put("coal_block", 1);
+        assertEquals(1150, generator.allFuel());
+        Device battery = device(Machine.SMALL_BATTERY, 0, 0);
+        for (int i = 0; i < 115; i++) {
+            assertEquals(1150, generator.allFuel() + battery.energy);
+            second(new ArrayList<>(List.of(generator, battery)), Collections.emptyList());
+            assertEquals(10, generator.made);
+        }
+        assertEquals(1150, battery.energy);
+        assertEquals(0, generator.allFuel());
+        assertEquals(0, generator.in.size());
+    }
+
+    @Test
+    void aGeneratorHoldsEighteenStacks() {
+        Device generator = device(Machine.GENERATOR, 0, 0);
+        assertEquals(18 * 64, Plants.room(generator, "coal"));
+        generator.in.put("charcoal", 1);
+        assertEquals(17 * 64, Plants.room(generator, "coal"), "another kind needs a stack of its own");
+        generator.in.put("coal", 17 * 64 - 3);
+        assertEquals(3, Plants.room(generator, "coal"));
+        assertEquals(63, Plants.room(generator, "charcoal"));
+        assertEquals(0, Plants.room(generator, "coal_block"));
+    }
+
+    @Test
+    void everyKindGetsItsShareOfWhatIsSold() {
+        Device.Network network = new Device.Network();
+        assertEquals(0, network.soldBy(Machine.SOLAR), "nothing is there yet");
+        network.produced = 1000;
+        for (Object[] kind : new Object[][] {{Machine.SOLAR, 600L, 0L}, {Machine.WATER, 390L, 0L}, {Machine.GENERATOR, 10L, 0L}, {Machine.SELLER, 0L, 500L}}) {
+            Device.Group group = new Device.Group();
+            group.made = (Long) kind[1];
+            group.used = (Long) kind[2];
+            network.groups.put((Machine) kind[0], group);
+        }
+        assertEquals(300, network.soldBy(Machine.SOLAR));
+        assertEquals(195, network.soldBy(Machine.WATER));
+        assertEquals(5, network.soldBy(Machine.GENERATOR));
+        network.groups.get(Machine.SELLER).used = 1500; // a third of it out of batteries
+        assertEquals(600, network.soldBy(Machine.SOLAR));
+        network.produced = 0;
+        assertEquals(0, network.soldBy(Machine.SOLAR));
+    }
+
+    @Test
     void fuelIsNotBurnedForAMachineThatNeedsMore() {
         List<Device> network = List.of(device(Machine.GENERATOR, 0, 1000), device(Machine.SHIELD, 0, 0));
         second(new ArrayList<>(network), Collections.emptyList());

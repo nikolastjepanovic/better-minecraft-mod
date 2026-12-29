@@ -2,6 +2,7 @@ package betterminecraft.power;
 
 import betterminecraft.Compat;
 import betterminecraft.shop.Goods;
+import java.util.Map;
 import java.util.Random;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -12,6 +13,8 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HopperBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.LavaFluid;
 import net.minecraft.world.level.material.WaterFluid;
@@ -20,6 +23,8 @@ import net.minecraft.world.level.material.WaterFluid;
 final class Plants {
     private static final int WARNING_RANGE = 64;
     private static final float EXPLOSION = 9;
+
+    private static final int STACK = 64;
 
     private Plants() {
     }
@@ -55,6 +60,9 @@ final class Plants {
         if (device.machine == Machine.CHARGER) {
             return Field.drain(device.level, device, most);
         }
+        if (device.machine.keepsFuel() && device.level != null) {
+            fillFromHoppers(device);
+        }
         if (device.machine.burnsFuel() && device.fuel < power(device.machine)) {
             refuel(device);
         }
@@ -78,8 +86,47 @@ final class Plants {
         return stack.isEmpty() || !Goods.isPlain(stack) && stack.getItem() != PowerItems.uraniumRod() ? 0 : machine.fuel(PowerGrid.name(stack));
     }
 
-    /** Takes fuel for the next seconds out of the chests beside a plant. */
+    /** How many more items of a fuel fit into a machine that keeps it in stacks. */
+    static int room(Device device, String item) {
+        int stacks = Machine.FUEL_STACKS;
+        for (Map.Entry<String, Integer> e : device.in.entrySet()) {
+            stacks -= e.getKey().equals(item) ? 0 : (e.getValue() + STACK - 1) / STACK;
+        }
+        return Math.max(0, stacks * STACK - device.in.getOrDefault(item, 0));
+    }
+
+    /** Hoppers that point at a machine put everything into it that fits. */
+    private static void fillFromHoppers(Device device) {
+        for (Direction side : Direction.values()) {
+            BlockPos pos = device.pos.relative(side);
+            BlockState state = device.level.getBlockState(pos);
+            if (!(state.getBlock() instanceof HopperBlock) || state.getValue(HopperBlock.FACING) != side.getOpposite() || !state.getValue(HopperBlock.ENABLED)
+                    || !(device.level.getBlockEntity(pos) instanceof Container hopper)) {
+                continue;
+            }
+            for (int i = 0; i < hopper.getContainerSize(); i++) {
+                ItemStack stack = hopper.getItem(i);
+                int count = fuel(device.machine, stack) == 0 ? 0 : Math.min(stack.getCount(), room(device, PowerGrid.name(stack)));
+                if (count > 0) {
+                    Device.add(device.in, PowerGrid.name(stack), count);
+                    stack.shrink(count);
+                    hopper.setItem(i, stack.isEmpty() ? ItemStack.EMPTY : stack);
+                    hopper.setChanged();
+                }
+            }
+        }
+    }
+
+    /** Takes fuel for the next seconds out of the machine itself, and then out of the chests beside it. */
     private static void refuel(Device device) {
+        while (device.machine.keepsFuel() && !device.in.isEmpty() && device.fuel < power(device.machine)) {
+            String item = device.in.keySet().iterator().next();
+            device.fuel += device.machine.fuel(item);
+            Device.add(device.in, item, -1);
+        }
+        if (device.fuel >= power(device.machine)) {
+            return;
+        }
         for (Container container : Field.containers(device.level, device.pos)) {
             for (int i = 0; i < container.getContainerSize(); i++) {
                 ItemStack stack = container.getItem(i);

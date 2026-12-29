@@ -86,6 +86,17 @@ public final class Device {
         return choice.equals(key(other.pos));
     }
 
+    /** Energy in all the fuel that is in it. */
+    public long allFuel() {
+        long all = fuel;
+        if (machine.keepsFuel()) {
+            for (Map.Entry<String, Integer> e : in.entrySet()) {
+                all += (long) machine.fuel(e.getKey()) * e.getValue();
+            }
+        }
+        return all;
+    }
+
     static int total(Map<String, Integer> items) {
         int sum = 0;
         for (int count : items.values()) {
@@ -138,6 +149,13 @@ public final class Device {
         /** Whether electricity goes from one block to another. */
         boolean flows() {
             return used > 0 || gain != 0;
+        }
+
+        /** How much of the energy that is sold comes from the machines of one kind. What batteries add belongs to nobody. */
+        public long soldBy(Machine machine) {
+            Group sellers = groups.get(Machine.SELLER);
+            Group kind = groups.get(machine);
+            return sellers == null || kind == null || produced <= 0 ? 0 : Math.round((double) Math.min(sellers.used, produced) * kind.made / produced);
         }
 
         /** Everything with a window, for the control screen. */

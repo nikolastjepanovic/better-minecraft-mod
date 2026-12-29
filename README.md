@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.14.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.15.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.14.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.14.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.15.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.15.0.jar`
 
 ## Installation
 
@@ -162,7 +162,7 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 
 | Produces | Blueprint | |
 | --- | --- | --- |
-| Fuel Generator | $2,500 | 10 E per second. Coal gives 100 E, charcoal 50 E, a coal block 900 E |
+| Fuel Generator | $2,500 | 10 E per second. Coal gives 100 E, charcoal 50 E, a coal block 900 E. Holds 18 stacks |
 | Solar Panel | $12,000 | 10 E per second in daylight, half in rain |
 | Wind Turbine | $15,000 | 2 to 12 E per second, more the higher it stands |
 | Water Turbine | $15,000 | 4 E per second for every side with flowing water, up to 16 |
@@ -249,7 +249,7 @@ Both are ready to use and only sold on the electricity page. Right-click the gro
 - **Names and switches.** You can also give a machine a name there, or switch it off. The window of a hub lists everything around it, so you can switch it all from one place.
 - **Chests.** Furnaces, miners and farms put what they make into a chest next to them. A furnace takes its input from a chest on top.
 - **Breaking** a machine keeps its energy in the item. An explosion drops it with half.
-- **Fuel.** Generators, bioreactors and reactors also take their fuel from a chest next to them.
+- **Fuel.** Generators, bioreactors and reactors also take their fuel from a chest next to them. A hopper that points at a Fuel Generator fills it.
 - **Electricity never sleeps.** Power plants, batteries and wireless links keep running wherever you are, in any dimension, and so does everything they power.
 - Buying coal to sell the electricity does not pay. Mine it, or grow trees for charcoal.
 - If you remove the mod, its blocks and items disappear from the world. Run `/forceload remove all` first in each dimension with machines, so that their chunks can unload.

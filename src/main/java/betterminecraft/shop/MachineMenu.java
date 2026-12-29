@@ -36,6 +36,7 @@ final class MachineMenu extends ButtonMenu {
     private static final int STATUS = 49;
     private static final int SWITCH = 51;
     private static final int BEFORE = 45;
+    private static final int ALL_FUEL = 45;
     private static final int NEXT = 53;
     private static final int EXPERIENCE = 53;
     private static final int PAGE = 36;
@@ -54,8 +55,10 @@ final class MachineMenu extends ButtonMenu {
         this.grid = grid;
         this.device = device;
         this.machine = device.machine;
-        if (machine.burnsFuel()) {
-            status = gray("Click " + (machine == Machine.GENERATOR ? "coal" : machine == Machine.REACTOR ? "Uranium Rods" : "plants")
+        if (machine.keepsFuel()) {
+            status = gray("Click coal in your inventory to put it in");
+        } else if (machine.burnsFuel()) {
+            status = gray("Click " + (machine == Machine.REACTOR ? "Uranium Rods" : "plants")
                 + " in your inventory, or put a chest beside it");
         } else if (machine == Machine.CHARGER) {
             status = gray("Click a battery in your inventory to put it into the chest");
@@ -97,6 +100,10 @@ final class MachineMenu extends ButtonMenu {
                 Compat.inventory(player).setChanged();
                 succeed(Compat.text("Added", ChatFormatting.GREEN));
             }
+        } else if (machine.keepsFuel() && slot == ALL_FUEL) {
+            putAllFuel();
+        } else if (machine.keepsFuel() && slot >= INPUT && slot < INPUT + Machine.FUEL_STACKS) {
+            takeFuel(slot - INPUT);
         } else if (slot == NAME) {
             open(() -> Screens.openRename(player, server, grid, device));
         } else if (slot == SWITCH && machine.hasSwitch()) {
@@ -144,7 +151,8 @@ final class MachineMenu extends ButtonMenu {
     /** Where the display starts, or 0 if this window needs all of its rows. */
     private int freeRow() {
         return listsMachines() || machine == Machine.TELEPORTER || machine == Machine.MINER || machine == Machine.FURNACE || machine == Machine.FARM
-            || machine == Machine.RADAR ? 0 : machine.isBattery() || machine == Machine.SELLER || machine == Machine.CHARGER ? 3 : 1;
+            || machine == Machine.RADAR ? 0 : machine.isBattery() || machine == Machine.SELLER || machine == Machine.CHARGER
+            || machine.keepsFuel() ? 3 : 1;
     }
 
     @Override
@@ -185,6 +193,50 @@ final class MachineMenu extends ButtonMenu {
             // begins anew
         }
         return new int[] {device.pos.getX(), device.pos.getZ()};
+    }
+
+    /** What every slot for fuel shows, one stack each. */
+    private List<ItemStack> fuel() {
+        List<ItemStack> stacks = new ArrayList<>();
+        device.in.forEach((name, count) -> {
+            for (int left = count; left > 0; left -= 64) {
+                stacks.add(new ItemStack(Goods.item(name), Math.min(64, left)));
+            }
+        });
+        return stacks;
+    }
+
+    private void takeFuel(int index) {
+        List<ItemStack> stacks = fuel();
+        if (index >= stacks.size()) {
+            return;
+        }
+        if (Compat.inventory(player).getFreeSlot() < 0) {
+            fail("Not enough room in your inventory");
+            return;
+        }
+        Compat.give(player, grid.takeFuel(device, Compat.id(stacks.get(index).getItem()).replace("minecraft:", "")));
+        succeed(Compat.text("Taken", ChatFormatting.GREEN));
+    }
+
+    private void putAllFuel() {
+        Inventory inventory = Compat.inventory(player);
+        int before = 0;
+        int after = 0;
+        for (int i = 0; i < 36; i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty()) {
+                before += stack.getCount();
+                grid.insert(device, stack);
+                after += stack.getCount();
+            }
+        }
+        inventory.setChanged();
+        if (before == after) {
+            fail(fuel().size() >= Machine.FUEL_STACKS ? "It is full" : "You have no coal");
+        } else {
+            succeed(Compat.text("Added " + (before - after), ChatFormatting.GREEN));
+        }
     }
 
     private void take(int index) {
@@ -244,6 +296,13 @@ final class MachineMenu extends ButtonMenu {
                 Compat.text(String.format(java.util.Locale.ROOT, "Experience: %,.1f", device.experience / 1000.0), ChatFormatting.GREEN),
                 gray("The same as in a furnace. Click to collect")));
         }
+        if (machine.keepsFuel()) {
+            List<ItemStack> fuel = fuel();
+            for (int i = 0; i < Math.min(Machine.FUEL_STACKS, fuel.size()); i++) {
+                slots.setItem(INPUT + i, Compat.icon(fuel.get(i), null, java.util.Collections.singletonList(gray("Click to take"))));
+            }
+            slots.setItem(ALL_FUEL, button(Items.HOPPER, Compat.text("Put in all your coal", ChatFormatting.AQUA), gray("Also charcoal and coal blocks")));
+        }
         if (listsMachines()) {
             drawMachines();
         }
@@ -282,7 +341,8 @@ final class MachineMenu extends ButtonMenu {
             lines.add(gray(line));
         }
         if (machine.burnsFuel() || machine == Machine.LIGHTNING) {
-            lines.add(Compat.text("Fuel for " + PowerItems.format(device.fuel), ChatFormatting.GREEN));
+            lines.add(Compat.text("Fuel for " + PowerItems.format(device.allFuel()) + (machine.keepsFuel() ? ", lasts " + Readout.time(device.allFuel() / Machine.GENERATOR_POWER) : ""),
+                ChatFormatting.GREEN));
         }
         if (machine == Machine.REACTOR) {
             lines.add(Compat.text("Heat: " + device.heat + "%", device.heat == 0 ? ChatFormatting.GREEN : ChatFormatting.RED));

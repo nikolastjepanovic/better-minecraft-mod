@@ -1910,6 +1910,9 @@ final class ItemPlay extends MorePlay {
                     }
                     double paid = price == null ? PowerItems.price(cost) : price.buyCents * (double) cost.getCount();
                     paid += second.isEmpty() ? 0 : PriceTable.get(Compat.id(second.getItem())).buyCents;
+                    if (worth.getOrDefault(state, 0.0) > paid && worth.get(state) < 1.1 * paid) { // so close that luck decides, so look much longer
+                        worth.put(state, worth(state, pos, 60_000));
+                    }
                     Set<Item> in = new HashSet<>(List.of(cost.getItem(), second.getItem()));
                     for (int i = 0; i < 10; i++) {
                         Map<Item, Integer> out = new HashMap<>();
@@ -2348,11 +2351,16 @@ final class ItemPlay extends MorePlay {
             one.setPos(corner.getX() + 0.5, corner.getY(), corner.getZ() + 2.5);
             one.setNoAi(true);
             level().addFreshEntity(one);
-            player().setPos(corner.getX() + 0.5, corner.getY(), corner.getZ() + 1.5);
+            player().teleportTo(corner.getX() + 0.5, corner.getY(), corner.getZ() + 1.5); // so that the client knows it as well
+            return one;
+        });
+        pause(700);
+        onServer(() -> {
+            expect(player().blockPosition().equals(corner.offset(0, 0, 1)), "the player stands in the way, at " + player().position());
             Builder builder = build(station, name, corner, true, 0, false);
             deliver(builder, Items.GLASS, 64);
             go(station);
-            return one;
+            return null;
         });
         expect(fast(40, () -> builder(station).status().contains("Somebody stands in the way")), "it says that somebody stands in the way: " + onServer(() -> builder(station).status()));
         onServer(() -> {
@@ -2363,7 +2371,7 @@ final class ItemPlay extends MorePlay {
                 boolean wall = cube.get(cell.getX(), cell.getY(), cell.getZ()).is(Blocks.GLASS);
                 expect(!wall || level().getBlockState(pos).is(Blocks.GLASS) != stands, (stands ? "no glass where somebody stands, at " : "glass everywhere else, at ") + cell);
             }
-            player().setPos(corner.getX() - 0.5, corner.getY(), corner.getZ() + 1.5);
+            player().teleportTo(corner.getX() - 0.5, corner.getY(), corner.getZ() + 1.5);
             cow.setPos(corner.getX() - 0.5, corner.getY(), corner.getZ() + 2.5);
             return null;
         });

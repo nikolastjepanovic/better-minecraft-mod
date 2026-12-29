@@ -3990,6 +3990,10 @@ public class PlayTest implements ClientModInitializer {
         for (Machine machine : new Machine[] {Machine.GENERATOR, Machine.WIND, Machine.SELLER, Machine.CHARGER, Machine.FURNACE, Machine.TELEPORTER, Machine.SCREEN,
                 Machine.HUB, Machine.STORAGE, Machine.DRILL, Machine.REACTOR}) {
             BlockPos pos = place(machine, x++, 0, 8, 0);
+            if (machine == Machine.GENERATOR) {
+                coal(pos);
+                continue;
+            }
             pause(1100);
             openMachine(pos);
             pause(1300);
@@ -4207,6 +4211,54 @@ public class PlayTest implements ClientModInitializer {
 
     boolean property(BlockPos pos, net.minecraft.world.level.block.state.properties.BooleanProperty property) throws Exception {
         return onServer(() -> Compat.level(player()).getBlockState(pos).getValue(property));
+    }
+
+    /** The window of a generator that sells together with a solar panel. */
+    private void coal(BlockPos pos) throws Exception {
+        java.util.List<BlockPos> built = new java.util.ArrayList<>(java.util.List.of(pos));
+        for (Machine machine : new Machine[] {Machine.SELLER, Machine.SOLAR, Machine.SOLAR}) {
+            built.add(place(machine, pos.getX() - lab.getX(), 0, pos.getZ() - lab.getZ() + built.size(), 0));
+        }
+        onServer(() -> {
+            Compat.inventory(player()).clearContent();
+            return null;
+        });
+        for (int i = 0; i < 5; i++) {
+            put(9 + i, new ItemStack(Items.COAL, 64));
+        }
+        put(14, new ItemStack(Items.CHARCOAL, 20));
+        put(15, new ItemStack(Items.COBBLESTONE, 7));
+        openMachine(pos);
+        click(45, 0, "PICKUP");
+        waitFor("all the coal in the generator", 5, () -> count(Items.COAL) == 0 && count(Items.CHARCOAL) == 0);
+        check(count(Items.COBBLESTONE) == 7, "the stone stays");
+        pause(2300);
+        screenshot("window-generator");
+        long all = onServer(() -> device(pos).allFuel());
+        check(all > 32_800 && all <= 33_000, "5 stacks of coal and 20 charcoal: " + all);
+        onServer(() -> {
+            betterminecraft.power.Device.Network network = device(pos).network;
+            check(network.produced == 30 && network.soldBy(Machine.SOLAR) == 20 && network.soldBy(Machine.GENERATOR) == 10,
+                "every kind has its share: " + network.produced + ", " + network.soldBy(Machine.SOLAR) + ", " + network.soldBy(Machine.GENERATOR));
+            return null;
+        });
+        click(10, 0, "PICKUP"); // the first slot holds the charcoal
+        waitFor("a stack of coal in the inventory", 5, () -> count(Items.COAL) == 64);
+        close();
+        openMachine(built.get(2));
+        pause(1300);
+        screenshot("window-solar-and-coal");
+        close();
+        onServer(() -> {
+            for (BlockPos block : built) {
+                betterminecraft.power.PowerBlock.brokenBy(player(), block);
+                set(block, Blocks.AIR.defaultBlockState());
+            }
+            return null;
+        });
+        waitFor("the coal on the ground", 5, () -> onServer(() -> Compat.level(player()).getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+            new net.minecraft.world.phys.AABB(pos).inflate(8), item -> item.getItem().is(Items.COAL)).stream().mapToInt(item -> item.getItem().getCount()).sum()
+                + count(Compat.inventory(player()), Items.COAL)) >= 5 * 64 - 2);
     }
 
     void openMachine(BlockPos pos) throws Exception {

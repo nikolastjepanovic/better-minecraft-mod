@@ -323,7 +323,8 @@ public final class PowerGrid {
             dirty |= items.entrySet().removeIf(e -> Goods.item(e.getKey()) == null || e.getValue() <= 0);
         }
         for (String name : new ArrayList<>(device.in.keySet())) {
-            if (device.machine == Machine.FURNACE ? !canSmelt(new ItemStack(Goods.item(name))) : !Field.isSeed(name)) {
+            if (device.machine == Machine.FURNACE ? !canSmelt(new ItemStack(Goods.item(name)))
+                    : device.machine.keepsFuel() ? device.machine.fuel(name) == 0 : !Field.isSeed(name)) {
                 Device.add(device.out, name, device.in.remove(name));
                 dirty = true;
             }
@@ -900,7 +901,12 @@ public final class PowerGrid {
             return Field.store(device, stack);
         }
         int each = Plants.fuel(device.machine, stack);
-        if (each > 0) {
+        if (each > 0 && device.machine.keepsFuel()) {
+            count = Math.min(stack.getCount(), Plants.room(device, name(stack)));
+            if (count > 0) {
+                Device.add(device.in, name(stack), count);
+            }
+        } else if (each > 0) {
             count = (int) Math.min(stack.getCount(), Math.max(0, device.machine.maxFuel() - device.fuel) / each);
             device.fuel += (long) count * each;
         } else if (device.machine == Machine.FURNACE && canSmelt(stack)
@@ -917,12 +923,21 @@ public final class PowerGrid {
 
     /** Takes one stack of a finished item out of a machine. */
     public ItemStack take(Device device, String name) {
+        return take(device.out, name);
+    }
+
+    /** Takes one stack of fuel out of a machine again. */
+    public ItemStack takeFuel(Device device, String name) {
+        return device.machine.keepsFuel() ? take(device.in, name) : ItemStack.EMPTY;
+    }
+
+    private ItemStack take(Map<String, Integer> items, String name) {
         Item item = Goods.item(name);
-        int count = Math.min(device.out.getOrDefault(name, 0), item == null ? 0 : new ItemStack(item).getMaxStackSize());
+        int count = Math.min(items.getOrDefault(name, 0), item == null ? 0 : new ItemStack(item).getMaxStackSize());
         if (count == 0) {
             return ItemStack.EMPTY;
         }
-        Device.add(device.out, name, -count);
+        Device.add(items, name, -count);
         dirty = true;
         return new ItemStack(item, count);
     }

@@ -65,7 +65,7 @@ public final class Readout {
                 Device.Group sellers = device.network.groups.get(Machine.SELLER);
                 lines.add(sellers == null ? "wNot sold: a Grid Exporter earns money with it"
                     : sellers.used == 0 && device.network.stored < device.network.capacity ? "wFills the batteries first, then it is sold"
-                    : "yThis network earns " + Money.format(PowerGrid.saleCents(sellers.used)) + " per second");
+                    : earns(device.network, machine, all, sellers));
             }
         }
         String state = PowerGrid.state(device);
@@ -73,6 +73,20 @@ public final class Readout {
             lines.add(state);
         }
         return lines;
+    }
+
+    /** What this kind earns, and what everything together earns if that is something else. */
+    private static String earns(Device.Network network, Machine machine, Device.Group kind, Device.Group sellers) {
+        String own = Money.format(PowerGrid.saleCents(network.soldBy(machine)));
+        String all = Money.format(PowerGrid.saleCents(sellers.used));
+        return kind.made == 0 ? "wWhole network: " + all + " per second"
+            : "y" + (kind.count == 1 ? "It earns " : "These " + kind.count + " earn ") + own + " per second"
+                + (own.equals(all) ? "" : "\nwWhole network: " + all + " per second");
+    }
+
+    /** Such as 3 h 12 min. */
+    static String time(long seconds) {
+        return seconds < 60 ? seconds + " s" : seconds < 3600 ? seconds / 60 + " min" : seconds / 3600 + " h " + seconds % 3600 / 60 + " min";
     }
 
     private static String earned(Machine machine, long energy) {

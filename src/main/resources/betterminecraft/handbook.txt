@@ -65,7 +65,9 @@ Burns coal for 10 E per second.
 - Charcoal: 50 E
 - Coal block: 900 E
 
-Place it anywhere. Right-click it and click coal in your inventory, or put a chest of coal beside it: it takes what it needs.
+Place it anywhere. Right-click it and click coal in your inventory. It holds 18 stacks, and the hopper button puts in all you have.
+
+A chest of coal beside it works too: it takes what it needs. A hopper that points at it fills it.
 
 |.CG=.
 {C} Chest with coal
