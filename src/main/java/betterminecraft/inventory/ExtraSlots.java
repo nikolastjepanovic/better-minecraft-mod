@@ -10,6 +10,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.DataSlot;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
@@ -188,7 +190,7 @@ public final class ExtraSlots extends SimpleContainer {
     public void dropAll() {
         for (int i = 0; i < getContainerSize(); i++) {
             ItemStack stack = removeItemNoUpdate(i);
-            if (!stack.isEmpty() && player instanceof ServerPlayer) {
+            if (!stack.isEmpty() && player instanceof ServerPlayer && !EnchantmentHelper.has(stack, EnchantmentEffectComponents.PREVENT_EQUIPMENT_DROP)) { // Curse of Vanishing
                 ItemEntity entity = player.createItemStackToDrop(stack, true, false);
                 if (entity != null) {
                     player.level().addFreshEntity(entity);

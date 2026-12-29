@@ -36,6 +36,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemLore;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -90,6 +91,12 @@ public final class Compat {
             stack.set(DataComponents.CUSTOM_NAME, name);
         }
         stack.set(DataComponents.LORE, new ItemLore(lore));
+        return stack;
+    }
+
+    /** Shows nothing at all beside the mouse, not even an empty box. */
+    public static ItemStack withoutTooltip(ItemStack stack) {
+        stack.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(TooltipDisplay.DEFAULT.splitLines(), true, TooltipDisplay.DEFAULT.hiddenComponents()));
         return stack;
     }
 
@@ -575,13 +582,15 @@ public final class Compat {
         return level.getWorldBorder().isWithinBounds(new BlockPos(x, 64, z));
     }
 
+    /** Zombie horses, camel husks and sulfur cubes appear like monsters, but they are animals. */
     public static boolean isMonster(Entity entity) {
-        return entity.getType().getCategory() == net.minecraft.world.entity.MobCategory.MONSTER;
+        return entity instanceof net.minecraft.world.entity.monster.Enemy;
     }
 
-    /** With wings, the power suit or a drone. */
+    /** With wings, the power suit, a drone or a helicopter. */
     public static boolean isFlying(ServerPlayer player) {
-        return abilities(player).flying || player.isFallFlying();
+        return abilities(player).flying || player.isFallFlying()
+            || player.getVehicle() instanceof betterminecraft.vehicle.Helicopter helicopter && !helicopter.canLeave();
     }
 
     public static boolean hasAge(BlockState state) {

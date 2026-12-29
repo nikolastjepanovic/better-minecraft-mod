@@ -27,6 +27,11 @@ public enum Career {
         this.perk = perk;
     }
 
+    /** For the history: a miner, an explorer. */
+    String withArticle() {
+        return (this == EXPLORER ? "an " : "a ") + title.toLowerCase(java.util.Locale.ROOT);
+    }
+
     /** Work, in cents of level 1, that it takes from this level to the next. 0 at the end. */
     public static long needed(int level) {
         return level >= HIGHEST_LEVEL ? 0 : (150 + 60 * level) * 100L;
@@ -39,6 +44,15 @@ public enum Career {
             level++;
         }
         return level;
+    }
+
+    /** Paid for all the levels between these two, in cents. One job can be worth several levels. */
+    static long bonus(int before, int after) {
+        long cents = 0;
+        for (int level = before + 1; level <= after; level++) {
+            cents += LEVEL_BONUS * level;
+        }
+        return cents;
     }
 
     /** The part of the current level that is done, from 0 to 1. */

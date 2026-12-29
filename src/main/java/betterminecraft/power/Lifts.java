@@ -34,6 +34,10 @@ final class Lifts {
                 continue;
             }
             UUID id = player.getUUID();
+            if (player.isPassenger()) { // getting on a horse is no jump
+                standing.remove(id);
+                continue;
+            }
             Vec3 eyes = player.getEyePosition(1);
             double feet = Compat.feet(player);
             BlockPos below = new BlockPos((int) Math.floor(eyes.x), (int) Math.floor(feet - 0.01), (int) Math.floor(eyes.z));

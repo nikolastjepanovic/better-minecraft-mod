@@ -4,8 +4,6 @@ import betterminecraft.BetterMinecraftMod;
 import betterminecraft.Compat;
 import betterminecraft.economy.Economy;
 import betterminecraft.economy.Money;
-import betterminecraft.jobs.Missions;
-import betterminecraft.power.Drone;
 import betterminecraft.power.Teleporter;
 import betterminecraft.shop.Goods;
 import java.util.HashMap;
@@ -59,11 +57,9 @@ public final class Travel {
     }
 
     private String start(ServerPlayer player, Economy economy, String home, long cents) {
-        if (Missions.carriesParcel(player)) {
-            return "Your parcel must not be teleported";
-        }
-        if (Drone.isFlying(player)) {
-            return "Land the drone first";
+        String problem = Teleporter.problem(player);
+        if (problem != null) {
+            return problem;
         }
         if (economy.balance(player.getUUID()) < cents) {
             return "You need " + Money.format(cents) + " for this";
@@ -95,7 +91,10 @@ public final class Travel {
                 refuse(player, "You moved or were hurt. Try again");
             } else if (--trip.left <= 0) {
                 i.remove();
-                String problem = trip.home == null ? arriveBack(player, economy, homes) : arriveHome(player, economy, homes, trip.home);
+                String problem = Teleporter.problem(player); // three seconds are enough to take a parcel
+                if (problem == null) {
+                    problem = trip.home == null ? arriveBack(player, economy, homes) : arriveHome(player, economy, homes, trip.home);
+                }
                 if (problem != null) {
                     refuse(player, problem);
                 }

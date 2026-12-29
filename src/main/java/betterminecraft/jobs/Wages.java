@@ -29,7 +29,7 @@ public final class Wages {
     public static final Map<String, Long> STRUCTURES = new HashMap<>();
 
     static {
-        put(MINING, 20, "stone deepslate andesite diorite granite tuff calcite netherrack blackstone basalt end_stone sandstone red_sandstone");
+        put(MINING, 20, "stone deepslate andesite diorite granite tuff calcite netherrack blackstone basalt end_stone sandstone red_sandstone cinnabar sulfur");
         ore(8_00, "coal");
         ore(8_00, "copper");
         ore(15_00, "iron");
@@ -44,7 +44,7 @@ public final class Wages {
 
         put(HARVEST, 2_00, "wheat carrots potatoes beetroots nether_wart cocoa pumpkin melon");
         put(HARVEST, 1_00, "sugar_cane cactus");
-        put(HARVEST, 1_50, "oak_log spruce_log birch_log jungle_log acacia_log dark_oak_log mangrove_log cherry_log pale_oak_log crimson_stem warped_stem");
+        put(HARVEST, 1_50, "oak_log spruce_log birch_log jungle_log acacia_log dark_oak_log mangrove_log cherry_log pale_oak_log poplar_log crimson_stem warped_stem");
 
         put(HUNTING, 3_00, "slime magma_cube silverfish endermite vex");
         put(HUNTING, 10_00, "skeleton stray bogged husk drowned cave_spider zombie_villager zombified_piglin piglin");

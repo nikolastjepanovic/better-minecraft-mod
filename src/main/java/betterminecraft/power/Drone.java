@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundUpdateAttributesPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -18,6 +19,8 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.memory.MemoryModuleType;
+import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -46,6 +49,8 @@ public final class Drone extends RightClickItem {
     /** Ticks after landing before the drone starts again, so that a long press does not do both. */
     private static final int PAUSE = 20;
     private static final int LURE_RANGE = 16;
+    /** Ticks a piglin brute is angry at the body. */
+    private static final long ANGER = 200;
     /** Blocks below the world before the drone turns around. */
     private static final int VOID = 16;
 
@@ -162,7 +167,8 @@ public final class Drone extends RightClickItem {
             boolean free = true;
             for (double step = 0; step <= distance && free; step += 0.25) {
                 Vec3 between = eyes.add(ahead.scale(step)).add(0, -0.3, 0);
-                free = level.noCollision(new AABB(between.x - 0.15, between.y, between.z - 0.15, between.x + 0.15, between.y + 0.75, between.z + 0.15));
+                AABB room = new AABB(between.x - 0.15, between.y, between.z - 0.15, between.x + 0.15, between.y + 0.75, between.z + 0.15);
+                free = level.noCollision(room) && level.getWorldBorder().isWithinBounds(room);
             }
             if (free) {
                 return at;
@@ -294,6 +300,11 @@ public final class Drone extends RightClickItem {
         for (Mob mob : mobs) {
             if (mob.getTarget() == null && Field.isMonster(mob) && mob.hasLineOfSight(body)) {
                 mob.setTarget(body);
+                // Hoglins, zoglins and piglin brutes look here instead. A warden has to hear somebody first, and a breeze only attacks players
+                if (!(mob instanceof Warden)) {
+                    mob.getBrain().setMemoryWithExpiry(MemoryModuleType.ANGRY_AT, body.getUUID(), ANGER);
+                    mob.getBrain().setMemory(MemoryModuleType.ATTACK_TARGET, body);
+                }
             }
         }
     }
@@ -338,6 +349,8 @@ public final class Drone extends RightClickItem {
         Abilities abilities = Compat.abilities(player);
         abilities.flying = false;
         player.gameMode.getGameModeForPlayer().updatePlayerAbilities(abilities);
+        // First that it is no drone anymore. A client that still takes itself for one would fly on
+        player.connection.send(new ClientboundUpdateAttributesPacket(player.getId(), java.util.List.of(player.getAttribute(Attributes.SCALE))));
         player.onUpdateAbilities();
         player.fallDistance = 0;
         ItemStack stack = find(player);

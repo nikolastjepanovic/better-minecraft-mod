@@ -1,5 +1,6 @@
 package betterminecraft.vehicle;
 
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -308,7 +309,9 @@ public final class Helicopter extends VehicleEntity implements ElectricVehicle {
     static <T extends VehicleEntity & ElectricVehicle> void drop(T vehicle, ServerLevel level) {
         vehicle.kill(level);
         if (level.getGameRules().get(GameRules.ENTITY_DROPS)) {
-            vehicle.spawnAtLocation(level, Vehicles.create(vehicle.kind(), vehicle.energy()));
+            ItemStack stack = Vehicles.create(vehicle.kind(), vehicle.energy());
+            stack.set(DataComponents.CUSTOM_NAME, vehicle.getCustomName());
+            vehicle.spawnAtLocation(level, stack);
         }
         vehicle.gameEvent(GameEvent.ENTITY_DIE);
     }

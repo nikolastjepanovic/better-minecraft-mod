@@ -1,11 +1,9 @@
 package betterminecraft.economy;
 
+import betterminecraft.SaveFile;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -23,7 +21,8 @@ import java.util.UUID;
  *
  * <p>Prices are a random walk: at every moment the average of everything that can happen next is the price of now, so no
  * pattern in the past says anything about the future, and no way of trading earns money on average. What does pay is
- * owning shares, a little: about 0.15% on a Minecraft day, against a fee of 1% for every purchase and sale.
+ * owning shares, a little: about 0.15% on a Minecraft day, against a fee of 1% for every purchase and sale. That holds
+ * for bankruptcies too, because the owners get what a share is still worth at that moment.
  */
 public final class Exchange {
     /** Prices change this often, in ticks. */
@@ -86,6 +85,12 @@ public final class Exchange {
         final String good;
         final String bad;
 
+        /** How likely it is to lose nearly everything, in words. */
+        public String risk() {
+            double all = Math.sqrt(square(swing) + square(beta * MARKET));
+            return all < 0.031 ? "low" : all < 0.048 ? "medium" : all < 0.08 ? "high" : "very high";
+        }
+
         Company(String title, String sign, String icon, int dollars, double swing, double beta, String about, String good, String bad) {
             this.title = title;
             this.sign = sign;
@@ -131,6 +136,8 @@ public final class Exchange {
         int shares;
         /** What they cost, with fees. */
         long paid;
+        /** What they have paid out since. */
+        long dividends;
     }
 
     private static final int NEWS_KEPT = 9;
@@ -171,6 +178,11 @@ public final class Exchange {
 
     public boolean isOpen(Company company) {
         return stocks.get(company).closed == 0;
+    }
+
+    /** Whether half of the price of now would already be too little to go on. */
+    public boolean isInDanger(Company company) {
+        return isOpen(company) && stocks.get(company).price < 2 * RUIN * company.start;
     }
 
     /** The prices of the last days, oldest first. */
@@ -255,10 +267,16 @@ public final class Exchange {
                 tell(new News(company, good ? company.good : company.bad, good, step * STEP), good ? up : -down, notices);
             }
             if (stock.price < company.start * RUIN) {
+                long rest = Math.round(stock.price);
                 stock.price = 0;
                 stock.closed = DAYS_CLOSED * STEPS_PER_DAY;
-                tell(new News(company, "is bankrupt. Its shares are worth nothing", false, step * STEP), null, notices);
-                holdings.values().forEach(own -> own.remove(company));
+                tell(new News(company, "is bankrupt. Its owners got the last " + Money.format(rest) + " for each share", false, step * STEP), null, notices);
+                holdings.forEach((player, own) -> {
+                    Holding lost = own.remove(company);
+                    if (lost != null && economy != null) {
+                        economy.earn(player, rest * lost.shares, "What was left of " + company.title, company.icon);
+                    }
+                });
             } else if (stock.price > company.start * SPLIT_AT) {
                 split(company, stock, notices);
             }
@@ -315,7 +333,9 @@ public final class Exchange {
         holdings.forEach((player, own) -> {
             long sum = 0;
             for (Map.Entry<Company, Holding> e : own.entrySet()) {
-                sum += (long) (price(e.getKey()) * DIVIDEND) * e.getValue().shares;
+                long part = (long) (price(e.getKey()) * DIVIDEND) * e.getValue().shares;
+                e.getValue().dividends += part;
+                sum += part;
             }
             if (sum > 0) {
                 economy.earn(player, sum, "Dividends for your shares", "gold_nugget");
@@ -338,6 +358,12 @@ public final class Exchange {
     public long paid(UUID player, Company company) {
         Holding own = holdings.getOrDefault(player, Collections.emptyMap()).get(company);
         return own == null ? 0 : own.paid;
+    }
+
+    /** What the shares that the player has of one company have paid out so far. */
+    public long dividends(UUID player, Company company) {
+        Holding own = holdings.getOrDefault(player, Collections.emptyMap()).get(company);
+        return own == null ? 0 : own.dividends;
     }
 
     /** What selling would bring now. */
@@ -396,6 +422,7 @@ public final class Exchange {
         }
         Holding own = holdings.get(player).get(company);
         long part = own.paid * count / own.shares;
+        own.dividends -= own.dividends * count / own.shares;
         own.shares -= count;
         own.paid -= part;
         if (own.shares == 0) {
@@ -408,11 +435,9 @@ public final class Exchange {
     // --- storage
 
     private void load() throws IOException {
-        Properties p = new Properties();
-        try (InputStream in = Files.newInputStream(file)) {
-            p.load(in);
-        }
+        Properties p = SaveFile.read(file);
         try {
+            SaveFile.require(!p.isEmpty(), "nothing");
             seed = Long.parseLong(p.getProperty("seed"));
             step = Long.parseLong(p.getProperty("step"));
             for (Company company : Company.values()) {
@@ -423,6 +448,8 @@ public final class Exchange {
                     stock.price = Double.parseDouble(parts[0]);
                     stock.unrest = Double.parseDouble(parts[1]);
                     stock.closed = Integer.parseInt(parts[2]);
+                    SaveFile.require((stock.closed > 0 || stock.price > 0) && stock.price <= 2.0 * SPLIT_AT * company.start && stock.closed >= 0
+                        && stock.unrest >= 0 && stock.unrest <= 10, text);
                     for (String price : parts[3].split(" ")) {
                         if (!price.isEmpty()) {
                             stock.past.add(Integer.parseInt(price));
@@ -441,6 +468,8 @@ public final class Exchange {
                     Holding own = new Holding();
                     own.shares = Integer.parseInt(parts[0]);
                     own.paid = Long.parseLong(parts[1]);
+                    SaveFile.require(own.shares > 0, p.getProperty(key));
+                    own.dividends = parts.length > 2 ? Long.parseLong(parts[2]) : 0; // not counted in version 1.13
                     holdings.computeIfAbsent(UUID.fromString(name[1]), id -> new EnumMap<>(Company.class)).put(Company.valueOf(name[2]), own);
                 }
             }
@@ -467,13 +496,8 @@ public final class Exchange {
             p.setProperty("news." + i++, item.company.name() + "@" + item.time + "@" + item.good + "@" + item.text);
         }
         holdings.forEach((player, all) -> all.forEach((company, own) ->
-            p.setProperty("shares." + player + "." + company.name(), own.shares + "@" + own.paid)));
-        Files.createDirectories(file.getParent());
-        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
-        try (OutputStream out = Files.newOutputStream(temp)) {
-            p.store(out, "Better Minecraft Mod stock exchange. Money is in cents.");
-        }
-        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+            p.setProperty("shares." + player + "." + company.name(), own.shares + "@" + own.paid + "@" + own.dividends)));
+        SaveFile.write(file, p, "Better Minecraft Mod stock exchange. Money is in cents.");
         dirty = false;
     }
 }

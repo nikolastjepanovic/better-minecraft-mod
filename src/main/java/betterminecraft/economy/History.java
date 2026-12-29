@@ -38,7 +38,7 @@ public final class History {
         }
 
         public String text() {
-            return count == 0 ? text : text.replace("#", Integer.toString(count));
+            return count == 0 ? text : text.replaceFirst("#", Integer.toString(count)); // a name after it can have one too
         }
     }
 

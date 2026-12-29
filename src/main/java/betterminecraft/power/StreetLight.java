@@ -105,7 +105,7 @@ public final class StreetLight extends PowerBlock {
                 if (on && now.is(Blocks.AIR)) {
                     level.setBlock(at, Blocks.LIGHT.defaultBlockState(), 2);
                 } else if (!on && now.is(Blocks.LIGHT)) {
-                    level.setBlock(at, Blocks.AIR.defaultBlockState(), 2);
+                    level.setBlock(at, now.getFluidState().createLegacyBlock(), 3); // somebody may have put water there, or it waits beside it
                 }
             }
         }

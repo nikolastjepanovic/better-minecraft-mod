@@ -1,6 +1,7 @@
 package betterminecraft.mixin;
 
 import betterminecraft.furniture.Art;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.decoration.painting.Painting;
@@ -20,6 +21,7 @@ abstract class PaintingMixin {
         Painting painting = (Painting) (Object) this;
         ItemStack stack = Art.of(painting.getVariant().value(), level.getServer());
         if (stack != null && !stack.isEmpty()) {
+            stack.set(DataComponents.CUSTOM_NAME, painting.getCustomName());
             painting.spawnAtLocation(level, stack);
             ci.cancel();
         }

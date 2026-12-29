@@ -111,7 +111,7 @@ public final class StocksMenu extends ButtonMenu {
     private void sell(int wanted) {
         int count = Math.min(wanted, exchange.shares(id, company));
         long paid = exchange.proceeds(company, count);
-        long gain = count == 0 ? 0 : paid - exchange.paid(id, company) * count / exchange.shares(id, company);
+        long gain = count == 0 ? 0 : paid - (exchange.paid(id, company) - exchange.dividends(id, company)) * count / exchange.shares(id, company);
         long kept = wanted != Integer.MAX_VALUE && count < wanted ? -1 : exchange.sell(economy, id, company, count);
         if (kept < 0) {
             fail(count == 0 ? "You have no shares of this company" : "You have only " + shares(count));
@@ -136,27 +136,31 @@ public final class StocksMenu extends ButtonMenu {
     }
 
     /** What the player has of one company, or of all of them. */
-    private List<Component> own(long value, long paid) {
-        long gain = value - paid;
+    private List<Component> own(long value, long paid, long dividends) {
+        long gain = value + dividends - paid;
         return java.util.Arrays.asList(Compat.text("Worth " + Money.format(value) + " after the fee", ChatFormatting.GOLD),
             Compat.text((gain < 0 ? "Loss: " : "Profit: ") + Money.format(Math.abs(gain)) + (paid == 0 ? ""
-                : String.format(Locale.ROOT, " (%+.1f%%)", gain * 100.0 / paid)), gain < 0 ? ChatFormatting.RED : ChatFormatting.GREEN));
+                : String.format(Locale.ROOT, " (%+.1f%%)%s", gain * 100.0 / paid, dividends == 0 ? "" : " with dividends")), gain < 0 ? ChatFormatting.RED : ChatFormatting.GREEN));
     }
 
     private List<Component> lines(Company which) {
         List<Component> lines = new ArrayList<>();
         lines.add(gray(which.about));
+        lines.add(gray("Risk: " + which.risk()));
         if (!exchange.isOpen(which)) {
             lines.add(Compat.text("Bankrupt. A new company opens soon", ChatFormatting.RED));
             return lines;
         }
         lines.add(Compat.text("One share: " + Money.format(exchange.price(which)), ChatFormatting.GOLD));
         lines.add(percent("Since yesterday", exchange.change(which, Exchange.STEPS_PER_DAY)));
-        lines.add(percent("In 10 days", exchange.change(which, Exchange.KEPT)));
+        lines.add(percent("Over 10 days", exchange.change(which, Exchange.KEPT)));
+        if (exchange.isInDanger(which)) {
+            lines.add(Compat.text("Close to bankruptcy!", ChatFormatting.RED));
+        }
         int shares = exchange.shares(id, which);
         lines.add(gray("You have " + shares(shares)));
         if (shares > 0) {
-            lines.addAll(own(exchange.value(id, which), exchange.paid(id, which)));
+            lines.addAll(own(exchange.value(id, which), exchange.paid(id, which), exchange.dividends(id, which)));
         }
         return lines;
     }
@@ -179,15 +183,17 @@ public final class StocksMenu extends ButtonMenu {
 
     private void drawAll() {
         long paid = 0;
+        long dividends = 0;
         for (Company which : Company.values()) {
             slots.setItem(FIRST_COMPANY + which.ordinal(), Compat.icon(new ItemStack(icon(which)),
                 Compat.text(which.title, exchange.isOpen(which) && exchange.change(which, Exchange.STEPS_PER_DAY) >= 0 ? ChatFormatting.GREEN : ChatFormatting.RED),
                 lines(which)));
             paid += exchange.paid(id, which);
+            dividends += exchange.dividends(id, which);
         }
-        List<Component> lines = new ArrayList<>(own(exchange.value(id), paid));
+        List<Component> lines = new ArrayList<>(own(exchange.value(id), paid, dividends));
         lines.add(gray("Nobody knows where a price goes next. Shares grow"));
-        lines.add(gray("a little over many days, and can also lose everything"));
+        lines.add(gray("a little over many days, and can also lose nearly everything"));
         lines.add(gray("Buying and selling costs 1% each"));
         slots.setItem(ALL, button(Items.GOLD_BLOCK, Compat.text("All your shares", ChatFormatting.YELLOW), lines.toArray(new Component[0])));
         List<Exchange.News> news = exchange.news();
@@ -205,12 +211,12 @@ public final class StocksMenu extends ButtonMenu {
             boolean most = AMOUNTS[i] == Integer.MAX_VALUE;
             int buys = most ? exchange.affordable(id, company, economy.balance(id)) : AMOUNTS[i];
             ItemStack buy = button(Items.EMERALD, Compat.text(most ? "Buy as many as you can" : "Buy " + shares(buys), ChatFormatting.GREEN),
-                gray((most ? shares(buys) + " for " : "For ") + Money.format(exchange.cost(company, buys))));
+                gray((most ? shares(buys) + " for " : "For ") + Money.format(exchange.cost(company, buys)) + ", with the fee of 1%"));
             buy.setCount(most ? 64 : Math.min(64, AMOUNTS[i]));
             slots.setItem(BUY + i, buy);
             int sells = most ? exchange.shares(id, company) : AMOUNTS[i];
             ItemStack sell = button(Items.REDSTONE, Compat.text(most ? "Sell all" : "Sell " + shares(sells), ChatFormatting.RED),
-                gray((most ? shares(sells) + " for " : "For ") + Money.format(exchange.proceeds(company, sells))));
+                gray((most ? shares(sells) + " for " : "For ") + Money.format(exchange.proceeds(company, sells)) + ", less the fee of 1%"));
             sell.setCount(most ? 64 : Math.min(64, AMOUNTS[i]));
             slots.setItem(SELL + i, sell);
         }

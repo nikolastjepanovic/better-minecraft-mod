@@ -2,6 +2,7 @@ package betterminecraft.power;
 
 import betterminecraft.Compat;
 import betterminecraft.furniture.WardrobeContents;
+import betterminecraft.mixin.CompoundContainerAccess;
 import betterminecraft.shop.Goods;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -132,6 +133,12 @@ public final class Storage {
     /** The chest on top of the hub. What is put there is stored away. */
     private static Container intake(ServerLevel level, Device device) {
         return isChest(level.getBlockEntity(device.pos.above())) ? HopperBlockEntity.getContainerAt(level, device.pos.above()) : null;
+    }
+
+    /** Whether a chest was broken or has unloaded since it was found. What is put into it then is lost. */
+    static boolean isGone(Container chest) {
+        return chest instanceof BlockEntity entity ? entity.isRemoved()
+            : chest instanceof CompoundContainerAccess both && (isGone(both.betterMinecraftMod$first()) || isGone(both.betterMinecraftMod$second()));
     }
 
     // --- what is inside

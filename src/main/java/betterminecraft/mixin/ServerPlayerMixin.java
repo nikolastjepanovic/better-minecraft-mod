@@ -2,6 +2,7 @@ package betterminecraft.mixin;
 
 import betterminecraft.inventory.ExtraSlots;
 import betterminecraft.jobs.Work;
+import betterminecraft.shop.Screens;
 import betterminecraft.travel.Travel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,7 +24,14 @@ abstract class ServerPlayerMixin {
     /** Before anything is dropped. */
     @Inject(method = "die", at = @At("HEAD"))
     private void betterMinecraftMod$died(DamageSource source, CallbackInfo ci) {
+        Screens.returnGoods((ServerPlayer) (Object) this);
         Travel.died((ServerPlayer) (Object) this);
+    }
+
+    /** Before the player is saved. */
+    @Inject(method = "disconnect", at = @At("HEAD"))
+    private void betterMinecraftMod$left(CallbackInfo ci) {
+        Screens.returnGoods((ServerPlayer) (Object) this);
     }
 
     /** After a death, the slots were emptied if the inventory was. */

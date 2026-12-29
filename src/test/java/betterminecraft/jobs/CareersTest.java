@@ -65,6 +65,36 @@ class CareersTest {
     }
 
     @Test
+    void placedOresNeverPayOnceTheModWatches() {
+        careers.watch(PLAYER, "diamond_ore", 5);
+        careers.watch(PLAYER, "diamond_ore", 90);
+        for (int i = 0; i < 64; i++) {
+            assertTrue(careers.wasPlaced(PLAYER, "diamond_ore", 69), "placed before the first one was broken");
+        }
+        assertFalse(careers.wasPlaced(PLAYER, "diamond_ore", 69), "a real one");
+    }
+
+    @Test
+    void blocksOfDronesAreNoWork() throws IOException {
+        careers.placedFor(PLAYER, "gold_ore"); // not known yet, so nothing to count from
+        careers.watch(PLAYER, "gold_ore", 0);
+        careers.placedFor(PLAYER, "gold_ore");
+        careers.placedFor(PLAYER, "gold_ore");
+        careers.save();
+        Careers loaded = new Careers(dir.resolve("careers.properties"));
+        assertTrue(loaded.wasPlaced(PLAYER, "gold_ore", 0));
+        assertTrue(loaded.wasPlaced(PLAYER, "gold_ore", 0));
+        assertFalse(loaded.wasPlaced(PLAYER, "gold_ore", 0));
+    }
+
+    @Test
+    void aBreedingMachineIsPaidLikeAFarm() {
+        assertEquals(Wages.BREED, Work.birth(1));
+        assertEquals(Wages.BREED, Work.birth(Work.FULL_BIRTHS));
+        assertEquals(Wages.BREED / 5, Work.birth(Work.FULL_BIRTHS + 1));
+    }
+
+    @Test
     void everythingSurvivesARestart() throws IOException {
         careers.join(PLAYER, Career.EXPLORER);
         careers.join(PLAYER, Career.BUILDER);

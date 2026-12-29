@@ -187,7 +187,7 @@ It needs open sky above it, and batteries with room. It holds two strikes and gi
 
 Do not stand beside it in a storm, and keep it away from wood.
 ## Nuclear Reactor = nuclear_reactor
-1,000 E per second, as much as 100 solar panels. One Uranium Rod ($3,500) lasts for half an hour of full power.
+1,000 E per second, as much as 100 solar panels. One Uranium Rod ($40,000) lasts for half an hour of full power.
 
 IT NEEDS WATER. At least 3 of its 6 sides have to touch water, still or flowing. Otherwise it heats up by 2% every second and EXPLODES at 100%.
 
@@ -321,7 +321,7 @@ It walls off water and lava, and takes neither chests nor machines. If a chest i
 
 Do not stand below it!
 ## Auto Farm = auto_farm
-Sows, grows and harvests wheat, carrots, potatoes and beetroot in the 9x9 blocks around it. 20 E per second.
+Sows, grows and harvests wheat, carrots, potatoes and beetroot in the 9x9 blocks around it. 12 E per second.
 
 1. Place it in the middle, on the ground.
 2. Till the ground around it with a hoe. Keep water near, or the soil dries out.
@@ -546,12 +546,14 @@ searches in it, for machines and furniture too. /sell sells many things at once.
 
 /board hides or shows the board at the right with your money and what your electricity earns.
 
-Selling pays 35% of the price. Goods in demand pay 50% more, and they change every day.
+Selling pays 35% of the price, and 5% for diamond gear and chainmail. Goods in demand pay 50% more, and they change every day.
 ## Jobs
 /jobs shows six careers that pay you for what you do anyway, and three missions a day with a large reward.
 ## Stock Exchange
 /stocks shows nine companies. Prices change every 50 seconds, also at night. The bank keeps 1% of every trade.
 
-Companies pay dividends every 5 days. News can move a price a lot, and a company can go bankrupt. Do not put all your money into one.
+Shares grow by about 0.15% a day, so buying and selling costs as much as 13 days bring. Be patient.
+
+News can move a price a lot. If a company goes bankrupt, you only get its last, low price. Do not put all your money into one.
 ## Loans
-/loan lends you money and shows what you pay back. Paying back early is cheaper.
+/loan lends you money and shows what you pay back. Paying back early is cheaper. Every loan you repay without being late lets you borrow more the next time.

@@ -94,7 +94,9 @@ public final class EnergyWeapon extends RightClickItem {
         }
         LivingEntity target = null;
         for (LivingEntity entity : level.getEntitiesOfClass(LivingEntity.class, new AABB(from.x, from.y, from.z, to.x, to.y, to.z).inflate(1))) {
-            Optional<Vec3> hit = entity == player || !entity.isAlive() ? Optional.empty() : entity.getBoundingBox().inflate(0.3).clip(from, to);
+            // Neither what the player rides, or who rides along, nor somebody who is not really there
+            boolean spared = entity.getRootVehicle() == player.getRootVehicle() || !entity.isAlive() || entity.isSpectator();
+            Optional<Vec3> hit = spared ? Optional.empty() : entity.getBoundingBox().inflate(0.3).clip(from, to);
             if (hit.isPresent()) {
                 target = entity; // the closest one, because the line now ends here
                 to = hit.get();

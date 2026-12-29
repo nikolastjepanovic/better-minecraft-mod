@@ -1,11 +1,9 @@
 package betterminecraft.economy;
 
+import betterminecraft.SaveFile;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -33,10 +31,12 @@ public final class Economy {
 
     // tools/generate_prices.py checks for profit loops with these two values. Change them together.
     static final double SELL_RATIO = 0.35;
+    /** Villagers sell diamond tools, diamond armor and chainmail for emeralds, which cost less than what the shop would pay otherwise. */
+    static final double USED_RATIO = 0.05;
     public static final double SOLD_SHARE = SELL_RATIO;
     static final double DEMAND_BONUS = 1.5;
 
-    /** What a new customer can borrow. Loans that are repaid on time raise it, up to {@link #HIGHEST_LIMIT}. */
+    /** What a new customer can borrow. Every loan that is repaid without being late raises it by as much, up to {@link #HIGHEST_LIMIT}. */
     public static final long FIRST_LIMIT = 10_000_00;
     public static final long HIGHEST_LIMIT = 100_000_00;
     /** A loan is repaid in equal parts. The player chooses how many, and how many Minecraft days apart. */
@@ -54,9 +54,16 @@ public final class Economy {
     /** Ticks before an installment at which a player without enough money is warned. */
     static final long WARNING = 6000;
 
+    /** Ticks a loan has to run before it raises the limit, so that borrowing and repaying at once does not. */
+    public static final long SHORTEST_LOAN = 6000;
     /** Players who finish missions can borrow more: this much for each level of every mission. */
-    static final long LIMIT_PER_LEVEL = 1_000_00;
+    static final long LIMIT_PER_LEVEL = 3_000_00;
     public static final long HIGHEST_MISSION_LIMIT = 400_000_00;
+
+    private static final String BORROWED = "Borrowed from the bank";
+    private static final String REPAID = "Repaid the loan";
+    private static final String INSTALLMENT = "Loan installment";
+    private static final String PART_PAID = "Part of a loan installment, all you had";
 
     private final Path file;
     private final Map<UUID, Loan> loans = new HashMap<>();
@@ -68,6 +75,9 @@ public final class Economy {
     private final Map<UUID, Long> balances = new HashMap<>();
     private final History history = new History();
     private long salt = new Random().nextLong();
+    private long demandDay;
+    /** The goods of that day, or null before anybody asked. */
+    private List<Price> demands;
     private boolean dirty;
 
     private static final class Loan {
@@ -76,7 +86,11 @@ public final class Economy {
         long planned;
         long installment;
         long due;
-        /** Installments that were paid when they were due. They raise the limit in the end. */
+        /** What the player got. It raises the limit in the end. */
+        long borrowed;
+        /** When that was. */
+        long start;
+        /** Installments that were paid when they were due, without the price of the loan. */
         long onTime;
         boolean wasLate;
         /** Days between two installments. */
@@ -130,9 +144,11 @@ public final class Economy {
 
     /** Every change of money needs a reason, see {@link History#add}. */
     private void add(UUID player, long cents, int count, String reason, String icon) {
-        if (cents != 0) {
-            balances.put(player, balance(player) + cents);
-            history.add(player, cents, balance(player), System.currentTimeMillis(), count, reason, icon);
+        long before = balance(player);
+        long after = cents > Long.MAX_VALUE - Math.max(0, before) ? Long.MAX_VALUE : before + cents;
+        if (after != before) {
+            balances.put(player, after);
+            history.add(player, after - before, after, System.currentTimeMillis(), count, reason, icon);
             dirty = true;
         }
     }
@@ -301,19 +317,21 @@ public final class Economy {
         Loan loan = new Loan();
         loan.debt = cents + cost(cents, installments, every);
         loan.planned = loan.debt;
+        loan.borrowed = cents;
+        loan.start = now;
         loan.installment = installment(cents, installments, every);
         loan.interest = cost(cents, installments, every) / installments;
         loan.left = installments;
         loan.every = every;
         loan.due = now + every * DAY;
         loans.put(player, loan);
-        add(player, cents, 0, "Borrowed from the bank", "emerald");
+        add(player, cents, 0, BORROWED, "emerald");
         return true;
     }
 
     /** Pays back up to {@code cents}, limited by the debt and the balance. Returns what was paid. */
     public long repay(UUID player, long cents) {
-        return repay(player, cents, "Repaid the loan");
+        return repay(player, cents, REPAID);
     }
 
     private long repay(UUID player, long cents, String reason) {
@@ -336,11 +354,57 @@ public final class Economy {
         dirty = true;
     }
 
-    /** Only installments that fell due count, so borrowing and repaying at once does not raise the limit. */
     private void raiseLimit(UUID player, Loan loan) {
-        if (!loan.wasLate) {
-            long raised = limits.getOrDefault(player, FIRST_LIMIT) + loan.onTime / 2;
-            limits.put(player, Math.min(HIGHEST_LIMIT, raised - raised % 100_00));
+        if (!loan.wasLate && lastCollection - loan.start >= SHORTEST_LOAN) {
+            limits.put(player, raised(player, loan.borrowed));
+        }
+    }
+
+    private long raised(UUID player, long borrowed) {
+        long raised = limits.getOrDefault(player, FIRST_LIMIT) + borrowed;
+        return Math.min(HIGHEST_LIMIT, raised - raised % 100_00);
+    }
+
+    /** What the player can borrow after repaying the loan of now, or 0 if it was late and does not raise the limit. */
+    public long limitAfterLoan(UUID player) {
+        Loan loan = loans.get(player);
+        return loan == null || loan.wasLate ? 0 : raised(player, loan.borrowed) + missionLimit(player);
+    }
+
+    /**
+     * Until version 1.13, only installments that fell due raised the limit, and only by half. Repaying early raised it by nothing.
+     * This makes up for it, as far as the history goes back.
+     */
+    private void raiseOldLimits() {
+        limits.replaceAll((player, limit) -> Math.min(HIGHEST_LIMIT, limit + Math.max(0, limit - FIRST_LIMIT)));
+        for (UUID player : new ArrayList<>(balances.keySet())) {
+            long borrowed = 0;
+            long since = 0;
+            long repaid = 0; // when the last money for it was paid
+            List<History.Entry> entries = history.of(player);
+            for (int i = entries.size() - 1; i >= 0; i--) {
+                History.Entry entry = entries.get(i);
+                if (entry.text().equals(BORROWED)) {
+                    raiseOldLimit(player, borrowed, repaid - since);
+                    borrowed = entry.cents;
+                    since = entry.time;
+                    repaid = 0;
+                } else if (entry.text().equals(REPAID) || entry.text().equals(INSTALLMENT)) {
+                    repaid = entry.time;
+                } else if (entry.text().equals(PART_PAID)) {
+                    borrowed = 0;
+                }
+            }
+            if (!loans.containsKey(player)) {
+                raiseOldLimit(player, borrowed, repaid - since);
+            }
+        }
+        dirty = true;
+    }
+
+    private void raiseOldLimit(UUID player, long borrowed, long milliseconds) {
+        if (borrowed > 0 && milliseconds >= SHORTEST_LOAN * 50) {
+            limits.put(player, raised(player, borrowed));
         }
     }
 
@@ -374,7 +438,7 @@ public final class Economy {
         wanted = Math.min(wanted, payoff(loan));
         if (balance(player) >= wanted) {
             loan.onTime += loan.installment - loan.interest;
-            repay(player, wanted, "Loan installment");
+            repay(player, wanted, INSTALLMENT);
             if (!loans.containsKey(player)) {
                 notices.add(new Notice(player, "The last installment of " + Money.format(wanted) + " is paid. You can now borrow "
                     + Money.format(limit(player)), true));
@@ -384,7 +448,7 @@ public final class Economy {
             }
             return;
         }
-        repay(player, wanted, "Part of a loan installment, all you had");
+        repay(player, wanted, PART_PAID);
         long interest = Math.max(0, Math.min((long) Math.ceil(loan.debt * INTEREST), HIGHEST_DEBT - loan.debt));
         loan.debt += interest;
         loan.wasLate = true;
@@ -481,7 +545,7 @@ public final class Economy {
          * @return what this batch pays, in cents
          */
         public long add(Price price, int count, double condition) {
-            double each = price.buyCents * condition * SELL_RATIO * (isDemanded(price.market, now) ? DEMAND_BONUS : 1);
+            double each = price.buyCents * condition * price.soldShare * (isDemanded(price.market, now) ? DEMAND_BONUS : 1);
             long cents = (long) (each * count + 1e-6);
             total += cents;
             long[] sum = sold.computeIfAbsent(price.item, item -> new long[2]);
@@ -522,9 +586,13 @@ public final class Economy {
 
     /** The goods whose whole market pays extra today. The same for the entire Minecraft day. */
     public List<Price> demands(long now) {
-        List<Price> goods = new ArrayList<>(PriceTable.demandable());
-        Collections.shuffle(goods, new Random(salt ^ (now / DAY) * 0x9E3779B97F4A7C15L));
-        return goods.subList(0, DEMANDS_PER_DAY);
+        if (demands == null || demandDay != now / DAY) { // every sale asks, so they are only drawn once
+            demandDay = now / DAY;
+            List<Price> goods = new ArrayList<>(PriceTable.demandable());
+            Collections.shuffle(goods, new Random(salt ^ demandDay * 0x9E3779B97F4A7C15L));
+            demands = List.copyOf(goods.subList(0, DEMANDS_PER_DAY));
+        }
+        return demands;
     }
 
     public boolean isDemanded(String market, long now) {
@@ -539,11 +607,9 @@ public final class Economy {
     // --- storage
 
     private void load() throws IOException {
-        Properties p = new Properties();
-        try (InputStream in = Files.newInputStream(file)) {
-            p.load(in);
-        }
+        Properties p = SaveFile.read(file);
         try {
+            SaveFile.require(!p.isEmpty(), "nothing");
             for (String key : p.stringPropertyNames()) {
                 String value = p.getProperty(key);
                 if (key.equals("salt")) {
@@ -565,6 +631,15 @@ public final class Economy {
                         loan.left = Integer.parseInt(parts[8]);
                         loan.mercy = Mercy.valueOf(parts[9]);
                     }
+                    if (parts.length > 10) {
+                        loan.borrowed = Long.parseLong(parts[10]);
+                        loan.start = Long.parseLong(parts[11]);
+                    } else { // before 1.14.0
+                        loan.borrowed = loan.onTime + (loan.left > 0 ? (loan.installment - loan.interest) * loan.left : loan.planned);
+                    }
+                    SaveFile.require(loan.borrowed >= 0, value);
+                    SaveFile.require(loan.debt > 0 && loan.planned >= 0 && loan.installment > 0 && loan.planned / loan.installment <= 100
+                        && loan.due >= 0 && loan.every > 0 && loan.every <= 100, value);
                     loans.put(UUID.fromString(key.substring("loan.".length())), loan);
                 } else if (key.startsWith("work.")) {
                     String[] parts = value.split("@", -1);
@@ -583,6 +658,9 @@ public final class Economy {
                     limits.put(UUID.fromString(key.substring("limit.".length())), Long.parseLong(value));
                 }
             }
+            if (!p.containsKey("whole-loans-raise-limits")) {
+                raiseOldLimits();
+            }
         } catch (RuntimeException e) {
             throw new IOException("Cannot read " + file, e);
         }
@@ -598,19 +676,15 @@ public final class Economy {
         balances.forEach((id, cents) -> p.setProperty("balance." + id, Long.toString(cents)));
         loans.forEach((id, loan) -> p.setProperty("loan." + id, loan.debt + "@" + loan.planned + "@" + loan.installment
             + "@" + loan.due + "@" + loan.onTime + "@" + loan.wasLate + "@" + loan.every + "@" + loan.interest + "@" + loan.left
-            + "@" + loan.mercy));
+            + "@" + loan.mercy + "@" + loan.borrowed + "@" + loan.start));
+        p.setProperty("whole-loans-raise-limits", "true");
         // The empty fields are what versions before 1.12.0 expect there.
         work.forEach((id, done) -> p.setProperty("work." + id, done.held + "@0@" + done.levels + "@" + done.finished + "@"));
         history.write().forEach((id, text) -> p.setProperty("history." + id, text));
         hiddenTimers.forEach(id -> p.setProperty("hidden-timer." + id, "true"));
         hiddenBoards.forEach(id -> p.setProperty("hidden-board." + id, "true"));
         limits.forEach((id, cents) -> p.setProperty("limit." + id, Long.toString(cents)));
-        Files.createDirectories(file.getParent());
-        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
-        try (OutputStream out = Files.newOutputStream(temp)) {
-            p.store(out, "Better Minecraft Mod economy. Money is in cents.");
-        }
-        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+        SaveFile.write(file, p, "Better Minecraft Mod economy. Money is in cents.");
         dirty = false;
     }
 }

@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.13.1.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.14.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.13.1.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.13.1.jar`
+On Linux: `sha256sum better-minecraft-mod-1.14.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.14.0.jar`
 
 ## Installation
 
@@ -90,8 +90,8 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 
 1. Mine, chop and hunt as always. Type `/sell` and Shift-click what you do not need.
 2. Type `/shop` to buy blocks, food and tools with the money.
-3. Save $5,000 for a Fuel Generator and a Grid Exporter on the **Electricity** page. The Handbook ($1,000) explains how every machine has to be placed. Feed it with coal you mined, and it earns money for you.
-4. Choose two careers in `/jobs`. From then on you are also paid for the work itself, for example for every ore you mine.
+3. Choose two careers in `/jobs`. They are free, and from then on you are also paid for the work itself, for example for every ore you mine. Do it early.
+4. Save about $30,000 for a Water Turbine and a Grid Exporter from the **Electricity** group. They earn money for you day and night. The Handbook ($1,000) explains how every machine has to be placed. The Fuel Generator is cheaper and good for a first machine at home, but selling its electricity brings only a little more than selling the coal.
 5. From there on it is up to you: super tools, automatic mines and farms, a reactor, or a suit that flies.
 
 ## Commands
@@ -169,7 +169,7 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 | Bioreactor | $20,000 | 30 E per second from crops, leaves and rotten flesh |
 | Geothermal Plant | $40,000 | 3 E per second for every lava source in the 3x3 below it, up to 27. The Nether is full of lava |
 | Lightning Collector | $80,000 | 100,000 E whenever lightning strikes it in a thunderstorm |
-| Nuclear Reactor | $400,000 | 1,000 E per second from Uranium Rods ($3,500 each, for half an hour). Needs water on three sides, or it overheats and **explodes** |
+| Nuclear Reactor | $400,000 | 1,000 E per second from Uranium Rods ($40,000 each, for half an hour). Needs water on three sides, or it overheats and **explodes** |
 
 | Stores and carries | Price | |
 | --- | --- | --- |
@@ -194,7 +194,7 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 | Laser Drill | $150,000 | 10 E per block. Digs a shaft of 3x3 to 31x31 blocks down to bedrock, into the chests beside it |
 | Builder Station | $100,000 | 5 E per block. Drones build whole houses from [blueprints](#builder-drones) |
 | Smart Storage | $50,000 | 5 E per second. Makes one sorted store of all chests that touch it or each other |
-| Auto Farm | $30,000 | 20 E per second. Sows, grows and harvests the 9x9 field around it |
+| Auto Farm | $30,000 | 12 E per second. Sows, grows and harvests the 9x9 field around it |
 | Item Magnet | $30,000 | 3 E per second. Puts items within 8 blocks into the chests beside it |
 | Repair Station | $60,000 | 10 E per second. Repairs worn items in a chest beside it or on players nearby, but not super tools |
 | Defense Turret | $90,000 | 100 E per shot. Shoots monsters it can see within 12 blocks, but not named ones |
@@ -254,7 +254,7 @@ Both are ready to use and only sold on the electricity page. Right-click the gro
 - Buying coal to sell the electricity does not pay. Mine it, or grow trees for charcoal.
 - If you remove the mod, its blocks and items disappear from the world. Run `/forceload remove all` first in each dimension with machines, so that their chunks can unload.
 
-A good start is one generator and a Grid Exporter, which pay for themselves in about 5 hours if you mine the coal. Four solar panels need about 9 hours, an Auto Miner about 16 and an Auto Farm about 20. A reactor costs the most and earns by far the most: it pays for itself in about 4 hours.
+The blueprint is the expensive part, so the first machine of a kind takes longest to pay for itself. The first Water Turbine with a Grid Exporter needs about 12 hours, and every further one about 5. For Wind Turbines on a mountain it is 14 and 4 hours, for Geothermal Plants 16 and 5, and for Solar Panels 25 and 4. An Auto Miner needs about 16 hours if you do not count its electricity, and an Auto Farm with a Bioreactor 23. A Nuclear Reactor costs about $770,000 with its material and earns about $71,000 an hour after paying for its rods: 11 hours for the first one, and 5 for every further one.
 
 A Grid Exporter shows on its sides what it sells at this moment, and the board at the right adds it all up:
 
@@ -309,7 +309,7 @@ You start with $100.
 
 - **Almost everything has a price.** That is over 1,500 items in the newest version. Creative-only things such as bedrock and spawn eggs are not traded.
 - **Prices follow the recipes.** Raw materials have a set price, and a crafted item costs what its cheapest recipe costs, plus 5%.
-- **Selling pays 35% of the buy price,** so trading supports your survival world instead of replacing it. It pays the same however much you sell.
+- **Selling pays 35% of the buy price,** so trading supports your survival world instead of replacing it. It pays the same however much you sell. Diamond tools, diamond armor and chainmail only bring 5%, because villagers hand them out for a few emeralds.
 - **Daily demand.** Three goods, and most things made from them, pay 50% more each day.
 - **No money loops.** The price generator follows every recipe from every version and fails if buying, crafting and selling could make a profit.
 
@@ -335,6 +335,8 @@ Choose up to two careers in `/jobs`. A career **pays at once for what you do any
 - **There are 50 levels.** Each one adds 3% to the pay, makes the perk better and brings a bonus of $50 times the level.
 - Blocks that you placed yourself do not count as mined, and a block that you break and place again does not count as built.
 - Monster farms pay the hunter in full for 40 kills at one place, and a fifth after that until it has been quiet for 10 minutes.
+- The farmer is paid in full for 100 births a day, and a fifth after that. A Super Axe earns the full wage for the log you hit and a fifth for the others.
+- Blocks that your Builder drones placed do not count as mined either.
 
 ### Missions
 
@@ -362,8 +364,8 @@ Every Minecraft day brings three missions: an easy one, a hard one and a deadly 
 - **You choose how often you pay:** every Minecraft day (20 minutes), every 3 days, or every 7 days. **And how many times:** 3, 5, 7 or 10. The bank takes the installments from your balance on its own.
 - **Short loans cost little, long ones more:** 2%, plus 0.5% for every day the loan runs. For $10,000 that is $350 over 3 days, $950 over 15 days and $3,700 over 70 days.
 - **Repaying early saves money.** Installments that have not started yet cost nothing. Paying a whole installment ahead also gives you more time. Only the total counts, not in how many parts you pay it.
-- **Loans repaid on time raise your limit** by half of the loan: $15,000, then $22,500, up to $100,000. Only installments whose day has come count, so repaying everything at once does not raise it.
-- **Heroes can borrow more.** Every finished [mission](#missions) adds $1,000, $2,000 or $3,000 to the limit, depending on its level, up to $400,000. A loan you already have does not change.
+- **Every loan you repay raises your limit** by as much as you borrowed: $20,000 after the first $10,000, then $40,000, up to $100,000. You may repay early, as long as the loan ran for 5 minutes and no installment was missed. `/loan` shows what you can borrow next.
+- **Heroes can borrow more.** Every finished [mission](#missions) adds $3,000, $6,000 or $9,000 to the limit, depending on its level, up to $400,000. A loan you already have does not change.
 - **If you die,** you can put off the next installment in `/loan`, once per loan.
 - **If the money is not there on the day, it gets expensive.** The bank takes what you have, adds 10% interest to the whole debt, and does so again with every installment you miss. Half of every sale goes to the bank until you have caught up, including the electricity you sell and what careers and missions pay. That loan does not raise your limit.
 - **A bar at the top of the screen counts down** to the next installment. It turns red if you do not have enough money. The clock in `/loan` hides it.
@@ -372,7 +374,11 @@ Every Minecraft day brings three missions: an easy one, a hard one and a deadly 
 
 ### Stock exchange
 
-`/stocks` sells shares of nine made-up companies. Prices change every 50 seconds, with charts of the last ten Minecraft days. News move single companies, all of them follow the market a little, and they pay dividends every five days. On average shares grow slowly, but a company can also go bankrupt. The bank keeps 1% of every trade.
+`/stocks` sells shares of nine made-up companies. Prices change every 50 seconds, with charts of the last ten Minecraft days. News move single companies, all of them follow the market a little, and they pay dividends every five days. The bank keeps 1% of every trade.
+
+- **On average shares grow by 0.15% a day,** dividends included. That is slow: buying and selling costs as much as 13 days of it. Whoever trades every day loses almost everything in the long run.
+- **They are a real risk.** In a simulation of 1,000 days, money that was spread over all nine companies, with every dividend put back in, usually came to about twice as much. But every fourth player had less than before, and after 100 days it was still two in five. The window shows how risky each company is.
+- **A company can go bankrupt.** Its owners get the last price of their shares, which is about 4% of what they cost at first. The window warns you when a company is close to it.
 
 ## Compatibility
 

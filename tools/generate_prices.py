@@ -22,8 +22,9 @@ OUT = os.path.join(HERE, "../src/main/resources/better-minecraft-mod/prices.tsv"
 
 CRAFT_BONUS = 1.05
 FUEL = 0.2              # kept low: smelting with free fuel must not beat the shop
-# Keep in sync with Market.java
+# Keep in sync with Economy.java
 SELL_RATIO = 0.35
+USED_RATIO = 0.05
 DEMAND_BONUS = 1.5
 
 # Creative-only, technical, or impossible to hold in survival.
@@ -256,7 +257,7 @@ def main():
             if c < get.get(r[0], math.inf) - 1e-9:
                 get[r[0]] = c
                 changed = True
-    best = {i: buy[i] * SELL_RATIO * DEMAND_BONUS / get[i] for i in buy if i in get}
+    best = {i: buy[i] * (USED_RATIO if "used" in flags[i] else SELL_RATIO) * DEMAND_BONUS / get[i] for i in buy if i in get}
     worst = max(best, key=best.get)
     print(f"{len(items)} items in {len(jars)} versions, {len(value)} priced, {len(items - traded)} not traded")
     print(f"closest to an exploit: {worst} pays back {best[worst]:.0%} of what it costs to make")

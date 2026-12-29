@@ -1,0 +1,63 @@
+# Better Minecraft Mod electricity
+blueprint	00000000-0000-0001-0000-000000000001	auto_farm
+blueprint	00000000-0000-0001-0000-000000000001	auto_miner
+blueprint	00000000-0000-0001-0000-000000000001	battery_station
+blueprint	00000000-0000-0001-0000-000000000001	bioreactor
+blueprint	00000000-0000-0001-0000-000000000001	conduit
+blueprint	00000000-0000-0001-0000-000000000001	control_screen
+blueprint	00000000-0000-0001-0000-000000000001	defense_turret
+blueprint	00000000-0000-0001-0000-000000000001	dimension_relay
+blueprint	00000000-0000-0001-0000-000000000001	electric_fence
+blueprint	00000000-0000-0001-0000-000000000001	electric_furnace
+blueprint	00000000-0000-0001-0000-000000000001	elevator
+blueprint	00000000-0000-0001-0000-000000000001	generator
+blueprint	00000000-0000-0001-0000-000000000001	geothermal_plant
+blueprint	00000000-0000-0001-0000-000000000001	grid_exporter
+blueprint	00000000-0000-0001-0000-000000000001	item_magnet
+blueprint	00000000-0000-0001-0000-000000000001	lamp
+blueprint	00000000-0000-0001-0000-000000000001	large_battery
+blueprint	00000000-0000-0001-0000-000000000001	lightning_collector
+blueprint	00000000-0000-0001-0000-000000000001	medium_battery
+blueprint	00000000-0000-0001-0000-000000000001	nuclear_reactor
+blueprint	00000000-0000-0001-0000-000000000001	power_vault
+blueprint	00000000-0000-0001-0000-000000000001	radar
+blueprint	00000000-0000-0001-0000-000000000001	repair_station
+blueprint	00000000-0000-0001-0000-000000000001	shield
+blueprint	00000000-0000-0001-0000-000000000001	small_battery
+blueprint	00000000-0000-0001-0000-000000000001	solar_panel
+blueprint	00000000-0000-0001-0000-000000000001	teleporter
+blueprint	00000000-0000-0001-0000-000000000001	water_turbine
+blueprint	00000000-0000-0001-0000-000000000001	wind_turbine
+blueprint	00000000-0000-0001-0000-000000000001	wireless_hub
+blueprint	00000000-0000-0001-0000-000000000001	wireless_link
+device	minecraft:overworld	auto_farm	0	64	0	00000000-0000-0001-0000-000000000001	500	0				off	
+device	minecraft:overworld	auto_miner	3	64	-1	00000000-0000-0001-0000-000000000001	500	0	diamond		coal=3 diamond=70	on	Old faithful
+device	minecraft:overworld	battery_station	6	64	-2	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:the_nether	bioreactor	9	64	-3	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	conduit	12	64	-4	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	control_screen	15	64	-5	00000000-0000-0001-0000-000000000001	500	0				off	
+device	minecraft:overworld	defense_turret	18	64	-6	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	dimension_relay	21	64	-7	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	electric_fence	24	64	-8	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	electric_furnace	27	64	-9	00000000-0000-0001-0000-000000000001	500	0		iron_ore=5		on	
+device	minecraft:the_nether	elevator	30	64	-10	00000000-0000-0001-0000-000000000001	500	0				off	
+device	minecraft:overworld	generator	33	64	-11	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	geothermal_plant	36	64	-12	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	grid_exporter	39	64	-13	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	item_magnet	42	64	-14	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	lamp	45	64	-15	00000000-0000-0001-0000-000000000001	500	0				off	
+device	minecraft:overworld	large_battery	48	64	-16	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:the_nether	lightning_collector	51	64	-17	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	medium_battery	54	64	-18	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	nuclear_reactor	57	64	-19	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	power_vault	60	64	-20	00000000-0000-0001-0000-000000000001	500	0				off	
+device	minecraft:overworld	radar	63	64	-21	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	repair_station	66	64	-22	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	shield	69	64	-23	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:the_nether	small_battery	72	64	-24	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	solar_panel	75	64	-25	00000000-0000-0001-0000-000000000001	500	0				off	
+device	minecraft:overworld	teleporter	78	64	-26	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	water_turbine	81	64	-27	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	wind_turbine	84	64	-28	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	wireless_hub	87	64	-29	00000000-0000-0001-0000-000000000001	500	0				on	
+device	minecraft:overworld	wireless_link	90	64	-30	00000000-0000-0001-0000-000000000001	500	0				off	

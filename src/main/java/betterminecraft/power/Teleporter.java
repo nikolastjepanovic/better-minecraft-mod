@@ -11,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
 
 /** Sends players over any distance, for energy. */
 public final class Teleporter {
@@ -24,21 +25,23 @@ public final class Teleporter {
         return Math.max(1, Math.round(Math.hypot((double) x - device.pos.getX(), (double) z - device.pos.getZ())));
     }
 
-    /** Null if there is none near the player. */
+    /** The one with the most energy, or null if there is none near the player. */
     public static Device near(PowerGrid grid, ServerPlayer player) {
+        Device fullest = null;
         for (Device device : grid.devices(Compat.level(player))) {
-            if (device.machine == Machine.TELEPORTER
+            if (device.machine == Machine.TELEPORTER && (fullest == null || device.energy > fullest.energy)
                     && player.getEyePosition(1).distanceTo(Compat.center(device.pos)) <= REACH) {
-                return device;
+                fullest = device;
             }
         }
-        return null;
+        return fullest;
     }
 
     /** Null if it worked, otherwise what is wrong. */
     public static String send(PowerGrid grid, Device device, ServerPlayer player, int x, int z) {
-        if (Missions.carriesParcel(player)) {
-            return "Your parcel must not be teleported";
+        String problem = problem(player);
+        if (problem != null) {
+            return problem;
         }
         ServerLevel level = (ServerLevel) Compat.level(player);
         long cost = cost(device, x, z);
@@ -65,6 +68,11 @@ public final class Teleporter {
         return null;
     }
 
+    /** Why the player cannot go anywhere now, or null. */
+    public static String problem(ServerPlayer player) {
+        return Missions.carriesParcel(player) ? "Your parcel must not be teleported" : Drone.isFlying(player) ? "Land the drone first" : null;
+    }
+
     public static boolean move(ServerPlayer player, String dimension, double x, double y, double z) {
         MinecraftServer server = ((ServerLevel) Compat.level(player)).getServer();
         for (ServerLevel level : server.getAllLevels()) {
@@ -88,7 +96,8 @@ public final class Teleporter {
         for (int i = x >> 4 << 4; i < (x >> 4 << 4) + 16; i++) {
             for (int j = z >> 4 << 4; j < (z >> 4 << 4) + 16; j++) {
                 int distance = (i - x) * (i - x) + (j - z) * (j - z);
-                if (distance < bestDistance) {
+                // The border can run through the middle of a block, so all of it has to be inside
+                if (distance < bestDistance && level.getWorldBorder().isWithinBounds(new AABB(new BlockPos(i, 64, j)))) {
                     BlockPos spot = column(level, i, j);
                     if (spot != null) {
                         best = spot;
@@ -115,9 +124,16 @@ public final class Teleporter {
     }
 
     public static boolean isSafe(ServerLevel level, BlockPos feet) {
-        BlockState ground = level.getBlockState(feet.below());
-        String id = Compat.id(ground.getBlock());
-        return !ground.isAir() && isFree(level, feet) && isFree(level, feet.above())
+        BlockPos below = feet.below();
+        return isFree(level, feet) && isFree(level, feet.above())
+            && (isGround(level, below) || !level.getBlockState(below).isAir() && isFree(level, below) && isGround(level, below.below()));
+    }
+
+    /** Something to stand on, or water. Nobody can stand on a torch or on vines. */
+    private static boolean isGround(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        String id = Compat.id(state.getBlock());
+        return (!state.getCollisionShape(level, pos).isEmpty() || !state.getFluidState().isEmpty())
             && !id.endsWith(":lava") && !id.endsWith("fire") && !id.endsWith("magma_block") && !id.endsWith("cactus")
             && !id.endsWith("powder_snow");
     }

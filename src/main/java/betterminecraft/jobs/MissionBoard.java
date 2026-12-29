@@ -1,8 +1,8 @@
 package betterminecraft.jobs;
 
+import betterminecraft.SaveFile;
 import betterminecraft.economy.Economy;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -166,10 +166,7 @@ public final class MissionBoard {
     // --- storage
 
     private void load() throws IOException {
-        Properties p = new Properties();
-        try (InputStream in = Files.newInputStream(file)) {
-            p.load(in);
-        }
+        Properties p = SaveFile.read(file);
         try {
             for (String key : p.stringPropertyNames()) {
                 String value = p.getProperty(key);
@@ -205,7 +202,7 @@ public final class MissionBoard {
             }
         });
         p.setProperty("leaving", Mission.join(leaving));
-        Careers.store(p, file, "Better Minecraft Mod missions. Money is in cents.");
+        SaveFile.write(file, p, "Better Minecraft Mod missions. Money is in cents.");
         dirty = false;
     }
 }

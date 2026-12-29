@@ -167,11 +167,24 @@ final class MachineMenu extends ButtonMenu {
     }
 
     private int targetX() {
-        return device.choice.isEmpty() ? device.pos.getX() : Integer.parseInt(device.choice.split(",")[0]);
+        return target()[0];
     }
 
     private int targetZ() {
-        return device.choice.isEmpty() ? device.pos.getZ() : Integer.parseInt(device.choice.split(",")[1]);
+        return target()[1];
+    }
+
+    /** Where a teleporter goes, x and z. Its own place if nothing is chosen, or if a damaged save file has made it impossible. */
+    private int[] target() {
+        String[] parts = device.choice.split(",");
+        try {
+            if (parts.length == 2) {
+                return new int[] {limit(Integer.parseInt(parts[0])), limit(Integer.parseInt(parts[1]))};
+            }
+        } catch (NumberFormatException e) {
+            // begins anew
+        }
+        return new int[] {device.pos.getX(), device.pos.getZ()};
     }
 
     private void take(int index) {

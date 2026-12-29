@@ -53,13 +53,13 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
  * Plays the game: creates a world through the menus, trades, tries to cheat, and checks the save file.
  * Run it with "gradlew playTest".
  */
-public final class PlayTest implements ClientModInitializer {
-    private static final int INVENTORY = 54;
-    private static final int HOTBAR = INVENTORY + 27;
-    private static final int CONFIRM = 49;
-    private static final String[] CLICK_TYPES = {"PICKUP", "QUICK_MOVE", "SWAP", "CLONE", "THROW", "QUICK_CRAFT", "PICKUP_ALL"};
+public class PlayTest implements ClientModInitializer {
+    static final int INVENTORY = 54;
+    static final int HOTBAR = INVENTORY + 27;
+    static final int CONFIRM = 49;
+    static final String[] CLICK_TYPES = {"PICKUP", "QUICK_MOVE", "SWAP", "CLONE", "THROW", "QUICK_CRAFT", "PICKUP_ALL"};
 
-    private Minecraft client;
+    Minecraft client;
 
     @Override
     public void onInitializeClient() {
@@ -141,6 +141,10 @@ public final class PlayTest implements ClientModInitializer {
                 if (everything || part.equals("slots") || part.equals("buttons")) {
                     buttons();
                 }
+                for (MorePlay more : new MorePlay[] {new MoneyPlay(), new MobPlay(), new MachinePlay(), new WorldPlay(), new ItemPlay()}) {
+                    more.client = client;
+                    more.play(part);
+                }
                 checkLog();
                 finish("OK");
                 Runtime.getRuntime().halt(0);
@@ -155,7 +159,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** The exit code of a game that is stopped like this is not reliable, so Gradle reads this file instead. */
-    private static void finish(String result) {
+    static void finish(String result) {
         System.out.println("PLAYTEST " + result);
         try {
             Files.write(Paths.get("result.txt"), result.getBytes(StandardCharsets.UTF_8));
@@ -167,14 +171,14 @@ public final class PlayTest implements ClientModInitializer {
     // --- scenario
 
     /** A model that does not load, or a click that fails, only leaves a line in the log. */
-    private static void checkLog() throws IOException {
+    static void checkLog() throws IOException {
         for (String line : Files.readAllLines(Paths.get("logs/latest.log"), StandardCharsets.UTF_8)) {
             check(!line.contains("Error executing task") && !line.contains("Failed to handle packet"), line);
             check(!line.contains("bmm:") || !line.matches(".*(missing|Missing|Exception|Unable|Failed|Couldn't).*"), line);
         }
     }
 
-    private void createWorld() throws Exception {
+    void createWorld() throws Exception {
         pause(1000);
         waitFor("the game to load", 120, () -> onClient(() -> {
             return client.gui.screen() != null && client.gui.overlay() == null;
@@ -190,7 +194,7 @@ public final class PlayTest implements ClientModInitializer {
         pause(3000);
     }
 
-    private void buyAndSell() throws Exception {
+    void buyAndSell() throws Exception {
         long price = PriceTable.get("minecraft:iron_ingot").buyCents;
         check(balance() == Economy.STARTING_BALANCE, "players start with $100");
         open("shop");
@@ -217,7 +221,7 @@ public final class PlayTest implements ClientModInitializer {
         close();
     }
 
-    private void stealFromShop() throws Exception {
+    void stealFromShop() throws Exception {
         clear();
         long before = balance();
         open("shop netherite");
@@ -234,7 +238,7 @@ public final class PlayTest implements ClientModInitializer {
         check(balance() == before, "and nothing may be charged");
     }
 
-    private void sellWindow() throws Exception {
+    void sellWindow() throws Exception {
         ItemStack pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
         pickaxe.setDamageValue(700);
         put(0, new ItemStack(Items.COBBLESTONE, 64));
@@ -278,7 +282,7 @@ public final class PlayTest implements ClientModInitializer {
         check(count(null) == 11, "sold items are gone");
     }
 
-    private void history() throws Exception {
+    void history() throws Exception {
         clear();
         put(0, new ItemStack(Items.IRON_INGOT, 5));
         open("shop iron ingot");
@@ -312,11 +316,11 @@ public final class PlayTest implements ClientModInitializer {
         clear();
     }
 
-    private ItemStack button(int slot) throws Exception {
+    ItemStack button(int slot) throws Exception {
         return onServer(() -> player().containerMenu.getItems().get(slot).copy());
     }
 
-    private void sellHand() throws Exception {
+    void sellHand() throws Exception {
         clear();
         for (int i = 0; i < 9; i++) {
             put(i, new ItemStack(Items.GOLD_INGOT, 2)); // whichever slot is selected
@@ -327,7 +331,7 @@ public final class PlayTest implements ClientModInitializer {
         command("balance");
     }
 
-    private void saveFile() throws Exception {
+    void saveFile() throws Exception {
         long before = balance();
         MinecraftServer server = client.getSingleplayerServer();
         onServer(() -> {
@@ -339,7 +343,7 @@ public final class PlayTest implements ClientModInitializer {
         check(saved.debt(player().getUUID()) == 1_370_00, "and so is the debt");
     }
 
-    private void loans() throws Exception {
+    void loans() throws Exception {
         clear();
         long before = balance();
         open("loan");
@@ -393,7 +397,7 @@ public final class PlayTest implements ClientModInitializer {
         borrowADayAgo(false);
         waitFor("the first installment", 5, () -> debt() == 8_360_00);
         command("loan repay all");
-        check(debt() == 0 && onServer(() -> economy().limit(player().getUUID())) == 11_000_00, "an installment paid on time raises the limit");
+        check(debt() == 0 && onServer(() -> economy().limit(player().getUUID())) == 20_000_00, "a loan repaid early raises the limit by all of it");
 
         borrowADayAgo(true);
         waitFor("the interest", 5, () -> onServer(() -> economy().overdue(player().getUUID())) > 0);
@@ -426,7 +430,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** The first installment is due at once. */
-    private void borrowADayAgo(boolean spendEverything) throws Exception {
+    void borrowADayAgo(boolean spendEverything) throws Exception {
         onServer(() -> {
             java.util.UUID id = player().getUUID();
             economy().borrow(id, Economy.FIRST_LIMIT, 5, 1, Compat.now(client.getSingleplayerServer()) - Economy.DAY);
@@ -434,19 +438,19 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private boolean isTimerShown() throws Exception {
+    boolean isTimerShown() throws Exception {
         return onServer(() -> BetterMinecraftMod.LOAN_TIMER.isShown(player().getUUID()));
     }
 
-    private Economy economy() throws java.io.IOException {
+    Economy economy() throws java.io.IOException {
         return BetterMinecraftMod.economy(client.getSingleplayerServer());
     }
 
-    private long debt() throws Exception {
+    long debt() throws Exception {
         return onServer(() -> economy().debt(player().getUUID()));
     }
 
-    private void superTools() throws Exception {
+    void superTools() throws Exception {
         clear();
         earn(2_000_000_00L);
         long before = balance();
@@ -539,7 +543,7 @@ public final class PlayTest implements ClientModInitializer {
         clear();
     }
 
-    private void electricity() throws Exception {
+    void electricity() throws Exception {
         clear();
         onServer(() -> { // a platform high above the trees
             lab = position().above(60);
@@ -768,7 +772,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** A second platform, for the machines that work on what is around them. */
-    private void defenses() throws Exception {
+    void defenses() throws Exception {
         onServer(() -> {
             lab = lab.above(30);
             for (int x = -10; x <= 24; x++) {
@@ -900,7 +904,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** A third platform: power plants, the Nether, storage, shield, radar and suit. */
-    private void expansion() throws Exception {
+    void expansion() throws Exception {
         onServer(() -> {
             lab = lab == null ? position().above(60) : lab.above(25);
             for (int x = -4; x <= 34; x++) {
@@ -1052,7 +1056,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Everything that has electricity keeps working while the player is thousands of blocks away. */
-    private void farAway() throws Exception {
+    void farAway() throws Exception {
         onServer(() -> {
             BlockPos corner = position().above(40); // the platform starts at the edge of a chunk
             lab = new BlockPos((corner.getX() >> 4) * 16 + 64, corner.getY(), (corner.getZ() >> 4) * 16);
@@ -1114,7 +1118,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** How much of a hard hit comes through the armor. */
-    private float damage() throws Exception {
+    float damage() throws Exception {
         return onServer(() -> {
             player().setHealth(20);
             player().hurtServer((ServerLevel) Compat.level(player()), player().damageSources().cactus(), 20);
@@ -1124,7 +1128,7 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private void suit(BlockPos battery) throws Exception {
+    void suit(BlockPos battery) throws Exception {
         betterminecraft.power.SuitPiece.Kind[] kinds = betterminecraft.power.SuitPiece.Kind.values();
         face(0.5, 0, 9.5, 180);
         onServer(() -> {
@@ -1186,7 +1190,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Shots out of the hand of the suit, a battery to load it again, and clicks that must not shoot. */
-    private void repulsor() throws Exception {
+    void repulsor() throws Exception {
         onServer(() -> {
             lab = position().above(40);
             for (int x = -8; x <= 8; x++) {
@@ -1319,16 +1323,16 @@ public final class PlayTest implements ClientModInitializer {
 
     // --- jobs
 
-    private Careers careers() {
+    Careers careers() {
         return BetterMinecraftMod.careers(client.getSingleplayerServer());
     }
 
-    private MissionBoard board() {
+    MissionBoard board() {
         return BetterMinecraftMod.missions(client.getSingleplayerServer());
     }
 
     /** Leaves all careers and begins this one, at this level or higher. */
-    private void become(Career career, int level) throws Exception {
+    void become(Career career, int level) throws Exception {
         onServer(() -> {
             for (Career other : Career.values()) {
                 careers().leave(player().getUUID(), other);
@@ -1343,7 +1347,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** What the player earns with this, in cents. */
-    private long pay(Callable<Object> work) throws Exception {
+    long pay(Callable<Object> work) throws Exception {
         pause(1100);
         long before = balance();
         onServer(work);
@@ -1351,20 +1355,20 @@ public final class PlayTest implements ClientModInitializer {
         return balance() - before;
     }
 
-    private boolean hasMission() throws Exception {
+    boolean hasMission() throws Exception {
         return onServer(() -> board().current(player().getUUID()) != null);
     }
 
-    private int finished() throws Exception {
+    int finished() throws Exception {
         return onServer(() -> economy().missionsFinished(player().getUUID()));
     }
 
-    private Mission begin(Mission.Kind kind, int level) throws Exception {
+    Mission begin(Mission.Kind kind, int level) throws Exception {
         return onServer(() -> JobCheats.begin(player(), kind, level));
     }
 
     /** Takes the player to a place on the ground, and waits until it is there. */
-    private void goTo(double x, double z) throws Exception {
+    void goTo(double x, double z) throws Exception {
         onServer(() -> {
             ServerLevel level = (ServerLevel) Compat.level(player());
             level.getChunk((int) Math.floor(x) >> 4, (int) Math.floor(z) >> 4);
@@ -1375,7 +1379,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Nobody wants to fight or dig under water. */
-    private void dry(Mission mission) throws Exception {
+    void dry(Mission mission) throws Exception {
         onServer(() -> {
             ServerLevel level = (ServerLevel) Compat.level(player());
             int x = JobCheats.x(mission);
@@ -1386,7 +1390,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Beats everybody who is there now. */
-    private void beat(Mission mission) throws Exception {
+    void beat(Mission mission) throws Exception {
         onServer(() -> {
             for (LivingEntity enemy : JobCheats.enemies(player(), mission)) {
                 enemy.hurtServer((ServerLevel) Compat.level(player()), player().damageSources().playerAttack(player()), 100_000);
@@ -1396,12 +1400,12 @@ public final class PlayTest implements ClientModInitializer {
         pause(700);
     }
 
-    private void waitForStep(Mission mission, int step) throws Exception {
+    void waitForStep(Mission mission, int step) throws Exception {
         waitFor(mission.title() + ", step " + step, 30, () -> onServer(() -> JobCheats.step(mission) >= step));
     }
 
     /** Turns to the enemies, so that the picture shows them. */
-    private void picture(Mission mission, String name) throws Exception {
+    void picture(Mission mission, String name) throws Exception {
         onServer(() -> {
             java.util.List<LivingEntity> enemies = JobCheats.enemies(player(), mission);
             Entity boss = JobCheats.boss(player(), mission);
@@ -1415,7 +1419,7 @@ public final class PlayTest implements ClientModInitializer {
         screenshot("mission-" + name);
     }
 
-    private void safe(boolean safe) throws Exception {
+    void safe(boolean safe) throws Exception {
         onServer(() -> {
             player().getAbilities().invulnerable = safe;
             player().onUpdateAbilities();
@@ -1424,7 +1428,7 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private <T extends Entity> T spawn(String id) {
+    <T extends Entity> T spawn(String id) {
         @SuppressWarnings("unchecked")
         T entity = (T) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getValue(net.minecraft.resources.Identifier.withDefaultNamespace(id))
             .create((ServerLevel) Compat.level(player()), net.minecraft.world.entity.EntitySpawnReason.COMMAND);
@@ -1433,7 +1437,7 @@ public final class PlayTest implements ClientModInitializer {
         return entity;
     }
 
-    private void kill(String id) throws Exception {
+    void kill(String id) throws Exception {
         onServer(() -> {
             LivingEntity victim = spawn(id);
             return victim.hurtServer((ServerLevel) Compat.level(player()), player().damageSources().playerAttack(player()), 1000);
@@ -1441,7 +1445,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Places the held item on the block below, like a player. */
-    private void placeOn(BlockPos ground, ItemStack stack) throws Exception {
+    void placeOn(BlockPos ground, ItemStack stack) throws Exception {
         onServer(() -> {
             player().setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stack);
             return stack.useOn(new net.minecraft.world.item.context.UseOnContext(player(), net.minecraft.world.InteractionHand.MAIN_HAND,
@@ -1449,11 +1453,11 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private void breakAt(BlockPos pos) throws Exception {
+    void breakAt(BlockPos pos) throws Exception {
         onServer(() -> player().gameMode.destroyBlock(pos));
     }
 
-    private void jobs() throws Exception {
+    void jobs() throws Exception {
         java.util.List<String> unknown = onServer(() -> JobCheats.unknownStructures(player()));
         check(unknown.isEmpty(), "these structures do not exist: " + unknown);
         clear();
@@ -1467,11 +1471,11 @@ public final class PlayTest implements ClientModInitializer {
         clear();
     }
 
-    private int chosen() throws Exception {
+    int chosen() throws Exception {
         return onServer(() -> careers().chosen(player().getUUID()).size());
     }
 
-    private void jobsWindow() throws Exception {
+    void jobsWindow() throws Exception {
         long before = balance();
         open("jobs");
         screenshot("jobs");
@@ -1492,7 +1496,7 @@ public final class PlayTest implements ClientModInitializer {
         click(10, 0, "PICKUP");
         check(chosen() == 1, "a second click leaves it");
         click(29, 0, "PICKUP");
-        check(hasMission(), "a click begins the mission");
+        check(hasMission(), "a click begins the mission, but: " + lines(49));
         click(31, 0, "PICKUP");
         waitFor("the bar", 5, () -> onServer(() -> BetterMinecraftMod.MISSIONS.isShown(player().getUUID())));
         screenshot("jobs-mission-taken");
@@ -1504,7 +1508,7 @@ public final class PlayTest implements ClientModInitializer {
         close();
     }
 
-    private void careersPay() throws Exception {
+    void careersPay() throws Exception {
         BlockPos ground = onServer(() -> {
             BlockPos corner = position().offset(3, 30, 3);
             for (int x = 0; x < 12; x++) {
@@ -1532,6 +1536,17 @@ public final class PlayTest implements ClientModInitializer {
         screenshot("career-pay");
         placeOn(ground, new ItemStack(Items.IRON_ORE));
         check(pay(() -> player().gameMode.destroyBlock(up)) == 0, "but not for ore the player has placed");
+        placeOn(ground, new ItemStack(Items.GOLD_ORE));
+        check(pay(() -> player().gameMode.destroyBlock(up)) == 0, "also not if the first one of its kind was placed");
+        check(pay(() -> {
+            set(up, Blocks.GOLD_ORE.defaultBlockState());
+            betterminecraft.jobs.Work.placedFor(client.getSingleplayerServer(), player().getUUID(), Blocks.GOLD_ORE.defaultBlockState());
+            return player().gameMode.destroyBlock(up);
+        }) == 0, "and not for ore that a drone has placed");
+        check(pay(() -> {
+            set(up, Blocks.GOLD_ORE.defaultBlockState());
+            return player().gameMode.destroyBlock(up);
+        }) > 0, "but for a real one");
 
         // Farming
         become(Career.FARMER, 1);
@@ -1620,7 +1635,7 @@ public final class PlayTest implements ClientModInitializer {
         check(balance() == before, "known land does not");
     }
 
-    private void perks() throws Exception {
+    void perks() throws Exception {
         become(Career.MINER, 10);
         put(0, new ItemStack(Items.DIAMOND_PICKAXE));
         select(0);
@@ -1647,7 +1662,7 @@ public final class PlayTest implements ClientModInitializer {
         clear();
     }
 
-    private void missions() throws Exception {
+    void missions() throws Exception {
         int done = finished();
         safe(true);
 
@@ -1749,7 +1764,17 @@ public final class PlayTest implements ClientModInitializer {
         dry(heist);
         picture(heist, "camp");
         java.util.List<String> camp = JobCheats.blocks(heist);
-        check(camp.size() > 8, "the camp stands: " + camp);
+        check(camp.stream().anyMatch(block -> block.endsWith("campfire")) && camp.stream().anyMatch(block -> block.endsWith("barrel")), "the camp stands: " + camp);
+        onServer(() -> { // a hill can be in the way of the tent, but nothing else may be missing
+            String[] fire = camp.stream().filter(block -> block.endsWith("campfire")).findFirst().get().split(",");
+            for (int z = -4; z <= -3; z++) {
+                for (int[] part : new int[][] {{-2, 0}, {-2, 1}, {1, 0}, {1, 1}, {-1, 2}, {0, 2}}) {
+                    BlockPos at = new BlockPos(JobCheats.x(heist) + part[0], Integer.parseInt(fire[1]) + part[1], JobCheats.z(heist) + z);
+                    check(!Compat.level(player()).getBlockState(at).canBeReplaced(), "a part of the tent is missing at " + at + ": " + camp);
+                }
+            }
+            return null;
+        });
         onServer(() -> {
             String[] f = camp.stream().filter(block -> block.endsWith("barrel")).findFirst().get().split(",");
             net.minecraft.world.Container barrel = (net.minecraft.world.Container) Compat.level(player()).getBlockEntity(
@@ -1804,7 +1829,7 @@ public final class PlayTest implements ClientModInitializer {
         clear();
     }
 
-    private void growth() throws Exception {
+    void growth() throws Exception {
         clear();
         net.minecraft.world.entity.AgeableMob child = onServer(() -> {
             net.minecraft.world.entity.AgeableMob villager = spawn("villager");
@@ -1838,7 +1863,7 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private void potions() throws Exception {
+    void potions() throws Exception {
         clear();
         earn(100_000_00);
         java.util.List<betterminecraft.shop.Potions.Offer> offers = onServer(() -> betterminecraft.shop.Potions.all(client.getSingleplayerServer()));
@@ -2024,7 +2049,7 @@ public final class PlayTest implements ClientModInitializer {
         pause(1500);
         check(meters(exporter).split("\\|").length == 3, "not on a side that is covered");
         onServer(() -> {
-            grid().stop();
+            grid().stop(client.getSingleplayerServer());
             return null;
         });
         check(meters(exporter).isEmpty(), "they are not saved with the world");
@@ -2084,7 +2109,7 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private void drone() throws Exception {
+    void drone() throws Exception {
         onServer(() -> {
             lab = position().above(40);
             for (int x = -8; x <= 8; x++) {
@@ -2248,7 +2273,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Leaves the world and opens it again. */
-    private void rejoin() throws Exception {
+    void rejoin() throws Exception {
         String world = Compat.worldFolder(client.getSingleplayerServer()).normalize().getFileName().toString();
         onClient(() -> {
             client.disconnectFromWorld(net.minecraft.network.chat.Component.empty());
@@ -2264,7 +2289,7 @@ public final class PlayTest implements ClientModInitializer {
         pause(1500);
     }
 
-    private void select(int slot) throws Exception {
+    void select(int slot) throws Exception {
         onClient(() -> {
             Compat.inventory(client.player).setSelectedSlot(slot);
             return null;
@@ -2272,25 +2297,25 @@ public final class PlayTest implements ClientModInitializer {
         pause(200);
     }
 
-    private ItemStack droneItem() {
+    ItemStack droneItem() {
         return Compat.inventory(player()).getItem(0);
     }
 
-    private boolean isDrone() throws Exception {
+    boolean isDrone() throws Exception {
         return onServer(() -> betterminecraft.power.Drone.isFlying(player())) && onClient(() -> betterminecraft.power.Drone.isFlying(client.player));
     }
 
-    private net.minecraft.world.entity.decoration.Mannequin body() {
+    net.minecraft.world.entity.decoration.Mannequin body() {
         return Compat.level(player()).getEntitiesOfClass(net.minecraft.world.entity.decoration.Mannequin.class, player().getBoundingBox().inflate(100)).get(0);
     }
 
-    private int bodies() throws Exception {
+    int bodies() throws Exception {
         return onServer(() -> Compat.level(player()).getEntitiesOfClass(net.minecraft.world.entity.decoration.Mannequin.class,
             player().getBoundingBox().inflate(100)).size());
     }
 
     /** Presses a key as long as this. */
-    private void hold(net.minecraft.client.KeyMapping key, int millis) throws Exception {
+    void hold(net.minecraft.client.KeyMapping key, int millis) throws Exception {
         onClient(() -> {
             key.setDown(true);
             return null;
@@ -2303,7 +2328,7 @@ public final class PlayTest implements ClientModInitializer {
         settle();
     }
 
-    private void press(net.minecraft.client.KeyMapping key) throws Exception {
+    void press(net.minecraft.client.KeyMapping key) throws Exception {
         onClient(() -> {
             net.minecraft.client.KeyMapping.click(key.getDefaultKey());
             return null;
@@ -2312,7 +2337,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Looks north, and this many degrees down. */
-    private void aim(float down) throws Exception {
+    void aim(float down) throws Exception {
         onClient(() -> {
             client.player.setYRot(180);
             client.player.setXRot(down);
@@ -2322,7 +2347,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** What the right mouse button does. */
-    private void use() throws Exception {
+    void use() throws Exception {
         onClient(() -> {
             java.lang.reflect.Method method = Minecraft.class.getDeclaredMethod("startUseItem");
             method.setAccessible(true);
@@ -2333,13 +2358,13 @@ public final class PlayTest implements ClientModInitializer {
         settle();
     }
 
-    private ItemStack worn() {
+    ItemStack worn() {
         return Compat.inventory(player()).getItem(38);
     }
 
     // --- street lights and furniture
 
-    private void console(String command) throws Exception {
+    void console(String command) throws Exception {
         onServer(() -> {
             net.minecraft.server.MinecraftServer server = client.getSingleplayerServer();
             server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
@@ -2349,7 +2374,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Looks at a place on the platform from another one. */
-    private void view(String name, double x, double y, double z, double atX, double atY, double atZ) throws Exception {
+    void view(String name, double x, double y, double z, double atX, double atY, double atZ) throws Exception {
         double dx = atX - x;
         double dy = atY - y - 1.62;
         double dz = atZ - z;
@@ -2366,7 +2391,7 @@ public final class PlayTest implements ClientModInitializer {
         screenshot(name);
     }
 
-    private void platform(int up, int fromX, int toX, int fromZ, int toZ, Block floor) throws Exception {
+    void platform(int up, int fromX, int toX, int fromZ, int toZ, Block floor) throws Exception {
         onServer(() -> {
             lab = position().above(up);
             for (int x = fromX; x <= toX; x++) {
@@ -2382,7 +2407,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** With the item in hand and a real click on the ground. */
-    private void placeByHand(ItemStack stack, int x, int y, int z, float yaw) throws Exception {
+    void placeByHand(ItemStack stack, int x, int y, int z, float yaw) throws Exception {
         select(0);
         put(0, stack);
         face(x + 0.5 + Math.sin(Math.toRadians(yaw)) * 2, y, z + 0.5 - Math.cos(Math.toRadians(yaw)) * 2, yaw);
@@ -2399,7 +2424,7 @@ public final class PlayTest implements ClientModInitializer {
         pause(150);
     }
 
-    private void streetLights() throws Exception {
+    void streetLights() throws Exception {
         console("gamerule minecraft:advance_time false");
         console("time set noon");
         platform(60, -12, 20, -12, 12, Blocks.SMOOTH_STONE);
@@ -2478,7 +2503,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** How many of an item lie on the platform. */
-    private int lying(Item item) throws Exception {
+    int lying(Item item) throws Exception {
         return onServer(() -> {
             int count = 0;
             for (net.minecraft.world.entity.item.ItemEntity entity : Compat.level(player()).getEntitiesOfClass(
@@ -2490,7 +2515,7 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private void furniture() throws Exception {
+    void furniture() throws Exception {
         platform(12, -4, 20, -12, 12, Blocks.SMOOTH_QUARTZ);
         java.util.List<String> woods = betterminecraft.furniture.Furniture.WOODS;
         betterminecraft.furniture.Furniture.Kind[] kinds = betterminecraft.furniture.Furniture.Kind.values();
@@ -2526,11 +2551,11 @@ public final class PlayTest implements ClientModInitializer {
         }), "everything can be crafted, and an axe is the right tool");
     }
 
-    private Item furnitureItem(String wood, betterminecraft.furniture.Furniture.Kind kind) {
+    Item furnitureItem(String wood, betterminecraft.furniture.Furniture.Kind kind) {
         return betterminecraft.furniture.Furniture.block(wood, kind).asItem();
     }
 
-    private void wardrobe() throws Exception {
+    void wardrobe() throws Exception {
         betterminecraft.furniture.Furniture.Kind kind = betterminecraft.furniture.Furniture.Kind.WARDROBE;
         platform(12, -8, 8, -6, 8, Blocks.SMOOTH_STONE);
         // Two on two of one wood become one piece
@@ -2597,12 +2622,12 @@ public final class PlayTest implements ClientModInitializer {
 
     // --- vehicles
 
-    private <T extends net.minecraft.world.entity.Entity> T nearest(Class<T> type) {
+    <T extends net.minecraft.world.entity.Entity> T nearest(Class<T> type) {
         java.util.List<T> found = Compat.level(player()).getEntitiesOfClass(type, player().getBoundingBox().inflate(60));
         return found.isEmpty() ? null : found.get(0);
     }
 
-    private void camera(net.minecraft.client.CameraType type) throws Exception {
+    void camera(net.minecraft.client.CameraType type) throws Exception {
         onClient(() -> {
             client.options.setCameraType(type);
             return null;
@@ -2610,7 +2635,7 @@ public final class PlayTest implements ClientModInitializer {
         pause(400);
     }
 
-    private void helicopter() throws Exception {
+    void helicopter() throws Exception {
         console("gamerule minecraft:advance_time false");
         console("time set noon");
         platform(50, -14, 14, -14, 14, Blocks.SMOOTH_STONE);
@@ -2746,13 +2771,13 @@ public final class PlayTest implements ClientModInitializer {
         clear();
     }
 
-    private void console0(String command) {
+    void console0(String command) {
         net.minecraft.server.MinecraftServer server = client.getSingleplayerServer();
         server.getCommands().performPrefixedCommand(server.createCommandSourceStack(), command);
     }
 
     /** Right-clicks a vehicle. */
-    private void ride(net.minecraft.world.entity.Entity vehicle) throws Exception {
+    void ride(net.minecraft.world.entity.Entity vehicle) throws Exception {
         onClient(() -> {
             net.minecraft.world.entity.Entity shown = client.level.getEntity(vehicle.getId());
             client.gameMode.interact(client.player, shown, new net.minecraft.world.phys.EntityHitResult(shown), net.minecraft.world.InteractionHand.MAIN_HAND);
@@ -2761,7 +2786,7 @@ public final class PlayTest implements ClientModInitializer {
         waitFor("getting in", 5, () -> onServer(() -> player().getVehicle() == vehicle) && onClient(() -> client.player.getVehicle() != null));
     }
 
-    private void boat() throws Exception {
+    void boat() throws Exception {
         onServer(() -> { // a pool
             lab = lab.above(30);
             for (int x = -5; x <= 5; x++) {
@@ -2814,12 +2839,12 @@ public final class PlayTest implements ClientModInitializer {
 
     // --- extra slots
 
-    private betterminecraft.inventory.ExtraSlots extra() {
+    betterminecraft.inventory.ExtraSlots extra() {
         return betterminecraft.inventory.ExtraSlots.of(player());
     }
 
     /** In the main inventory and the extra slots, on both sides. */
-    private int countAll(Item item) throws Exception {
+    int countAll(Item item) throws Exception {
         pause(300);
         int main = count(item);
         int server = onServer(() -> extra().getItems().stream().filter(stack -> stack.getItem() == item).mapToInt(ItemStack::getCount).sum());
@@ -2830,7 +2855,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** The extra slots must not catch clicks that are meant for something else in the window. */
-    private void buttons() throws Exception {
+    void buttons() throws Exception {
         platform(30, -6, 6, -6, 6, Blocks.SMOOTH_STONE);
         Block[] blocks = {null, Blocks.CRAFTING_TABLE, Blocks.FURNACE, Blocks.ANVIL};
         for (int i = 1; i < blocks.length; i++) {
@@ -2888,12 +2913,12 @@ public final class PlayTest implements ClientModInitializer {
         }
     }
 
-    private String screenName() throws Exception {
+    String screenName() throws Exception {
         return onClient(() -> client.gui.screen().getClass().getSimpleName());
     }
 
     /** Where the button of the recipe book is. It moves aside with the window when the book opens. */
-    private int bookButton(boolean click) throws Exception {
+    int bookButton(boolean click) throws Exception {
         return onClient(() -> {
             Screen screen = client.gui.screen();
             for (net.minecraft.client.gui.components.events.GuiEventListener child : screen.children()) {
@@ -2909,7 +2934,7 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private void extraSlots() throws Exception {
+    void extraSlots() throws Exception {
         platform(30, -6, 6, -6, 6, Blocks.SMOOTH_STONE);
         earn(400_000_00L);
         long before = balance();
@@ -3025,11 +3050,11 @@ public final class PlayTest implements ClientModInitializer {
 
     // --- homes and shares
 
-    private double distance(BlockPos pos) throws Exception {
+    double distance(BlockPos pos) throws Exception {
         return onServer(() -> Compat.center(pos).distanceTo(player().position()));
     }
 
-    private void homes() throws Exception {
+    void homes() throws Exception {
         platform(60, -4, 4, -4, 4, Blocks.STONE);
         earn(100_000_00);
         long before = balance();
@@ -3118,7 +3143,19 @@ public final class PlayTest implements ClientModInitializer {
         clear();
     }
 
-    private void stocks() throws Exception {
+    /** What the player reads when pointing at a slot of the open window. */
+    private String lines(int slot) throws Exception {
+        String text = onClient(() -> {
+            ItemStack stack = client.player.containerMenu.slots.get(slot).getItem();
+            StringBuilder all = new StringBuilder(stack.getHoverName().getString());
+            Compat.lore(stack).forEach(line -> all.append(" | ").append(line.getString()));
+            return all.toString();
+        });
+        System.out.println("PLAYTEST slot " + slot + ": " + text);
+        return text;
+    }
+
+    void stocks() throws Exception {
         earn(1_000_000_00);
         open("shop");
         screenshot("shop-with-stocks");
@@ -3126,6 +3163,11 @@ public final class PlayTest implements ClientModInitializer {
         pause(500);
         check(title().equals("Stock Exchange"), "the shop opens the exchange");
         screenshot("stocks");
+        for (int slot = 18; slot < 27; slot++) {
+            String text = lines(slot);
+            check(text.contains("Risk: ") && text.contains("Over 10 days"), "the window tells how risky a company is: " + text);
+        }
+        check(lines(4).contains("can also lose nearly everything"), "and warns: " + lines(4));
         click(20, 0, "PICKUP");
         pause(300);
         screenshot("stock-chart");
@@ -3135,6 +3177,9 @@ public final class PlayTest implements ClientModInitializer {
         check(exchange.past(company).size() == betterminecraft.economy.Exchange.KEPT, "a new world has a chart already");
         click(37, 0, "PICKUP");
         check(exchange.shares(player().getUUID(), company) == 10 && before - balance() == exchange.cost(company, 10), "ten shares");
+        pause(300);
+        check(lines(37).contains("with the fee of 1%"), "buying names the fee: " + lines(37));
+        check(lines(42).contains("less the fee of 1%"), "selling names the fee: " + lines(42));
         for (String type : CLICK_TYPES) {
             if (!type.equals("PICKUP") && !type.equals("QUICK_MOVE")) {
                 click(36, 0, type);
@@ -3153,7 +3198,7 @@ public final class PlayTest implements ClientModInitializer {
         close();
     }
 
-    private void floor(int x0, int z0, int x1, int z1, Block block) throws Exception {
+    void floor(int x0, int z0, int x1, int z1, Block block) throws Exception {
         onServer(() -> {
             for (int x = x0; x <= x1; x++) {
                 for (int z = z0; z <= z1; z++) {
@@ -3165,7 +3210,7 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private void storage() throws Exception {
+    void storage() throws Exception {
         floor(-4, 0, 14, 12, Blocks.STONE);
         face(4.5, 0, 6.5, 180);
         BlockPos vault = place(Machine.VAULT, 0, 0, 3, 2_000_000);
@@ -3246,7 +3291,7 @@ public final class PlayTest implements ClientModInitializer {
         dropped();
     }
 
-    private java.util.List<net.minecraft.world.Container> store() {
+    java.util.List<net.minecraft.world.Container> store() {
         java.util.List<net.minecraft.world.Container> all = new java.util.ArrayList<>();
         for (BlockPos pos : new BlockPos[] {lab.offset(2, 0, 3), lab.offset(4, 0, 3), lab.offset(6, 0, 3), lab.offset(8, 0, 3), lab.offset(8, 1, 3), lab.offset(1, 1, 3)}) {
             all.add(chest(pos));
@@ -3254,7 +3299,7 @@ public final class PlayTest implements ClientModInitializer {
         return all;
     }
 
-    private java.util.Map<Item, Integer> stored() {
+    java.util.Map<Item, Integer> stored() {
         java.util.Map<Item, Integer> all = new java.util.HashMap<>();
         for (net.minecraft.world.Container container : store()) {
             for (int i = 0; i < container.getContainerSize(); i++) {
@@ -3267,7 +3312,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** How often one meets another thing when looking through all slots. As few as possible if everything is sorted. */
-    private int groups() {
+    int groups() {
         int groups = 0;
         ItemStack last = ItemStack.EMPTY;
         for (net.minecraft.world.Container container : store()) {
@@ -3282,7 +3327,7 @@ public final class PlayTest implements ClientModInitializer {
         return groups;
     }
 
-    private void builder() throws Exception {
+    void builder() throws Exception {
         floor(-14, -32, 20, 12, Blocks.GRASS_BLOCK);
         face(3.5, 0, 6.5, 180);
         place(Machine.VAULT, 0, 0, 3, 3_000_000);
@@ -3341,6 +3386,21 @@ public final class PlayTest implements ClientModInitializer {
             check(builder.needed().values().stream().allMatch(count -> count <= 0 || count == 1), "nothing is missing: " + builder.needed());
             return null;
         });
+        become(Career.FARMER, 1);
+        check(onServer(() -> {
+            betterminecraft.power.Builder.Settings where = builder.settings();
+            for (BlockPos pos : BlockPos.betweenClosed(where.x(), where.y(), where.z(), where.x() + builder.plan().width - 1,
+                    where.y() + builder.plan().height - 1, where.z() + builder.plan().length - 1)) {
+                BlockState log = Compat.level(player()).getBlockState(pos);
+                if (betterminecraft.jobs.Wages.HARVEST.containsKey(Compat.id(log.getBlock()).replace("minecraft:", "")) && !Compat.hasAge(log)) {
+                    long cash = BetterMinecraftMod.economy(client.getSingleplayerServer()).balance(player().getUUID());
+                    check(player().gameMode.destroyBlock(pos.immutable()), "a log is dug out of the house");
+                    set(pos.immutable(), log);
+                    return BetterMinecraftMod.economy(client.getSingleplayerServer()).balance(player().getUUID()) - cash;
+                }
+            }
+            return -1L;
+        }) == 0, "wood that the drones have placed is no work");
         // Copy it with the surveyor and look whether the copy is the same
         betterminecraft.power.Builder.Settings at = builder.settings();
         java.util.List<String> filesBefore = betterminecraft.blueprint.Library.files();
@@ -3413,11 +3473,11 @@ public final class PlayTest implements ClientModInitializer {
         dropped();
     }
 
-    private int shapes() {
+    int shapes() {
         return Compat.level(player()).getEntitiesOfClass(net.minecraft.world.entity.Display.class, player().getBoundingBox().inflate(200)).size();
     }
 
-    private void compare(betterminecraft.power.Builder builder) {
+    void compare(betterminecraft.power.Builder builder) {
         int wrong = 0;
         betterminecraft.power.Builder.Settings at = builder.settings();
         for (int i = 0; i < builder.plan().size(); i++) {
@@ -3432,7 +3492,7 @@ public final class PlayTest implements ClientModInitializer {
         check(wrong == 0, wrong + " wrong blocks");
     }
 
-    private void drill() throws Exception {
+    void drill() throws Exception {
         int[] at = onServer(() -> {
             net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) Compat.level(player());
             int x = lab.getX() + 100;
@@ -3525,7 +3585,7 @@ public final class PlayTest implements ClientModInitializer {
     /** Puts all designs into the world and takes pictures of them. */
     // --- a furnished house, flags and the handbook
 
-    private void furnitureStore() throws Exception {
+    void furnitureStore() throws Exception {
         clear();
         earn(1_000_000_00L);
         open("shop");
@@ -3595,12 +3655,12 @@ public final class PlayTest implements ClientModInitializer {
         clear();
     }
 
-    private static Item furnitureItem(String id) {
+    static Item furnitureItem(String id) {
         return net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(Compat.modId(id));
     }
 
     /** Puts a piece where it knows its neighbors, as if a player had placed it. */
-    private BlockPos furnish(String id, int x, int y, int z, net.minecraft.core.Direction facing) throws Exception {
+    BlockPos furnish(String id, int x, int y, int z, net.minecraft.core.Direction facing) throws Exception {
         return onServer(() -> {
             BlockPos pos = lab.offset(x, y, z);
             Block block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(Compat.modId(id));
@@ -3615,7 +3675,7 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private void wall(int x0, int x1, int z0, int z1, String block) throws Exception {
+    void wall(int x0, int x1, int z0, int z1, String block) throws Exception {
         onServer(() -> {
             for (int x = x0; x <= x1; x++) {
                 for (int z = z0; z <= z1; z++) {
@@ -3628,15 +3688,15 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private BlockState at(BlockPos pos) throws Exception {
+    BlockState at(BlockPos pos) throws Exception {
         return onServer(() -> Compat.level(player()).getBlockState(pos));
     }
 
-    private static String shown(BlockState state, String property) {
+    static String shown(BlockState state, String property) {
         return state.getProperties().stream().filter(p -> p.getName().equals(property)).map(p -> String.valueOf(state.getValue(p))).findFirst().orElse("");
     }
 
-    private void rooms() throws Exception {
+    void rooms() throws Exception {
         net.minecraft.core.Direction south = net.minecraft.core.Direction.SOUTH;
         net.minecraft.core.Direction east = net.minecraft.core.Direction.EAST;
         console("gamerule minecraft:advance_time false");
@@ -3816,7 +3876,7 @@ public final class PlayTest implements ClientModInitializer {
         screenshot("sofa-colors");
     }
 
-    private void paintings() throws Exception {
+    void paintings() throws Exception {
         platform(12, -8, 24, -6, 12, Blocks.SMOOTH_QUARTZ);
         wall(-6, 22, -3, -3, "white_concrete");
         onServer(() -> {
@@ -3869,7 +3929,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Just as the handbook explains it. */
-    private void turbine() throws Exception {
+    void turbine() throws Exception {
         platform(12, -10, 10, -10, 10, Blocks.STONE);
         BlockPos turbine = place(Machine.WATER, 0, 0, 0, 0);
         place(Machine.CONDUIT, 0, -1, 0, 0);
@@ -3885,6 +3945,12 @@ public final class PlayTest implements ClientModInitializer {
         check(device(turbine).isActive(), "it turns");
 
         // The window is about one kind only
+        onServer(() -> { // a tall tree of the forest below may stand over them
+            for (BlockPos pos : BlockPos.betweenClosed(lab.offset(4, 0, 5), lab.offset(8, 40, 7))) {
+                set(pos.immutable(), Blocks.AIR.defaultBlockState());
+            }
+            return null;
+        });
         for (int x = 0; x < 3; x++) {
             place(Machine.SOLAR, 5 + x, 0, 6, 0);
         }
@@ -3901,7 +3967,8 @@ public final class PlayTest implements ClientModInitializer {
         waitFor("all in one network", 10, () -> onServer(() -> device(solar).network == device(turbine).network && device(turbine).network.used == 1));
         onServer(() -> {
             betterminecraft.power.Device.Group panels = device(solar).network.groups.get(Machine.SOLAR);
-            check(panels.count == 3 && panels.made == 30 && device(solar).made == 10, "3 panels make 30 E, without the turbine: " + panels.made);
+            check(panels.count == 3 && panels.made == 30 && device(solar).made == 10, "3 panels make 30 E, without the turbine: " + panels.made + java.util.stream.IntStream.range(0, 3)
+                .mapToObj(x -> ", " + betterminecraft.power.PowerGrid.state(device(solar.east(x)))).collect(java.util.stream.Collectors.joining()));
             betterminecraft.power.Device.Group turbines = device(solar).network.groups.get(Machine.WATER);
             check(turbines.count == 1 && turbines.made == 16, "and the turbine 16 E");
             String state = betterminecraft.power.PowerGrid.state(device(turbine));
@@ -3948,7 +4015,7 @@ public final class PlayTest implements ClientModInitializer {
         screenshot("cable-dark");
     }
 
-    private void flags() throws Exception {
+    void flags() throws Exception {
         console("time set noon");
         platform(20, -30, 30, -30, 14, Blocks.GRASS_BLOCK);
         String[] near = {"croatia", "germany", "france", "japan", "italy"};
@@ -3984,7 +4051,7 @@ public final class PlayTest implements ClientModInitializer {
         screenshot("flags-all");
     }
 
-    private void designs() throws Exception {
+    void designs() throws Exception {
         for (betterminecraft.blueprint.Designs design : betterminecraft.blueprint.Designs.values()) {
             betterminecraft.blueprint.Blueprint plan = design.build();
             int distance = Math.max(plan.width, plan.height) * 3 / 4 + 4;
@@ -4036,11 +4103,11 @@ public final class PlayTest implements ClientModInitializer {
         }
     }
 
-    private static boolean i0(int[] view) {
+    static boolean i0(int[] view) {
         return view[0] == 0;
     }
 
-    private void die() throws Exception {
+    void die() throws Exception {
         onServer(() -> {
             Compat.abilities(player()).invulnerable = false;
             player().hurtServer((net.minecraft.server.level.ServerLevel) Compat.level(player()), Compat.level(player()).damageSources().genericKill(), Float.MAX_VALUE);
@@ -4063,14 +4130,14 @@ public final class PlayTest implements ClientModInitializer {
         pause(1500);
     }
 
-    private void thirdPerson(boolean on) throws Exception {
+    void thirdPerson(boolean on) throws Exception {
         onClient(() -> {
             client.options.setCameraType(on ? net.minecraft.client.CameraType.THIRD_PERSON_FRONT : net.minecraft.client.CameraType.FIRST_PERSON);
             return null;
         });
     }
 
-    private net.minecraft.server.level.ServerLevel nether() {
+    net.minecraft.server.level.ServerLevel nether() {
         for (net.minecraft.server.level.ServerLevel level : client.getSingleplayerServer().getAllLevels()) {
             if (Compat.dimension(level).equals("minecraft:the_nether")) {
                 return level;
@@ -4079,18 +4146,18 @@ public final class PlayTest implements ClientModInitializer {
         throw new AssertionError("no Nether");
     }
 
-    private void place(net.minecraft.server.level.ServerLevel level, BlockPos pos, Machine machine) {
+    void place(net.minecraft.server.level.ServerLevel level, BlockPos pos, Machine machine) {
         ItemStack stack = PowerItems.create(machine, 0);
         Block block = ((net.minecraft.world.item.BlockItem) stack.getItem()).getBlock();
         level.setBlock(pos, block.defaultBlockState(), 2 | 16);
         block.setPlacedBy(level, pos, block.defaultBlockState(), player(), stack);
     }
 
-    private net.minecraft.world.Container chest(BlockPos pos) {
+    net.minecraft.world.Container chest(BlockPos pos) {
         return net.minecraft.world.level.block.entity.HopperBlockEntity.getContainerAt(Compat.level(player()), pos);
     }
 
-    private net.minecraft.world.entity.monster.Creeper creeper(int x, int z, boolean named) throws Exception {
+    net.minecraft.world.entity.monster.Creeper creeper(int x, int z, boolean named) throws Exception {
         return onServer(() -> {
             net.minecraft.world.entity.monster.Creeper creeper = new net.minecraft.world.entity.monster.Creeper(
                 net.minecraft.world.entity.EntityTypes.CREEPER,
@@ -4105,11 +4172,11 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private void face(double x, double y, double z, float yaw) throws Exception {
+    void face(double x, double y, double z, float yaw) throws Exception {
         face(x, y, z, yaw, 10);
     }
 
-    private void face(double x, double y, double z, float yaw, float pitch) throws Exception {
+    void face(double x, double y, double z, float yaw, float pitch) throws Exception {
         onServer(() -> {
             net.minecraft.server.level.ServerLevel level = (net.minecraft.server.level.ServerLevel) Compat.level(player());
             player().teleportTo(level, lab.getX() + x, lab.getY() + y, lab.getZ() + z, java.util.Collections.emptySet(), yaw, pitch, true);
@@ -4117,17 +4184,17 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private BlockPos lab;
+    BlockPos lab;
 
-    private betterminecraft.power.PowerGrid grid() {
+    betterminecraft.power.PowerGrid grid() {
         return BetterMinecraftMod.power(client.getSingleplayerServer());
     }
 
-    private Device device(BlockPos pos) {
+    Device device(BlockPos pos) {
         return grid().at(Compat.level(player()), pos);
     }
 
-    private BlockPos place(Machine machine, int x, int y, int z, long energy) throws Exception {
+    BlockPos place(Machine machine, int x, int y, int z, long energy) throws Exception {
         return onServer(() -> {
             BlockPos pos = lab.offset(x, y, z);
             ItemStack stack = PowerItems.create(machine, energy);
@@ -4138,11 +4205,11 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private boolean property(BlockPos pos, net.minecraft.world.level.block.state.properties.BooleanProperty property) throws Exception {
+    boolean property(BlockPos pos, net.minecraft.world.level.block.state.properties.BooleanProperty property) throws Exception {
         return onServer(() -> Compat.level(player()).getBlockState(pos).getValue(property));
     }
 
-    private void openMachine(BlockPos pos) throws Exception {
+    void openMachine(BlockPos pos) throws Exception {
         onServer(() -> {
             betterminecraft.shop.Screens.openMachine(player(), client.getSingleplayerServer(), grid(), device(pos));
             return null;
@@ -4152,7 +4219,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Energy in the battery that lies on the platform, which is then taken away. */
-    private long dropped() throws Exception {
+    long dropped() throws Exception {
         return onServer(() -> {
             long energy = -1;
             for (net.minecraft.world.entity.item.ItemEntity entity : Compat.level(player()).getEntitiesOfClass(
@@ -4165,7 +4232,7 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private void clickBlock(BlockPos pos) throws Exception {
+    void clickBlock(BlockPos pos) throws Exception {
         onClient(() -> {
             net.minecraft.world.phys.BlockHitResult hit = new net.minecraft.world.phys.BlockHitResult(
                 new net.minecraft.world.phys.Vec3(pos.getX() + 0.5, pos.getY() + 1, pos.getZ() + 0.5), net.minecraft.core.Direction.UP, pos, false);
@@ -4176,7 +4243,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Puts one of each machine in front of the player, for a picture. */
-    private void look() throws Exception {
+    void look() throws Exception {
         int i = 0;
         for (Machine machine : Machine.values()) {
             BlockPos pos = place(machine, 1 + i % 9, 7 - i / 9 * 2, -5, 0);
@@ -4203,18 +4270,18 @@ public final class PlayTest implements ClientModInitializer {
         pause(500);
     }
 
-    private ItemStack held() {
+    ItemStack held() {
         return player().getMainHandItem();
     }
 
-    private String title() throws Exception {
+    String title() throws Exception {
         return onClient(() -> {
             Screen screen = client.gui.screen();
             return screen == null ? "" : screen.getTitle().getString();
         });
     }
 
-    private void earn(long cents) throws Exception {
+    void earn(long cents) throws Exception {
         onServer(() -> {
             java.lang.reflect.Method add = Economy.class.getDeclaredMethod("add", java.util.UUID.class, long.class, int.class, String.class, String.class);
             add.setAccessible(true);
@@ -4223,14 +4290,14 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private ItemStack anvil(ItemStack left, ItemStack right) {
+    ItemStack anvil(ItemStack left, ItemStack right) {
         AnvilMenu menu = new AnvilMenu(99, Compat.inventory(player()));
         menu.getSlot(0).set(left);
         menu.getSlot(1).set(right);
         return menu.getSlot(2).getItem().copy();
     }
 
-    private ItemStack crafted(ItemStack left, ItemStack right) {
+    ItemStack crafted(ItemStack left, ItemStack right) {
         AbstractContainerMenu menu = player().inventoryMenu;
         menu.getSlot(1).set(left);
         menu.getSlot(2).set(right);
@@ -4240,20 +4307,20 @@ public final class PlayTest implements ClientModInitializer {
         return result;
     }
 
-    private void set(BlockPos pos, BlockState state) {
+    void set(BlockPos pos, BlockState state) {
         Compat.level(player()).setBlock(pos, state, 2 | 16);
     }
 
-    private BlockPos position() {
+    BlockPos position() {
         return player().blockPosition();
     }
 
-    private boolean isAir(BlockPos pos) {
+    boolean isAir(BlockPos pos) {
         return Compat.level(player()).getBlockState(pos).isAir();
     }
 
     /** Digs into the middle of a 7x7 plate above the player and returns how many blocks are gone. */
-    private int dig(Block block, boolean sneaking) throws Exception {
+    int dig(Block block, boolean sneaking) throws Exception {
         return onServer(() -> {
             BlockPos center = position().above(6);
             java.util.List<BlockPos> plate = new java.util.ArrayList<>();
@@ -4275,7 +4342,7 @@ public final class PlayTest implements ClientModInitializer {
         });
     }
 
-    private String cutTrees() {
+    String cutTrees() {
         BlockState log = Blocks.OAK_LOG.defaultBlockState();
         BlockState leaf = Blocks.OAK_LEAVES.defaultBlockState();
         BlockPos root = position().above(50); // clear of real trees
@@ -4317,9 +4384,9 @@ public final class PlayTest implements ClientModInitializer {
 
     /** Saved in the screenshots folder, to look at the textures. */
     /** Without the lines of the chat. */
-    private boolean tidy;
+    boolean tidy;
 
-    private void screenshot(String name) throws Exception {
+    void screenshot(String name) throws Exception {
         if (tidy) {
             onClient(() -> {
                 client.gui.hud.getChat().clearMessages(false);
@@ -4337,13 +4404,13 @@ public final class PlayTest implements ClientModInitializer {
 
     // --- player actions
 
-    private void open(String command) throws Exception {
+    void open(String command) throws Exception {
         command(command);
         waitFor("/" + command + " to open a window", 10, () -> client.player.containerMenu.containerId != 0);
         pause(150);
     }
 
-    private void close() throws Exception {
+    void close() throws Exception {
         onClient(() -> {
             client.player.closeContainer();
             return null;
@@ -4352,7 +4419,7 @@ public final class PlayTest implements ClientModInitializer {
         settle();
     }
 
-    private void command(String command) throws Exception {
+    void command(String command) throws Exception {
         onClient(() -> {
             client.player.connection.sendCommand(command);
             return null;
@@ -4361,7 +4428,7 @@ public final class PlayTest implements ClientModInitializer {
         settle();
     }
 
-    private void click(int slot, int button, String type) throws Exception {
+    void click(int slot, int button, String type) throws Exception {
         onClient(() -> {
             client.gameMode.handleContainerInput(client.player.containerMenu.containerId, slot, button, ContainerInput.valueOf(type), client.player);
             return null;
@@ -4370,7 +4437,7 @@ public final class PlayTest implements ClientModInitializer {
         settle();
     }
 
-    private boolean press(String label) {
+    boolean press(String label) {
         Screen screen = client.gui.screen();
         if (screen == null) {
             return false;
@@ -4390,15 +4457,15 @@ public final class PlayTest implements ClientModInitializer {
 
     // --- looking at and preparing the world
 
-    private ServerPlayer player() {
+    ServerPlayer player() {
         return client.getSingleplayerServer().getPlayerList().getPlayers().get(0);
     }
 
-    private long balance() throws Exception {
+    long balance() throws Exception {
         return onServer(() -> BetterMinecraftMod.economy(client.getSingleplayerServer()).balance(player().getUUID()));
     }
 
-    private void put(int slot, ItemStack stack) throws Exception {
+    void put(int slot, ItemStack stack) throws Exception {
         onServer(() -> {
             Compat.inventory(player()).setItem(slot, stack);
             return null;
@@ -4406,7 +4473,7 @@ public final class PlayTest implements ClientModInitializer {
         pause(150);
     }
 
-    private void clear() throws Exception {
+    void clear() throws Exception {
         for (int slot = 0; slot < 36; slot++) {
             int index = slot;
             onServer(() -> {
@@ -4417,12 +4484,12 @@ public final class PlayTest implements ClientModInitializer {
         pause(200);
     }
 
-    private static ItemStack named(ItemStack stack) {
+    static ItemStack named(ItemStack stack) {
         return Compat.icon(stack, Compat.text("Keep me"), java.util.Collections.emptyList());
     }
 
     /** Counts on both sides, because a client that shows something else is a bug too. A null item counts everything. */
-    private int count(Item item) throws Exception {
+    int count(Item item) throws Exception {
         int server;
         int shown;
         int tries = 0;
@@ -4438,7 +4505,7 @@ public final class PlayTest implements ClientModInitializer {
         return server;
     }
 
-    private static int count(Inventory inventory, Item item) {
+    static int count(Inventory inventory, Item item) {
         int count = 0;
         for (int i = 0; i < 36; i++) {
             ItemStack stack = inventory.getItem(i);
@@ -4451,15 +4518,15 @@ public final class PlayTest implements ClientModInitializer {
 
     // --- threads
 
-    private <T> T onClient(Callable<T> action) throws Exception {
+    <T> T onClient(Callable<T> action) throws Exception {
         return on(client, action);
     }
 
-    private <T> T onServer(Callable<T> action) throws Exception {
+    <T> T onServer(Callable<T> action) throws Exception {
         return on(client.getSingleplayerServer(), action);
     }
 
-    private static <T> T on(Executor side, Callable<T> action) throws Exception {
+    static <T> T on(Executor side, Callable<T> action) throws Exception {
         CompletableFuture<T> result = new CompletableFuture<>();
         side.execute(() -> {
             try {
@@ -4471,11 +4538,11 @@ public final class PlayTest implements ClientModInitializer {
         return result.get(150, java.util.concurrent.TimeUnit.SECONDS);
     }
 
-    private interface Condition {
+    interface Condition {
         boolean met() throws Exception;
     }
 
-    private static void waitFor(String what, int seconds, Condition condition) throws Exception {
+    static void waitFor(String what, int seconds, Condition condition) throws Exception {
         long end = System.nanoTime() + seconds * 1_000_000_000L;
         while (!condition.met()) {
             check(System.nanoTime() < end, "timed out waiting for " + what);
@@ -4484,7 +4551,7 @@ public final class PlayTest implements ClientModInitializer {
     }
 
     /** Waits until the server has worked on what was sent and the answer has arrived. A busy computer needs longer than usual. */
-    private void settle() throws Exception {
+    void settle() throws Exception {
         MinecraftServer server = client.getSingleplayerServer();
         int start = server.getTickCount();
         for (int i = 0; i < 200 && server.getTickCount() < start + 3; i++) {
@@ -4494,11 +4561,11 @@ public final class PlayTest implements ClientModInitializer {
         pause(50);
     }
 
-    private static void pause(long millis) throws InterruptedException {
+    static void pause(long millis) throws InterruptedException {
         Thread.sleep(millis);
     }
 
-    private static void check(boolean condition, String message) {
+    static void check(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);
         }

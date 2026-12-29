@@ -156,7 +156,7 @@ public enum Designs {
         c.box(20, 1, 5, 22, 1, 5, "quartz_stairs[facing=north]");
         c.set(19, 1, 6, "quartz_stairs[facing=west]");
         c.set(21, 1, 7, "spruce_trapdoor[half=top]");
-        c.set(23, 1, 3, "flowering_azalea");
+        c.set(23, 1, 3, "potted_flowering_azalea_bush");
         // Upper floor, 6..22 x 3..10, stands over the terrace
         c.walls(6, 6, 3, 22, 9, 10, white);
         c.box(22, 6, 3, 22, 9, 10, gray);
@@ -179,8 +179,8 @@ public enum Designs {
         c.box(1, 6, 1, 24, 6, 1, "glass_pane");
         c.door(10, 6, 10, "birch", "north", "left");
         c.set(10, 8, 10, "glass_pane");
-        c.set(3, 6, 4, "flowering_azalea");
-        c.set(3, 6, 8, "azalea");
+        c.set(3, 6, 4, "potted_flowering_azalea_bush"); // they do not grow on concrete
+        c.set(3, 6, 8, "potted_azalea_bush");
         // Stairs inside
         for (int i = 0; i < 5; i++) {
             c.set(8 + i, 1 + i, 4, "birch_stairs[facing=east]");

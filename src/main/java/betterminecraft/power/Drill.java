@@ -32,10 +32,17 @@ public final class Drill extends Device.Job {
 
     /** What the player has chosen. Kept in {@link Device#choice}. */
     public record Settings(int size, int speed, boolean everything, boolean running) {
+        /** If a damaged save file has made them impossible, the drill begins anew. */
         public static Settings of(Device device) {
             String[] parts = device.choice.split(",");
-            return parts.length < 4 ? new Settings(5, 10, true, false)
-                : new Settings(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), parts[2].equals("all"), parts[3].equals("run"));
+            for (int size : SIZES) {
+                for (int speed : SPEEDS) {
+                    if (parts.length >= 4 && parts[0].equals("" + size) && parts[1].equals("" + speed)) {
+                        return new Settings(size, speed, parts[2].equals("all"), parts[3].equals("run"));
+                    }
+                }
+            }
+            return new Settings(5, 10, true, false);
         }
 
         @Override
@@ -188,6 +195,7 @@ public final class Drill extends Device.Job {
     @Override
     void tick() {
         age++;
+        chests.removeIf(Storage::isGone);
         if (budget > 0) {
             owed = Math.min(owed + budget / 20.0, budget);
             int looks = LOOKS;
@@ -364,7 +372,7 @@ public final class Drill extends Device.Job {
             beam = null;
         }
         boolean visible = shown > 0 || settings.running && !done;
-        if (!frame.isEmpty() && (!visible || frameSize != settings.size)) {
+        if (!frame.isEmpty() && (!visible || frameSize != settings.size || age % 20 == 0 && frame.stream().anyMatch(Shape::isGone))) {
             remove(frame);
             frame = new ArrayList<>();
         }

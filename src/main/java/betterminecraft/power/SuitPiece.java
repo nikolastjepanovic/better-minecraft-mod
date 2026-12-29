@@ -4,6 +4,7 @@ import betterminecraft.Compat;
 import com.google.gson.JsonObject;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.dispenser.DispenseBehaviorIds;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -43,7 +44,7 @@ public final class SuitPiece extends Item {
     final Kind kind;
 
     SuitPiece(Kind kind, Properties properties) {
-        super(properties.stacksTo(1).component(DataComponents.EQUIPPABLE, equippable(kind)).attributes(attributes(kind)));
+        super(properties.stacksTo(1).dispensed(DispenseBehaviorIds.EQUIPMENT).component(DataComponents.EQUIPPABLE, equippable(kind)).attributes(attributes(kind)));
         this.kind = kind;
     }
 

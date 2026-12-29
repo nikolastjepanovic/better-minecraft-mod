@@ -29,8 +29,24 @@ Please keep everything that may change with the next Minecraft version in `Compa
 | --- | --- |
 | `./gradlew build` | Compiles the mod and runs the unit tests |
 | `./gradlew playTest` | Opens the game, creates a world, trades, builds machines and tries to cheat. The window stays hidden and leaves your mouse alone. |
-| `PLAYTEST_PART=newest ./gradlew playTest` | Only one part of it: `trade`, `power`, `newest`, `jobs`, `home`, `slots`, `buttons`, `travel`, `vehicles`, `workers` or `house` |
+| `PLAYTEST_PART=newest ./gradlew playTest` | Only one part of it: `trade`, `power`, `newest`, `jobs`, `home`, `slots`, `buttons`, `travel`, `vehicles`, `workers`, `house`, `windows`, or one of those below |
 | `python tools/test_versions.py <folder>` | Loads the finished jar in 26.4.1 and every newer release and checks every Minecraft method it uses. Downloads the games into the folder. |
+
+These parts try everything in every situation. Each takes two to seven minutes, and the pictures are in `build/playtest/screenshots`:
+
+| Part | What it checks |
+| --- | --- |
+| `money`, `homes2`, `saves` | Shop, `/sell`, loans, shares, ways home, and every save file: old, broken, or impossible to write |
+| `mobs`, `mobs2`, `raids`, `village`, `missions2` | Every kind of mob against every device, careers, missions, trading and raids. `village-delivery` plays only the scene `delivery` |
+| `network`, `machines` | Every machine, large networks and their speed. `PLAYTEST_STEP=wind,farm` plays only these steps |
+| `elements`, `elements2`, `dimensions` | Every block against fire, lava, water, explosions, pistons and weather, vehicles, the Nether and the End. `PLAYTEST_STEPS=seats,old` plays only these steps |
+| `items`, `exploits` | Super tools, blueprints, Builder Station, Laser Drill, and ways to double things. `PLAYTEST_ONLY` plays only the sections it names |
+
+## Simulating the economy
+
+`src/test/java/betterminecraft/simulation` plays 1,000 Minecraft days in seconds, without the game but with the real prices, wages, loans, shares and machines. How much somebody mines or harvests in an hour are assumptions, and stand in `Activity.java`. The classes ending in `Table` in `src/test/java/betterminecraft/strategies` print what investors, day traders, normal players, builders of power plants and cheaters end up with; run their `main` from your editor. `BalanceTest` keeps the most important results.
+
+Run the tables before and after you change a price, a wage or a machine.
 
 ## Changing prices
 

@@ -125,8 +125,8 @@ public final class ShopCommands {
         try {
             return action.run(source, player, BetterMinecraftMod.economy(source.getServer()));
         } catch (IOException e) {
-            BetterMinecraftMod.LOGGER.error("Could not load the economy", e);
-            source.sendFailure(Compat.text("The economy save of this world cannot be read. See the log for details."));
+            BetterMinecraftMod.LOGGER.error("Could not load a save file", e);
+            source.sendFailure(Compat.text("A save file of this world cannot be read. See the log for details."));
             return 0;
         }
     }
@@ -156,6 +156,10 @@ public final class ShopCommands {
             return 0;
         }
         long cents = all ? Long.MAX_VALUE : new BigDecimal(number).movePointRight(2).longValue();
+        if (cents == 0) {
+            source.sendFailure(Compat.text("Type an amount above $0.00"));
+            return 0;
+        }
         LoanMenu.Result result = borrow ? LoanMenu.borrow(economy, player.getUUID(), cents, installments, every, Compat.now(source.getServer()))
             : LoanMenu.repay(economy, player.getUUID(), cents, Compat.now(source.getServer()));
         if (!result.done) {

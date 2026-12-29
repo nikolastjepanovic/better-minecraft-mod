@@ -1,11 +1,9 @@
 package betterminecraft.travel;
 
+import betterminecraft.SaveFile;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -56,7 +54,9 @@ public final class Homes {
 
         private static Place read(String text) {
             String[] parts = text.split("@", 4);
-            return new Place(parts[3], Double.parseDouble(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]));
+            Place place = new Place(parts[3], Double.parseDouble(parts[0]), Double.parseDouble(parts[1]), Double.parseDouble(parts[2]));
+            SaveFile.require(Math.abs(place.x) < 1e8 && Math.abs(place.y) < 1e8 && Math.abs(place.z) < 1e8, text);
+            return place;
         }
     }
 
@@ -194,10 +194,7 @@ public final class Homes {
     // --- storage
 
     private void load() throws IOException {
-        Properties p = new Properties();
-        try (InputStream in = Files.newInputStream(file)) {
-            p.load(in);
-        }
+        Properties p = SaveFile.read(file);
         try {
             for (String key : p.stringPropertyNames()) {
                 Owner owner = owner(UUID.fromString(key));
@@ -205,6 +202,7 @@ public final class Homes {
                     String[] parts = line.split("=", 2);
                     if (parts[0].equals("bought")) {
                         owner.bought = Integer.parseInt(parts[1]);
+                        SaveFile.require(owner.bought >= 0 && owner.bought <= MOST, line);
                     } else if (parts[0].equals("lost")) {
                         owner.lost = Long.parseLong(parts[1]);
                     } else if (parts[0].equals("death")) {
@@ -233,12 +231,7 @@ public final class Homes {
             owner.homes.forEach((name, place) -> text.append("\nhome:").append(name).append('=').append(place.write()));
             p.setProperty(id.toString(), text.toString());
         });
-        Files.createDirectories(file.getParent());
-        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
-        try (OutputStream out = Files.newOutputStream(temp)) {
-            p.store(out, "Better Minecraft Mod homes");
-        }
-        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+        SaveFile.write(file, p, "Better Minecraft Mod homes");
         dirty = false;
     }
 }

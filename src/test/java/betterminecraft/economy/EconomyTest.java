@@ -48,6 +48,17 @@ class EconomyTest {
         assertFalse(economy.buy(PLAYER, IRON, -5), "negative amounts must not pay out");
     }
 
+    /** An emerald costs $40, and villagers give a diamond pickaxe for about twenty of them. */
+    @Test
+    void whatVillagersSellBringsLittle() {
+        for (String item : new String[] {"diamond_pickaxe", "diamond_chestplate", "diamond_sword", "chainmail_helmet", "chainmail_leggings"}) {
+            Price price = PriceTable.get("minecraft:" + item);
+            assertEquals(price.buyCents * 0.05, economy.quote(0).add(price, 10, 1) / 10.0, price.buyCents * 0.03, item);
+            assertTrue(price.buyable);
+        }
+        assertEquals(210_00, economy.quote(0).add(PriceTable.get("minecraft:diamond"), 1, 1), 105_00, "diamonds stay what they were");
+    }
+
     @Test
     void sellPriceStaysTheSameHoweverMuchIsSold() {
         long now = quietDay();
@@ -118,7 +129,7 @@ class EconomyTest {
         }
         assertEquals(0, economy.debt(PLAYER));
         assertEquals(10000, economy.balance(PLAYER), "repaid with what was borrowed and the cost");
-        assertEquals(15_000_00, economy.limit(PLAYER));
+        assertEquals(20_000_00, economy.limit(PLAYER));
         for (int i = 0; i < 20; i++) {
             long start = (100 + 10 * i) * Economy.DAY;
             assertTrue(economy.borrow(PLAYER, economy.limit(PLAYER), 5, 1, start));
@@ -188,7 +199,7 @@ class EconomyTest {
         economy.collect(Economy.DAY);
         assertEquals(8_360_00 - 3 * 90_00, economy.payoff(PLAYER));
         economy.repay(PLAYER, Long.MAX_VALUE);
-        assertEquals(11_000_00, economy.limit(PLAYER), "only the installment that fell due counts");
+        assertEquals(20_000_00, economy.limit(PLAYER), "all of it counts, also when it is repaid early");
     }
 
     @Test
@@ -368,7 +379,7 @@ class EconomyTest {
         assertEquals(1, old.collect(5).size());
         assertEquals(601_00, old.balance(PLAYER));
         assertEquals(12, old.missionsFinished(PLAYER));
-        assertEquals(30_000_00, old.missionLimit(PLAYER));
+        assertEquals(90_000_00, old.missionLimit(PLAYER));
         assertTrue(old.collect(6).isEmpty(), "only once");
         old.save();
         assertEquals(601_00, new Economy(file).balance(PLAYER));
@@ -378,7 +389,7 @@ class EconomyTest {
     @Test
     void missionsRaiseTheLimit() {
         economy.finishMission(PLAYER, 0, 2, "Test");
-        assertEquals(Economy.FIRST_LIMIT + 2_000_00, economy.limit(PLAYER));
+        assertEquals(Economy.FIRST_LIMIT + 6_000_00, economy.limit(PLAYER));
         for (int i = 0; i < 1000; i++) {
             economy.finishMission(PLAYER, 0, 3, "Test");
         }
@@ -407,7 +418,7 @@ class EconomyTest {
         assertEquals(3 * Economy.DAY, loaded.untilPayment(PLAYER, 3 * Economy.DAY));
         assertEquals(economy.balance(PLAYER), loaded.balance(PLAYER));
         assertEquals(1, loaded.missionsFinished(PLAYER));
-        assertEquals(3_000_00, loaded.missionLimit(PLAYER));
+        assertEquals(9_000_00, loaded.missionLimit(PLAYER));
         assertTrue(loaded.canPostpone(PLAYER));
     }
 
@@ -424,7 +435,46 @@ class EconomyTest {
         old.collect(48000 + 3 * Economy.DAY);
         assertEquals(0, old.debt(PLAYER));
         assertEquals(50_000_00 - 8_000_00, old.balance(PLAYER), "and still free");
-        assertEquals(15_000_00, old.limit(PLAYER));
+        assertEquals(20_000_00, old.limit(PLAYER));
+    }
+
+    @Test
+    void aLoanHasToRunForFiveMinutesToRaiseTheLimit() {
+        economy.collect(0);
+        earn(5_000_00);
+        for (long minutes = 4; minutes <= 5; minutes++) {
+            economy.borrow(PLAYER, 10_000_00, 3, 7, 0);
+            assertEquals(20_000_00, economy.limitAfterLoan(PLAYER));
+            economy.collect(minutes * 1200);
+            economy.repay(PLAYER, Long.MAX_VALUE);
+            assertEquals(0, economy.debt(PLAYER));
+            assertEquals(minutes == 4 ? 10_000_00 : 20_000_00, economy.limit(PLAYER));
+        }
+    }
+
+    @Test
+    void loansRepaidBeforeCountOnceMore() throws IOException {
+        Path file = dir.resolve("before.properties");
+        String loan = "1890000\\t1974049\\t1000000\\t0\\temerald\\tBorrowed from the bank\\n";
+        String repaid = "-1662917\\t0\\t1518000\\t0\\tpaper\\tRepaid the loan\\n-244093\\t5\\t1593000\\t0\\tpaper\\tRepaid the loan\\n";
+        String start = "salt=1\nbalance." + PLAYER + "=5\nwork." + PLAYER + "=0@0@6@5@\nlimit." + PLAYER + "=1290000\nhistory." + PLAYER + "=";
+        Files.write(file, (start + loan + repaid + "\n").getBytes());
+        Economy old = new Economy(file);
+        assertEquals(10_000_00 + 2 * 2_900_00 + 18_900_00 + 6 * 3_000_00, old.limit(PLAYER));
+        old.save();
+        assertEquals(old.limit(PLAYER), new Economy(file).limit(PLAYER), "only once");
+        // Repaid at once, late, or not yet
+        Files.write(file, (start + loan + repaid.replace("1593000", "1200000") + "\n").getBytes());
+        assertEquals(10_000_00 + 2 * 2_900_00 + 6 * 3_000_00, new Economy(file).limit(PLAYER));
+        Files.write(file, (start + loan + "-5\\t0\\t1100000\\t0\\tpaper\\tPart of a loan installment, all you had\\n" + repaid + "\n").getBytes());
+        assertEquals(10_000_00 + 2 * 2_900_00 + 6 * 3_000_00, new Economy(file).limit(PLAYER));
+        Files.write(file, (start + loan + repaid + "\nloan." + PLAYER + "=595000@876000@219000@148412@200000@false@3@19000@4@NONE\n").getBytes());
+        old = new Economy(file);
+        assertEquals(10_000_00 + 2 * 2_900_00 + 6 * 3_000_00, old.limit(PLAYER));
+        assertEquals(old.limit(PLAYER) + 10_000_00, old.limitAfterLoan(PLAYER), "the loan of now was $10,000");
+        // Nobody gets more than the bank gives
+        Files.write(file, (start.replace("1290000", "9000000") + loan + repaid + "\n").getBytes());
+        assertEquals(Economy.HIGHEST_LIMIT + 6 * 3_000_00, new Economy(file).limit(PLAYER));
     }
 
     @Test

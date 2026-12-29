@@ -3,6 +3,7 @@ package betterminecraft.vehicle;
 import betterminecraft.Compat;
 import betterminecraft.power.PowerItems;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -41,6 +42,7 @@ public final class VehicleItem extends Item {
             return InteractionResult.FAIL;
         }
         ((ElectricVehicle) vehicle).setEnergy((int) PowerItems.energy(stack));
+        vehicle.setCustomName(stack.get(DataComponents.CUSTOM_NAME));
         level.addFreshEntity(vehicle);
         stack.consume(1, player);
         return InteractionResult.SUCCESS;

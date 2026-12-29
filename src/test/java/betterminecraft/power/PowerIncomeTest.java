@@ -104,8 +104,16 @@ class PowerIncomeTest {
             sell(PowerGrid.ENERGY, 5 * 9 * Machine.LAVA_POWER * 3600));
         double bio = report("1 farm feeding 1 bioreactor, exporter", cost(Machine.FARM) + cost(Machine.BIOREACTOR) + exporter,
             sell(PowerGrid.ENERGY, (Math.min(Machine.BIOREACTOR_POWER, 2.7 / 7 * Machine.BIOREACTOR.fuel("carrot")) - Machine.FARM_USE) * 3600));
-        assertTrue(reactor > 3, "reactor " + reactor);
-        assertTrue(more > 1, "more reactors " + more);
+        // One reactor earns a little more than somebody who plays with the best equipment, which is $64,000 an hour, and not twice that
+        assertTrue(sell(PowerGrid.ENERGY, Machine.REACTOR_POWER * 3600) - rods < 75_000);
+        assertTrue(reactor > 9 && reactor < 25, "reactor " + reactor);
+        assertTrue(more > 4 && more < 12, "more reactors " + more);
+        assertTrue(Machine.FARM_USE * 3600 * Machine.ENERGY_CENTS < 3600 / 7.0 * 2.7 * price("carrot").buyCents, "a farm is worth its electricity");
+        for (Machine plant : new Machine[] {Machine.WIND, Machine.WATER, Machine.GEOTHERMAL}) {
+            double power = plant == Machine.WIND ? 10 : plant == Machine.WATER ? Machine.WATER_MAX : 9 * Machine.LAVA_POWER;
+            double next = report("another " + plant.id, again(plant), sell(PowerGrid.ENERGY, power * 3600));
+            assertTrue(next > 3 && next < 8, plant.id + " " + next);
+        }
         assertTrue(fed > 10 && fed < 60, "reactor with miners " + fed);
         assertTrue(lava > first && lava < 60, "lava " + lava);
         assertTrue(bio > first, "bioreactor " + bio);

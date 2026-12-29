@@ -29,18 +29,18 @@ public enum Machine {
         "Burns coal for " + Machine.GENERATOR_POWER + " E per second", "Coal gives 100 E, charcoal 50 E, a coal block 900 E"),
     SOLAR("solar_panel", "Solar Panel", 0, 12000, "glass 16, lapis_block 4, gold_ingot 32, redstone_block 8, iron_ingot 16",
         Machine.SOLAR_POWER + " E per second in daylight, half in rain", "Needs open sky"),
-    WIND("wind_turbine", "Wind Turbine", 0, 15000, "iron_block 8, redstone_block 8, gold_ingot 16",
+    WIND("wind_turbine", "Wind Turbine", 0, 15000, "iron_block 16, redstone_block 16, gold_ingot 48",
         "2 to " + Machine.WIND_MAX + " E per second, day and night", "Stronger the higher it stands, and in storms", "Needs open sky and free sides"),
-    WATER("water_turbine", "Water Turbine", 0, 15000, "iron_block 12, diamond 2, redstone_block 8",
+    WATER("water_turbine", "Water Turbine", 0, 15000, "iron_block 16, diamond 10, redstone_block 16",
         Machine.WATER_POWER + " E per second for every side with flowing water", "Up to " + Machine.WATER_MAX + " E per second"),
     BIOREACTOR("bioreactor", "Bioreactor", 0, 20000, "iron_block 8, redstone_block 8, composter 2, bucket 4",
         "Turns crops, leaves and rotten flesh into " + Machine.BIOREACTOR_POWER + " E per second", "Takes them from a chest beside it, too"),
-    GEOTHERMAL("geothermal_plant", "Geothermal Plant", 0, 40000, "iron_block 16, obsidian 32, redstone_block 16, gold_block 4",
+    GEOTHERMAL("geothermal_plant", "Geothermal Plant", 0, 40000, "iron_block 16, obsidian 32, redstone_block 16, gold_block 4, diamond_block 2",
         Machine.LAVA_POWER + " E per second for every lava source in the 3x3 below it", "Up to " + 9 * Machine.LAVA_POWER + " E per second, day and night"),
     LIGHTNING("lightning_collector", "Lightning Collector", 0, 80000, "gold_block 16, diamond_block 2, redstone_block 32",
         "Attracts lightning in a thunderstorm", String.format(java.util.Locale.ROOT, "%,d E per strike. Needs open sky", Machine.STRIKE_ENERGY),
         "Have room in your batteries"),
-    REACTOR("nuclear_reactor", "Nuclear Reactor", 0, 400000, "diamond_block 24, iron_block 64, gold_block 32, redstone_block 64, obsidian 64",
+    REACTOR("nuclear_reactor", "Nuclear Reactor", 0, 400000, "diamond_block 48, iron_block 64, gold_block 32, redstone_block 64, obsidian 64, netherite_ingot 8",
         Machine.REACTOR_POWER + " E per second from Uranium Rods", "Needs water on at least " + Machine.REACTOR_WATER + " sides",
         "Overheats and EXPLODES without it"),
     SMALL_BATTERY("small_battery", "Small Battery", 10_000, 5000, "iron_ingot 16, redstone_block 4, gold_ingot 4", "Stores 10,000 E"),
@@ -110,7 +110,7 @@ public enum Machine {
     static final long ENERGY_CENTS = 12;
     static final int FENCE_USE = 1;
     static final int FENCE_DAMAGE = 3;
-    static final int FARM_USE = 20;
+    static final int FARM_USE = 12;
     static final int FARM_RADIUS = 4;
     /** Plants harvested or sown per second. */
     static final int FARM_SPEED = 4;
@@ -142,7 +142,7 @@ public enum Machine {
     static final int REACTOR_WATER = 3;
     /** Half an hour. */
     public static final int ROD_ENERGY = REACTOR_POWER * 1800;
-    public static final long ROD_CENTS = 3500_00;
+    public static final long ROD_CENTS = 40_000_00;
     static final int CHARGER_SPEED = 2000;
     /** What the bioreactor takes, next to leaves. */
     private static final List<String> ORGANIC = Arrays.asList("wheat", "wheat_seeds", "carrot", "potato", "poisonous_potato", "beetroot",

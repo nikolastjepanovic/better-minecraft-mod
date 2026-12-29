@@ -1,6 +1,7 @@
 package betterminecraft.mixin;
 
 import betterminecraft.jobs.Missions;
+import betterminecraft.power.Drone;
 import betterminecraft.power.Suit;
 import betterminecraft.travel.Travel;
 import net.minecraft.tags.DamageTypeTags;
@@ -26,6 +27,14 @@ abstract class LivingEntityMixin {
     @Inject(method = "createItemStackToDrop", at = @At("RETURN"))
     private void betterMinecraftMod$dropped(ItemStack stack, boolean everywhere, boolean named, CallbackInfoReturnable<ItemEntity> cir) {
         Travel.dropped((LivingEntity) (Object) this, cir.getReturnValue());
+    }
+
+    /** A drone would leave the body of its player behind, and the portal in the End even shows the end of the game. */
+    @Inject(method = "canUsePortal", at = @At("HEAD"), cancellable = true)
+    private void betterMinecraftMod$stay(boolean withPassengers, CallbackInfoReturnable<Boolean> cir) {
+        if ((Object) this instanceof Player player && Drone.isFlying(player)) {
+            cir.setReturnValue(false);
+        }
     }
 
     @Inject(method = "getDamageAfterArmorAbsorb", at = @At("RETURN"), cancellable = true)

@@ -1,0 +1,171 @@
+package betterminecraft.power;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Random;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/** Electricity is neither made nor lost. Only with machines that do not look at the world around them. */
+class PowerFlowTest {
+    private static final UUID ALEX = new UUID(0, 1);
+    private static final Machine[] KINDS = {Machine.GENERATOR, Machine.GENERATOR, Machine.BIOREACTOR, Machine.LAMP, Machine.LAMP, Machine.SHIELD,
+        Machine.SMALL_BATTERY, Machine.MEDIUM_BATTERY, Machine.VAULT, Machine.TELEPORTER, Machine.ELEVATOR, Machine.LINK, Machine.SELLER, Machine.CONDUIT,
+        Machine.HUB, Machine.RELAY};
+
+    @TempDir
+    Path folder;
+    private PowerGrid grid;
+    private int x;
+
+    @BeforeEach
+    void open() throws Exception {
+        grid = new PowerGrid(folder.resolve("electricity.tsv"));
+    }
+
+    private Device device(Machine machine, long energy, long fuel) {
+        Device device = new Device(machine, new BlockPos(x++, 0, 0), ALEX);
+        device.energy = energy;
+        device.fuel = fuel;
+        device.progress = -1000; // an exporter would need the bank
+        return device;
+    }
+
+    private void second(List<Device> network, List<Device> links) {
+        network.forEach(device -> device.active = false);
+        grid.run(null, null, network, links);
+    }
+
+    private static long total(List<Device> devices) {
+        return devices.stream().mapToLong(device -> device.energy + device.fuel).sum();
+    }
+
+    /** What lamps and shields used up in the last second. */
+    private static long used(List<Device> devices) {
+        return devices.stream().filter(device -> device.machine == Machine.LAMP || device.machine == Machine.SHIELD).mapToLong(device -> device.spent).sum();
+    }
+
+    @Test
+    void nothingIsMadeOrLostInAnyMix() {
+        for (int seed = 0; seed < 3000; seed++) {
+            Random random = new Random(seed);
+            List<List<Device>> networks = new ArrayList<>();
+            List<Device> all = new ArrayList<>();
+            for (int n = 0; n < 1 + random.nextInt(3); n++) {
+                List<Device> network = new ArrayList<>();
+                for (int i = 0; i < 1 + random.nextInt(12); i++) {
+                    Machine machine = KINDS[random.nextInt(KINDS.length)];
+                    long most = machine == Machine.SELLER ? 0 : machine.capacity;
+                    Device device = device(machine, random.nextInt(3) == 0 ? most : random.nextInt(3) == 0 ? 0 : (long) (random.nextDouble() * most),
+                        machine.burnsFuel() ? 3000 + random.nextInt(7000) : 0);
+                    device.enabled = random.nextInt(8) > 0;
+                    device.choice = machine == Machine.SELLER && random.nextBoolean() ? "all" : "";
+                    network.add(device);
+                }
+                networks.add(network);
+                all.addAll(network);
+            }
+            List<Device> links = all.stream().filter(device -> device.machine == Machine.LINK && device.enabled).toList();
+            for (Device link : links) {
+                link.choice = Device.key(all.get(random.nextInt(all.size())).pos);
+            }
+            for (int second = 0; second < 100; second++) {
+                long before = total(all);
+                for (List<Device> network : networks) {
+                    second(network, links);
+                }
+                assertEquals(before, total(all) + used(all), "seed " + seed + ", second " + second + ": "
+                    + networks.stream().map(network -> network.stream().map(d -> d.machine.id + (d.enabled ? "" : " (off)")).toList()).toList());
+                for (Device device : all) {
+                    assertTrue(device.energy >= 0 && device.fuel >= 0 && (device.machine == Machine.SELLER || device.energy <= device.machine.capacity),
+                        device.machine + " holds " + device.energy);
+                }
+            }
+        }
+    }
+
+    @Test
+    void theOrderOfTheMachinesDoesNotMatter() {
+        for (int seed = 0; seed < 500; seed++) {
+            long[] sums = new long[2];
+            for (int turn = 0; turn < 2; turn++) {
+                Random random = new Random(seed);
+                List<Device> network = new ArrayList<>();
+                for (int i = 0; i < 10; i++) {
+                    Machine machine = KINDS[random.nextInt(KINDS.length)];
+                    network.add(device(machine, (long) (random.nextDouble() * machine.capacity / 100), machine.burnsFuel() ? 5000 : 0));
+                }
+                Collections.shuffle(network, new Random(turn));
+                for (int second = 0; second < 50; second++) {
+                    second(network, Collections.emptyList());
+                }
+                sums[turn] = total(network);
+            }
+            assertEquals(sums[0], sums[1], "seed " + seed);
+        }
+    }
+
+    @Test
+    void tooLittleExactlyEnoughAndTooMuch() {
+        List<Device> network = new ArrayList<>(List.of(device(Machine.GENERATOR, 0, 1000)));
+        for (int i = 0; i < 10; i++) {
+            network.add(device(Machine.LAMP, 0, 0));
+        }
+        second(network, Collections.emptyList());
+        assertEquals(10, used(network));
+        assertEquals(990, network.get(0).fuel);
+        network.add(device(Machine.LAMP, 0, 0));
+        second(network, Collections.emptyList());
+        assertEquals(10, used(network), "ten of eleven lamps shine");
+        network.removeIf(device -> device.machine == Machine.LAMP && device.spent == 0);
+        network.remove(1);
+        second(network, Collections.emptyList());
+        assertEquals(9, used(network));
+        assertEquals(971, network.get(0).fuel, "a generator makes only what is needed");
+    }
+
+    @Test
+    void fuelIsNotBurnedForAMachineThatNeedsMore() {
+        List<Device> network = List.of(device(Machine.GENERATOR, 0, 1000), device(Machine.SHIELD, 0, 0));
+        second(new ArrayList<>(network), Collections.emptyList());
+        assertEquals(1000, network.get(0).fuel, "10 E per second are not enough for a shield");
+        // Together with a battery it works now and then
+        Device battery = device(Machine.SMALL_BATTERY, 0, 0);
+        List<Device> stored = new ArrayList<>(network);
+        stored.add(battery);
+        int worked = 0;
+        for (int i = 0; i < 50; i++) {
+            second(stored, Collections.emptyList());
+            worked += network.get(1).active ? 1 : 0;
+        }
+        assertEquals(10, worked);
+        assertEquals(500, network.get(0).fuel);
+    }
+
+    @Test
+    void batteriesKeepTheExactSum() {
+        Random random = new Random(5);
+        Machine[] sizes = {Machine.SMALL_BATTERY, Machine.MEDIUM_BATTERY, Machine.LARGE_BATTERY, Machine.VAULT};
+        for (int i = 0; i < 20_000; i++) {
+            List<Device> batteries = new ArrayList<>();
+            for (int n = 0; n < 1 + random.nextInt(60); n++) {
+                batteries.add(device(sizes[random.nextInt(4)], 0, 0));
+            }
+            long capacity = batteries.stream().mapToLong(device -> device.machine.capacity).sum();
+            long energy = i % 5 == 0 ? capacity : i % 5 == 1 ? random.nextInt(50) : (long) (random.nextDouble() * capacity);
+            PowerGrid.store(batteries, energy, capacity);
+            assertEquals(energy, batteries.stream().mapToLong(device -> device.energy).sum());
+            for (Device device : batteries) {
+                assertTrue(device.energy >= 0 && device.energy <= device.machine.capacity, device.machine + " holds " + device.energy);
+            }
+        }
+    }
+}

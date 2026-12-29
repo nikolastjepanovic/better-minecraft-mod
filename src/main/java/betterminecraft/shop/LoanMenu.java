@@ -133,8 +133,9 @@ final class LoanMenu extends ButtonMenu {
             ? button(Items.PAPER, Compat.text("You can borrow up to " + Money.format(credit), ChatFormatting.GREEN),
                 gray("Choose how often you pay, and how many times."),
                 gray("A day is 20 minutes. The longer it takes, the more it costs."),
+                gray("Repay it on time or early, and you can borrow that much more next time."),
                 economy.missionLimit(id) > 0 ? gray(Money.format(economy.missionLimit(id)) + " of your limit is for the missions you finished.")
-                    : gray("Loans repaid on time raise your limit, and so do missions in /jobs."),
+                    : gray("Missions in /jobs raise your limit too."),
                 Compat.text("Without enough money on the day,", ChatFormatting.RED),
                 Compat.text("10% interest is added to the whole debt,", ChatFormatting.RED),
                 Compat.text("and half of every sale goes to the bank.", ChatFormatting.RED))
@@ -146,7 +147,9 @@ final class LoanMenu extends ButtonMenu {
                 gray("Repay early in parts of any size: every " + Money.format(economy.installment(id))),
                 gray("in total gives you " + (economy.interval(id) == 1 ? "a day" : economy.interval(id) + " days") + " more until the next installment"),
                 gray("Paying everything today: " + Money.format(economy.payoff(id))),
-                gray("Your limit: " + Money.format(economy.limit(id)))));
+                economy.limitAfterLoan(id) == 0 ? gray("An installment was late, so your limit stays at " + Money.format(economy.limit(id)))
+                    : Compat.text("When it is repaid, you can borrow " + Money.format(economy.limitAfterLoan(id)), ChatFormatting.GREEN),
+                gray("Only a loan that runs for at least 5 minutes raises the limit")));
 
         if (debt > 0) {
             ItemStack clock = button(Items.CLOCK, Compat.text(time + " left", ChatFormatting.YELLOW),

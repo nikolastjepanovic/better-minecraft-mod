@@ -7,7 +7,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.AbstractBedBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -29,6 +29,10 @@ public final class Materials {
     private static final Set<String> LOOSE = Set.of("powered", "lit", "waterlogged", "snowy", "distance", "persistent", "open", "age", "moisture",
         "north", "east", "south", "west", "up", "down", "in_wall", "triggered", "extended", "enabled", "stage", "level", "power", "attached", "disarmed",
         "occupied", "has_book", "has_record", "honey_level", "charges", "hinge", "unstable", "signal_fire", "berries", "bloom", "note", "instrument", "locked", "tip");
+    /** What was put into a block, taken out of it, or happened to it. It stays when the block is turned. */
+    private static final Set<String> INSIDE = Set.of("has_book", "has_record", "eye", "has_bottle_0", "has_bottle_1", "has_bottle_2", "slot_0_occupied", "slot_1_occupied",
+        "slot_2_occupied", "slot_3_occupied", "slot_4_occupied", "slot_5_occupied", "bites", "charges", "honey_level", "level", "age", "hydration", "hatch", "dusted",
+        "cracked", "crafting", "creaking_heart_state", "natural", "can_summon", "ominous", "vault_state", "trial_spawner_state");
     private static final Set<String> FULL = Set.of("has_book", "has_record", "eye", "has_bottle_0", "has_bottle_1", "has_bottle_2", "slot_0_occupied", "slot_1_occupied",
         "slot_2_occupied", "slot_3_occupied", "slot_4_occupied", "slot_5_occupied", "waterlogged", "extended", "berries", "occupied");
     private static final Set<String> COUNTS = Set.of("candles", "pickles", "eggs", "flower_amount", "segment_amount", "layers");
@@ -66,7 +70,7 @@ public final class Materials {
 
     private static boolean isPlant(BlockState state) {
         return state.getBlock() instanceof CropBlock || state.is(Blocks.NETHER_WART) || state.is(Blocks.SWEET_BERRY_BUSH) || state.is(Blocks.COCOA)
-            || state.is(Blocks.MELON_STEM) || state.is(Blocks.PUMPKIN_STEM);
+            || state.is(Blocks.MELON_STEM) || state.is(Blocks.PUMPKIN_STEM) || state.is(Blocks.SHELF_MUSHROOM);
     }
 
     /** The other half of this block, which has to be there first. Null if it stands for itself. */
@@ -74,8 +78,8 @@ public final class Materials {
         if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER) {
             return pos.below();
         }
-        if (state.getBlock() instanceof BedBlock && state.getValue(BedBlock.PART) == BedPart.HEAD) {
-            return pos.relative(state.getValue(BedBlock.FACING).getOpposite());
+        if (state.getBlock() instanceof AbstractBedBlock && state.getValue(AbstractBedBlock.PART) == BedPart.HEAD) {
+            return pos.relative(state.getValue(AbstractBedBlock.FACING).getOpposite());
         }
         return null;
     }
@@ -85,8 +89,8 @@ public final class Materials {
         if (state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF) && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER) {
             return pos.above();
         }
-        if (state.getBlock() instanceof BedBlock && state.getValue(BedBlock.PART) == BedPart.FOOT) {
-            return pos.relative(state.getValue(BedBlock.FACING));
+        if (state.getBlock() instanceof AbstractBedBlock && state.getValue(AbstractBedBlock.PART) == BedPart.FOOT) {
+            return pos.relative(state.getValue(AbstractBedBlock.FACING));
         }
         return null;
     }
@@ -129,6 +133,18 @@ public final class Materials {
         return state.getBlock() instanceof FlowerPotBlock pot && pot.getPotted() != Blocks.AIR ? new ItemStack(pot.getPotted()) : ItemStack.EMPTY;
     }
 
+    /** The wanted block with everything that is inside the same block in the world: an eaten cake is not new again, and books stay in their shelf. */
+    public static BlockState keep(BlockState there, BlockState wanted) {
+        for (Property<?> property : wanted.getProperties()) {
+            wanted = INSIDE.contains(property.getName()) ? copy(there, wanted, property) : wanted;
+        }
+        return wanted;
+    }
+
+    private static <T extends Comparable<T>> BlockState copy(BlockState from, BlockState to, Property<T> property) {
+        return to.setValue(property, from.getValue(property));
+    }
+
     /** Whether a block in the world is good enough for what the blueprint wants. */
     public static boolean matches(BlockState there, BlockState wanted) {
         if (there == wanted) {
@@ -138,7 +154,7 @@ public final class Materials {
             return there.isAir() && wanted.isAir();
         }
         for (Property<?> property : wanted.getProperties()) {
-            if (!LOOSE.contains(property.getName()) && !there.getValue(property).equals(wanted.getValue(property))
+            if (!LOOSE.contains(property.getName()) && !INSIDE.contains(property.getName()) && !there.getValue(property).equals(wanted.getValue(property))
                     && !(property.getName().equals("shape") && wanted.hasProperty(BlockStateProperties.STAIRS_SHAPE))) {
                 return false;
             }

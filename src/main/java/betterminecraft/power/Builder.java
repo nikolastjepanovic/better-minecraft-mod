@@ -11,6 +11,7 @@ import java.util.BitSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -23,6 +24,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 /**
  * Lets drones build a blueprint. First they clear the place from top to bottom, then they build from bottom to top, and at last
@@ -42,11 +44,27 @@ public final class Builder extends Device.Job {
 
     /** What the player has chosen. Kept in {@link Device#choice}. The place is where the corner with the lowest numbers goes. */
     public record Settings(boolean running, boolean clearing, int drones, int turns, boolean mirrored, int x, int y, int z, String name) {
+        private static final Settings FRESH = new Settings(false, true, 2, 0, false, 0, 0, 0, "");
+        private static final int FARTHEST = 30_000_000;
+
+        /** If a damaged save file has made them impossible, the station begins anew. */
         public static Settings of(Device device) {
             String[] p = device.choice.split(";", 9);
-            return p.length < 9 ? new Settings(false, true, 2, 0, false, 0, 0, 0, "")
-                : new Settings(p[0].equals("run"), p[1].equals("clear"), Integer.parseInt(p[2]), Integer.parseInt(p[3]), p[4].equals("mirror"),
+            if (p.length < 9) {
+                return FRESH;
+            }
+            try {
+                Settings found = new Settings(p[0].equals("run"), p[1].equals("clear"), Integer.parseInt(p[2]), Integer.parseInt(p[3]), p[4].equals("mirror"),
                     Integer.parseInt(p[5]), Integer.parseInt(p[6]), Integer.parseInt(p[7]), p[8]);
+                boolean possible = found.drones >= 1 && found.drones <= MOST_DRONES && isPlace(found.x) && isPlace(found.y) && isPlace(found.z);
+                return possible ? found : FRESH;
+            } catch (NumberFormatException e) {
+                return FRESH;
+            }
+        }
+
+        private static boolean isPlace(int coordinate) {
+            return coordinate >= -FARTHEST && coordinate <= FARTHEST;
         }
 
         @Override
@@ -94,6 +112,10 @@ public final class Builder extends Device.Job {
     private Phase phase = Phase.CLEAR;
     private int cursor;
     private boolean somethingMissing;
+    /** Whether somebody stands where a block has to go. */
+    private boolean occupied;
+    /** What it waits for during a pause. */
+    private String excuse = "";
     private boolean worked;
     private int pause;
     /** Cells that were built since the start, which are not looked at again: grass may turn into dirt, and somebody may take a flower. */
@@ -291,7 +313,7 @@ public final class Builder extends Device.Job {
                 }
                 BlockPos pos = pos(i);
                 if (Materials.base(pos, wanted) != null || !level.isInsideBuildHeight(pos.getY())
-                        || level.hasChunkAt(pos) && Materials.matches(level.getBlockState(pos), wanted)) {
+                        || level.hasChunkAt(pos) && (Materials.matches(level.getBlockState(pos), wanted) || sameBlock(pos, level.getBlockState(pos), wanted))) {
                     continue;
                 }
                 for (ItemStack stack : new ItemStack[] {Materials.cost(wanted), Materials.second(wanted)}) {
@@ -347,7 +369,7 @@ public final class Builder extends Device.Job {
         if (stack.getItem() != Items.WATER_BUCKET) { // one bucket fills everything
             Storage.remove(chests, kind, stack.getCount());
         }
-        if (stack.getItem() == Items.LAVA_BUCKET) {
+        if (stack.getItem() == Items.LAVA_BUCKET || stack.getItem() == Items.POWDER_SNOW_BUCKET) {
             Drill.store(level, device, chests, new ItemStack(Items.BUCKET));
         }
         return true;
@@ -379,7 +401,7 @@ public final class Builder extends Device.Job {
         }
         if (pause > 0) {
             pause--;
-            waiting = "Waiting for material";
+            waiting = excuse;
             return 0;
         }
         AABB box = box();
@@ -408,13 +430,13 @@ public final class Builder extends Device.Job {
         }
         boolean free = there.isAir() || there.canBeReplaced();
         if (phase == Phase.CLEAR) {
-            return there.isAir() || Drill.isLiquid(there) || free && !wanted.isAir() || sameBlock(there, wanted) || !Drill.isDiggable(level, pos, there)
+            return there.isAir() || Drill.isLiquid(there) || free && !wanted.isAir() || sameBlock(pos, there, wanted) || !Drill.isDiggable(level, pos, there)
                 ? Action.NOTHING : Action.REMOVE;
         }
         if (wanted.isAir() || Materials.base(pos, wanted) != null) {
             return Action.NOTHING; // the second half comes with the first
         }
-        if (!free && !sameBlock(there, wanted)) {
+        if (!free && !sameBlock(pos, there, wanted) || !hasRoom(pos, wanted)) {
             return Action.IN_THE_WAY;
         }
         if (phase == Phase.BUILD && (Drill.isLiquid(wanted) || !wanted.canSurvive(level, pos))) {
@@ -423,9 +445,24 @@ public final class Builder extends Device.Job {
         return wanted.canSurvive(level, pos) ? Action.PLACE : Action.LATER;
     }
 
-    /** Turning a block is free, but only if that does not make more of it. */
-    private static boolean sameBlock(BlockState there, BlockState wanted) {
-        return there.getBlock() == wanted.getBlock() && Materials.cost(there).getCount() == Materials.cost(wanted).getCount();
+    /** Turning a block is free, but only if that does not make more of it. The halves of a door or bed have to be in the same places. */
+    private static boolean sameBlock(BlockPos pos, BlockState there, BlockState wanted) {
+        return there.getBlock() == wanted.getBlock() && Materials.cost(there).getCount() == Materials.cost(wanted).getCount()
+            && Objects.equals(Materials.base(pos, there), Materials.base(pos, wanted)) && Objects.equals(Materials.follower(pos, there), Materials.follower(pos, wanted));
+    }
+
+    /** The cell of the other half that is placed together with this block, or -1. */
+    private int secondCell(BlockPos pos, BlockState wanted) {
+        BlockPos second = Materials.follower(pos, wanted);
+        int cell = second == null ? -1 : index(second);
+        return cell >= 0 && plan.get(cell) != null && plan.get(cell).getBlock() == wanted.getBlock() ? cell : -1;
+    }
+
+    /** Whether nothing else is where the other half of a door or bed comes. */
+    private boolean hasRoom(BlockPos pos, BlockState wanted) {
+        int cell = secondCell(pos, wanted);
+        BlockState there = cell < 0 ? Blocks.AIR.defaultBlockState() : level.getBlockState(pos(cell));
+        return there.isAir() || there.canBeReplaced() || there.getBlock() == wanted.getBlock() && pos.equals(Materials.base(pos(cell), there));
     }
 
     /** The next cell with something to do, or -1 if there is none among so many. Goes on to the next phase by itself. */
@@ -444,6 +481,9 @@ public final class Builder extends Device.Job {
                 case REMOVE:
                     return index;
                 case PLACE:
+                    if (isOccupied(Materials.clean(plan.get(index)), pos(index))) {
+                        break;
+                    }
                     if (has(Materials.clean(plan.get(index)), pos(index))) {
                         return index;
                     }
@@ -472,6 +512,7 @@ public final class Builder extends Device.Job {
         } else if (somethingMissing || worked && unsupported > 0) {
             // Once more for what was missing, and for what may have something to hold on to now
             pause = somethingMissing && !worked ? WAIT : 0;
+            excuse = occupied ? "Somebody stands in the way" : "Waiting for material";
             phase = Phase.BUILD;
         } else {
             phase = Phase.DONE;
@@ -486,6 +527,7 @@ public final class Builder extends Device.Job {
         }
         if (phase == Phase.BUILD) {
             somethingMissing = false;
+            occupied = false;
             worked = false;
         }
     }
@@ -497,9 +539,19 @@ public final class Builder extends Device.Job {
         }
     }
 
+    /** Whether somebody stands where this block goes, or its other half. They would suffocate in it. */
+    private boolean isOccupied(BlockState wanted, BlockPos pos) {
+        BlockPos second = Materials.follower(pos, wanted);
+        boolean there = !level.isUnobstructed(wanted, pos, CollisionContext.empty())
+            || second != null && !level.isUnobstructed(wanted, second, CollisionContext.empty());
+        occupied |= there;
+        somethingMissing |= there; // so that it comes back later
+        return there;
+    }
+
     /** Whether the chests have what this block needs. A block that only has to be turned needs nothing. */
     private boolean has(BlockState wanted, BlockPos pos) {
-        if (sameBlock(level.getBlockState(pos), wanted)) {
+        if (sameBlock(pos, level.getBlockState(pos), wanted)) {
             return true;
         }
         for (ItemStack stack : new ItemStack[] {Materials.cost(wanted), Materials.second(wanted)}) {
@@ -520,6 +572,7 @@ public final class Builder extends Device.Job {
     @Override
     void tick() {
         age++;
+        chests.removeIf(Storage::isGone);
         boolean working = settings.running && phase != Phase.DONE && plan != null;
         if (working && budget > 0) {
             owed = Math.min(owed + budget / 20.0, budget);
@@ -548,7 +601,8 @@ public final class Builder extends Device.Job {
             shown--;
         }
         boolean visible = plan != null && phase != Phase.DONE && (shown > 0 || settings.running);
-        if (visible && frame.isEmpty()) {
+        if (visible && (frame.isEmpty() || age % 20 == 0 && frame.stream().anyMatch(Shape::isGone))) { // gone with land that was not loaded for a while
+            remove(frame);
             drawFrame();
         } else if (!visible && !frame.isEmpty()) {
             remove(frame);
@@ -589,8 +643,11 @@ public final class Builder extends Device.Job {
             return;
         }
         BlockState wanted = Materials.clean(plan.get(index));
-        boolean turned = sameBlock(there, wanted);
-        if (wanted == null || !turned && !(there.isAir() || there.canBeReplaced())) {
+        boolean turned = sameBlock(pos, there, wanted);
+        if (wanted == null || !turned && !(there.isAir() || there.canBeReplaced()) || !hasRoom(pos, wanted)) {
+            return;
+        }
+        if (isOccupied(wanted, pos)) {
             return;
         }
         if (!turned && (!has(wanted, pos) || !take(Materials.cost(wanted)) || !take(Materials.second(wanted)))) {
@@ -600,12 +657,14 @@ public final class Builder extends Device.Job {
         if (needed != null && !turned) {
             needed.computeIfPresent(Materials.cost(wanted).getItem(), (item, count) -> item == Items.WATER_BUCKET ? count : count - Materials.cost(wanted).getCount());
         }
-        BlockPos second = Materials.follower(pos, wanted);
-        put(pos, wanted, second != null);
+        put(pos, turned ? Materials.keep(there, wanted) : wanted, Materials.follower(pos, wanted) != null);
+        if (!turned) {
+            betterminecraft.jobs.Work.placedFor(level.getServer(), device.owner, wanted);
+        }
         built.set(index);
-        int other = second == null ? -1 : index(second);
-        if (other >= 0 && plan.get(other) != null && plan.get(other).getBlock() == wanted.getBlock()) {
-            put(second, Materials.clean(plan.get(other)), true);
+        int other = secondCell(pos, wanted);
+        if (other >= 0) {
+            put(pos(other), Materials.clean(plan.get(other)), true);
             built.set(other);
         }
         drone.load.show(Blocks.AIR.defaultBlockState());

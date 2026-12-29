@@ -17,6 +17,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackLocationInfo;
@@ -82,11 +83,18 @@ public final class FurniturePack implements PackResources {
         mineable(all, "axe", Stream.concat(Furniture.WOODS.stream().flatMap(wood -> Stream.of(Furniture.Kind.values()).map(kind -> Furniture.id(wood, kind))),
             Stream.of(Home.Piece.values()).filter(piece -> !piece.isMetal()).flatMap(piece -> piece.ids().stream())));
         mineable(all, "pickaxe", Stream.of(Home.Piece.values()).filter(Home.Piece::isMetal).flatMap(piece -> piece.ids().stream()));
+        // Everything solid, machines as well, keeps off rain, snow and lightning
+        tag(all, "blocks_motion_no_leaves", BuiltInRegistries.BLOCK.stream().filter(block -> block.defaultBlockState().isSolid())
+            .map(BuiltInRegistries.BLOCK::getKey).filter(id -> id.getNamespace().equals("bmm")).map(Identifier::getPath));
         files = all;
     }
 
     private static void mineable(Map<PackType, Map<Identifier, byte[]>> all, String tool, Stream<String> ids) {
-        all.get(PackType.SERVER_DATA).put(Identifier.withDefaultNamespace("tags/block/mineable/" + tool + ".json"),
+        tag(all, "mineable/" + tool, ids);
+    }
+
+    private static void tag(Map<PackType, Map<Identifier, byte[]>> all, String tag, Stream<String> ids) {
+        all.get(PackType.SERVER_DATA).put(Identifier.withDefaultNamespace("tags/block/" + tag + ".json"),
             ids.map(id -> "\"bmm:" + id + "\"").collect(Collectors.joining(",", "{\"values\":[", "]}")).getBytes(StandardCharsets.UTF_8));
     }
 

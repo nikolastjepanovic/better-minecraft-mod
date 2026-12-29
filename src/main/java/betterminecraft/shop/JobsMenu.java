@@ -37,6 +37,8 @@ final class JobsMenu extends ButtonMenu {
     private final Careers careers;
     private final MissionBoard board;
     private final UUID id;
+    /** The offers in the window. There are others once a new day begins. */
+    private List<Mission> shown = new ArrayList<>();
 
     JobsMenu(int menu, Inventory inventory, ServerPlayer player, MinecraftServer server, Economy economy, Careers careers, MissionBoard board) {
         super(menu, inventory, player, server, economy, gray("Choose up to " + Career.MOST_AT_ONCE + " careers, and a mission for the thrill"));
@@ -59,10 +61,13 @@ final class JobsMenu extends ButtonMenu {
                     choose(Career.values()[i]);
                 }
             }
-            List<Mission> offers = offers();
-            for (int i = 0; i < offers.size(); i++) {
-                if (slot == place(offers.get(i))) {
-                    begin(offers.get(i));
+            for (Mission offer : shown) {
+                if (slot == place(offer)) {
+                    if (offers().contains(offer)) {
+                        begin(offer);
+                    } else {
+                        fail("A new day has begun. These are the new missions");
+                    }
                     return;
                 }
             }
@@ -111,7 +116,8 @@ final class JobsMenu extends ButtonMenu {
             slots.setItem(place, button(Goods.item("light_gray_stained_glass_pane"), gray("Taken"), gray("New missions in "
                 + LoanTimer.time(Economy.DAY - Math.floorMod(Compat.now(server), Economy.DAY)))));
         }
-        for (Mission offer : offers()) {
+        shown = offers();
+        for (Mission offer : shown) {
             slots.setItem(place(offer), draw(offer, false));
         }
         Mission current = board.current(id);

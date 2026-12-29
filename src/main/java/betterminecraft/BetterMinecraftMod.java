@@ -14,6 +14,7 @@ import betterminecraft.shop.Board;
 import betterminecraft.shop.LoanTimer;
 import betterminecraft.travel.Homes;
 import betterminecraft.travel.Travel;
+import betterminecraft.shop.Screens;
 import java.io.IOException;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -175,36 +176,36 @@ public final class BetterMinecraftMod {
 
     /** Takes away the beams and drones that are only shown, so that they do not become part of the world. */
     public static synchronized void stop(MinecraftServer current) {
+        current.getPlayerList().getPlayers().forEach(Screens::returnGoods);
         Surveyor.clear();
         betterminecraft.furniture.Seat.clear();
         if (powerServer == current && power != null) {
-            power.stop();
+            power.stop(current);
+        }
+    }
+
+    private interface Save {
+        void save() throws IOException;
+    }
+
+    /** One file that cannot be written does not keep the others from it. */
+    private static void save(boolean condition, Save save) {
+        if (condition) {
+            try {
+                save.save();
+            } catch (IOException e) {
+                LOGGER.error("Could not save the economy, the machines, the careers, the missions, the stocks or the homes", e);
+            }
         }
     }
 
     /** Runs whenever Minecraft saves the world. */
     public static synchronized void save(MinecraftServer current) {
-        try {
-            if (server == current) {
-                economy.save();
-            }
-            if (powerServer == current && power != null) {
-                power.save();
-            }
-            if (careerServer == current && careers != null) {
-                careers.save();
-            }
-            if (missionServer == current && missions != null) {
-                missions.save();
-            }
-            if (stockServer == current && stocks != null) {
-                stocks.save();
-            }
-            if (homeServer == current && homes != null) {
-                homes.save();
-            }
-        } catch (IOException e) {
-            LOGGER.error("Could not save the economy, the machines, the careers, the missions, the stocks or the homes", e);
-        }
+        save(server == current, () -> economy.save());
+        save(powerServer == current && power != null, () -> power.save());
+        save(careerServer == current && careers != null, () -> careers.save());
+        save(missionServer == current && missions != null, () -> missions.save());
+        save(stockServer == current && stocks != null, () -> stocks.save());
+        save(homeServer == current && homes != null, () -> homes.save());
     }
 }

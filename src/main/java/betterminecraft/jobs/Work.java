@@ -30,6 +30,8 @@ public final class Work {
     /** So many are paid in full at one place. After that it is a farm, and pays {@link #FARM_SHARE} percent. */
     static final int FULL_PAY = 40;
     static final int FARM_SHARE = 20;
+    /** So many births a day are paid in full, and the others like a farm. */
+    static final int FULL_BIRTHS = 100;
     /** Ticks after which a place is fresh again. */
     private static final long FRESH = 12_000;
     /** Pay within this many ticks is shown as one sum. */
@@ -47,6 +49,9 @@ public final class Work {
         long lastKill;
         long shown;
         long shownAt;
+        long birthDay;
+        int births;
+        boolean watched;
     }
 
     private final Map<UUID, Session> sessions = new HashMap<>();
@@ -70,6 +75,10 @@ public final class Work {
         for (ServerPlayer player : current.getPlayerList().getPlayers()) {
             UUID id = player.getUUID();
             Session session = session(player);
+            if (!session.watched) {
+                session.watched = true;
+                watch(player, careers);
+            }
             long fish = Compat.statistic(player, "fish_caught");
             if (session.fish >= 0 && fish > session.fish) {
                 pay(player, Career.FISHER, Wages.FISH * (fish - session.fish));
@@ -84,6 +93,24 @@ public final class Work {
                 explore(player, session, careers, now);
             }
             perks(player, careers);
+        }
+    }
+
+    private static void watch(ServerPlayer player, Careers careers) {
+        for (Map<String, Long> wages : List.of(Wages.MINING, Wages.HARVEST)) {
+            for (String block : wages.keySet()) {
+                if (Compat.isItem(block)) {
+                    careers.watch(player.getUUID(), block, Compat.used(player, block));
+                }
+            }
+        }
+    }
+
+    /** A machine of this player has placed a block. */
+    public static void placedFor(MinecraftServer server, UUID owner, BlockState state) {
+        Careers careers = BetterMinecraftMod.careers(server);
+        if (careers != null) {
+            careers.placedFor(owner, Compat.id(state.getBlock()).replace("minecraft:", ""));
         }
     }
 
@@ -192,7 +219,8 @@ public final class Work {
                 net.minecraft.world.level.block.Block.popResource(level, pos, drop);
             }
         }
-        pay(player, career, Wages.HARVEST.get(block));
+        // A super tool fells a whole forest in minutes
+        pay(player, career, extra ? Wages.HARVEST.get(block) * FARM_SHARE / 100 : Wages.HARVEST.get(block));
     }
 
     public static void killed(ServerPlayer player, Entity victim, DamageSource source) {
@@ -225,7 +253,18 @@ public final class Work {
     }
 
     public static void bred(ServerPlayer player) {
-        pay(player, Career.FARMER, Wages.BREED);
+        Session session = BetterMinecraftMod.WORK.session(player);
+        long day = Compat.now(((ServerLevel) Compat.level(player)).getServer()) / Economy.DAY;
+        if (day != session.birthDay) {
+            session.birthDay = day;
+            session.births = 0;
+        }
+        pay(player, Career.FARMER, birth(++session.births));
+    }
+
+    /** @param number of this birth on its day, beginning with 1 */
+    static long birth(int number) {
+        return number > FULL_BIRTHS ? Wages.BREED * FARM_SHARE / 100 : Wages.BREED;
     }
 
     public static void tamed(ServerPlayer player) {
@@ -257,7 +296,7 @@ public final class Work {
         }
         int before = careers.level(id, career);
         long pay = careers.earn(id, career, cents);
-        economy.earn(id, pay, "Work as a " + career.title.toLowerCase(java.util.Locale.ROOT), icon(career));
+        economy.earn(id, pay, "Work as " + career.withArticle(), icon(career));
 
         Session session = BetterMinecraftMod.WORK.session(player);
         long now = Compat.now(server);
@@ -267,8 +306,8 @@ public final class Work {
         Compat.hint(player, Compat.join(Compat.text("+" + Money.format(session.shown), ChatFormatting.GREEN),
             Compat.text("  " + career.title + " " + level + " (" + (int) (100 * Career.progress(careers.work(id, career))) + "%)", ChatFormatting.GRAY)));
         if (level > before) {
-            long bonus = Career.LEVEL_BONUS * level;
-            economy.earn(id, bonus, "Level " + level + " as a " + career.title.toLowerCase(java.util.Locale.ROOT), "experience_bottle");
+            long bonus = Career.bonus(before, level);
+            economy.earn(id, bonus, "Level " + level + " as " + career.withArticle(), "experience_bottle");
             Compat.tell(player, Compat.join(Compat.text(career.title + " level " + level + "! ", ChatFormatting.GREEN),
                 Compat.text("You get " + Money.format(bonus) + ", and work pays " + (Career.percent(level) - 100) + "% more than at first. ", ChatFormatting.GOLD),
                 career.perkAt(level).equals(career.perkAt(before)) ? Compat.text("")

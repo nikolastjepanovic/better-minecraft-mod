@@ -224,6 +224,22 @@ final class Field {
         return wanted - left;
     }
 
+    /** Puts energy that was not needed back into the portable batteries in the chests. */
+    static void fill(ServerLevel level, Device device, long energy) {
+        long left = energy;
+        for (Container container : containers(level, device.pos)) {
+            for (int i = 0; i < container.getContainerSize() && left > 0; i++) {
+                ItemStack stack = container.getItem(i);
+                long added = PowerItems.isPortable(stack) ? Math.min(left, PowerItems.missing(stack)) : 0;
+                if (added > 0) {
+                    PowerItems.add(stack, added);
+                    container.setChanged();
+                    left -= added;
+                }
+            }
+        }
+    }
+
     /** Puts something that can be charged into a chest beside the station. */
     static boolean store(Device device, ItemStack stack) {
         if (PowerItems.capacity(stack) == 0 || device.level == null) {
@@ -282,7 +298,8 @@ final class Field {
         double closest = Machine.TURRET_RANGE;
         for (Mob mob : level.getEntitiesOfClass(Mob.class, around(device.pos, Machine.TURRET_RANGE))) {
             double distance = mob.getEyePosition(1).distanceTo(muzzle(device));
-            if (isMonster(mob) && distance < closest
+            // Where nothing moves, a monster is harmless and cannot be hurt a second time
+            if (isMonster(mob) && distance < closest && level.isPositionEntityTicking(mob.blockPosition())
                     && level.clip(new ClipContext(muzzle(device), mob.getEyePosition(1), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mob))
                         .getType() == HitResult.Type.MISS) {
                 best = mob;

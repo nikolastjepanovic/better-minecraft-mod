@@ -6,7 +6,6 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,6 +14,7 @@ import java.util.Map;
 public final class PriceTable {
     private static final String FILE = "/better-minecraft-mod/prices.tsv";
     private static final Map<String, Price> PRICES = load();
+    private static final List<Price> DEMANDABLE = PRICES.values().stream().filter(price -> price.demandable).toList();
 
     private PriceTable() {
     }
@@ -26,13 +26,7 @@ public final class PriceTable {
 
     /** Goods that may be picked as a daily demand. */
     static List<Price> demandable() {
-        List<Price> result = new ArrayList<>();
-        for (Price price : PRICES.values()) {
-            if (price.demandable) {
-                result.add(price);
-            }
-        }
-        return result;
+        return DEMANDABLE;
     }
 
     private static Map<String, Price> load() {
@@ -48,7 +42,8 @@ public final class PriceTable {
                     continue;
                 }
                 String[] f = line.split("\t", -1);
-                prices.put(f[0], new Price(f[0], Long.parseLong(f[1]), f[2], f[3], !f[4].contains("sell"), f[4].contains("demand")));
+                prices.put(f[0], new Price(f[0], Long.parseLong(f[1]), f[2], f[3], !f[4].contains("sell"), f[4].contains("demand"),
+                    f[4].contains("used") ? Economy.USED_RATIO : Economy.SELL_RATIO));
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);

@@ -1,6 +1,5 @@
 package betterminecraft.furniture;
 
-import betterminecraft.Compat;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -9,9 +8,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.AABB;
 
 /** Lets players sit down. What they really ride is something invisible that is gone as soon as they stand up. */
 public final class Seat {
@@ -20,6 +22,18 @@ public final class Seat {
 
     /** @param block what the seat belongs to, or null if it is only known that somebody sits on it */
     private record Taken(ServerLevel level, BlockPos pos, Block block) {
+    }
+
+    /** Never saved with the world. Whoever goes far away while sitting leaves it behind in a place that is no longer loaded. */
+    private static final class Invisible extends Display.ItemDisplay {
+        Invisible(ServerLevel level) {
+            super(EntityTypes.ITEM_DISPLAY, level);
+        }
+
+        @Override
+        public boolean shouldBeSaved() {
+            return false;
+        }
     }
 
     private static final Map<Entity, Taken> SEATS = new HashMap<>();
@@ -34,7 +48,12 @@ public final class Seat {
                 || SEATS.values().stream().anyMatch(taken -> taken.level == level && taken.pos.equals(pos))) {
             return;
         }
-        Entity seat = Compat.create(level, "item_display");
+        for (Entity old : level.getEntitiesOfClass(Display.ItemDisplay.class, new AABB(pos))) { // left behind by an older version
+            if (old.entityTags().contains(TAG) && !old.isVehicle()) {
+                old.discard();
+            }
+        }
+        Entity seat = new Invisible(level);
         seat.addTag(TAG);
         seat.setPos(pos.getX() + 0.5 + facing.getStepX() * 0.05, pos.getY() + height / 16, pos.getZ() + 0.5 + facing.getStepZ() * 0.05);
         level.addFreshEntity(seat);

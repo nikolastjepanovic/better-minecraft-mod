@@ -1,5 +1,55 @@
 # Changelog
 
+## 1.14.0
+
+Everything in the mod was tried out in every situation we could think of, and more than 70 mistakes are corrected. The economy was played through for 1,000 Minecraft days in a simulation, by investors, builders of power plants, normal players and cheaters, and is balanced anew. Your money, shares, loans and machines stay as they are.
+
+**Loans**
+
+- **Every loan you repay raises your limit by as much as you borrowed,** also when you repay it early. Before, only installments that fell due counted, and only by half. A loan has to run for 5 minutes, and no installment may be missed
+- **Missions raise it three times as much:** by $3,000, $6,000 or $9,000
+- **Loans you repaid before this version count too,** as far as `/history` goes back
+- `/loan` shows how much you can borrow when the loan of now is repaid
+
+**Economy**
+
+- **Stock Exchange:** when a company goes bankrupt, its owners get the last price instead of nothing. `/stocks` counts the dividends you got, shows the risk of every company, and warns of a bankruptcy
+- **Nuclear Reactor:** a Uranium Rod costs $40,000 instead of $3,500, and a reactor takes more diamonds and some netherite. It paid for itself in 4 hours and then earned more than twice as much as the best player. Now it takes 11 hours, and one reactor earns a little more than the best player. Rods you have keep working
+- **Wind Turbine, Water Turbine and Geothermal Plant** take more material. Further ones paid for themselves in 2 hours, now in about 5
+- **Auto Farm** uses 12 E per second instead of 20
+- **Selling:** diamond tools, diamond armor and chainmail bring 5% of their price, because villagers sell them for emeralds. Wart blocks, packed ice, sniffer eggs, armadillo scutes and ender pearls are cheaper, because farms make any number of them
+- **Farmer:** the first 100 births a day are paid in full, and a fifth after that. Of a tree felled by a Super Axe, the first log is paid in full and the others with a fifth
+- **Miner:** ores that you or your Builder drones placed are never paid
+- Poplar logs, cinnabar and sulfur pay like other wood and stone, and a job that is worth several levels pays the bonus of each
+
+**Nothing gets lost**
+
+- Save files that are empty, cut off or damaged are left alone and reported, instead of being replaced by new ones
+- Goods in the `/sell` window are no longer lost when you die or leave the game
+- Laser Drill and Builder Station lose nothing when a chest beside them is broken, and machines no longer put items into bookshelves, where they disappeared
+- Things that a window gives back go to your extra slots before they fall on the ground
+- Wardrobes, cabinets, fridges, stoves, paintings, helicopters and boats keep the name you gave them on an anvil
+
+**Missions, travel and mobs**
+
+- Turning the game to Peaceful during a mission no longer crashes it. The mission ends instead
+- `/home` and `/teleporter` no longer put you down on torches or vines, and `/teleporter` uses the teleporter with the most energy
+- Raygun, stunner and repulsor do not hit the horse you ride
+- Hoglins, zoglins and piglin brutes also attack your body while you fly the drone, and a drone no longer flies into the exit portal of the End
+- No ambush while you fly over it in a helicopter
+
+**Machines and building**
+
+- Rain, snow and lightning no longer go through machines and furniture, in existing worlds as well
+- Broken or huge blueprint files are refused instead of stopping the game
+- The Builder Station no longer walls in players and animals, and the villa can be finished
+- Generators no longer burn fuel for a machine that needs more than there is, and Defense Turrets no longer waste energy on monsters that stand still
+- Full furnaces, miners and farms go on once there is room
+- Solar panels, wind turbines and lightning collectors say why they make nothing in the Nether and the End
+- Water below a street light is no longer deleted in the morning
+- The super axe takes the whole hat of huge fungi, and super tools respect the world border and the protected spawn
+- Large networks with many wireless links are faster, and so is selling many things at once
+
 ## 1.13.1
 
 - **The search of the shop finds everything:** machines, vehicles, the suit, furniture, paintings, flags and super tools too, and you buy them right there. `/search <words>` does the same as `/shop <words>`

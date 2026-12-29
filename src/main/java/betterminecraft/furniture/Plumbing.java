@@ -202,7 +202,8 @@ class Plumbing extends Fixture {
 
         @Override
         public BlockState getStateForPlacement(BlockPlaceContext context) {
-            return context.getLevel().getBlockState(context.getClickedPos().above()).canBeReplaced() ? super.getStateForPlacement(context) : null;
+            BlockPos above = context.getClickedPos().above();
+            return above.getY() <= context.getLevel().getMaxY() && context.getLevel().getBlockState(above).canBeReplaced() ? super.getStateForPlacement(context) : null;
         }
 
         @Override

@@ -33,7 +33,7 @@ angler_pottery_sherd	15000	angler_pottery_sherd	treasure
 anvil	101903	iron_ingot	decor	
 apple	800	apple	food	
 archer_pottery_sherd	15000	archer_pottery_sherd	treasure	
-armadillo_scute	4000	armadillo_scute	drops	
+armadillo_scute	1200	armadillo_scute	drops	
 armor_stand	432	cobblestone	decor	
 arms_up_pottery_sherd	15000	arms_up_pottery_sherd	treasure	
 arrow	133	feather	combat	
@@ -132,7 +132,7 @@ blue_dye	105	cornflower	drops
 blue_egg	300	blue_egg	food	
 blue_glazed_terracotta	1032	clay_ball	colored	
 blue_harness	4413	leather	tools	
-blue_ice	26791	ice	nature	
+blue_ice	5670	packed_ice	nature	
 blue_orchid	100	blue_orchid	nature	
 blue_shulker_box	89283	shulker_shell	treasure	
 blue_stained_glass	147	red_sand	colored	
@@ -215,10 +215,10 @@ cartography_table	1103	sugar_cane	decor
 carved_pumpkin	700	carved_pumpkin	food	
 cauldron	22050	iron_ingot	drops	
 chain	3885	iron_ingot	decor	
-chainmail_boots	12000	chainmail_boots	combat	
-chainmail_chestplate	24000	chainmail_chestplate	combat	
-chainmail_helmet	15000	chainmail_helmet	combat	
-chainmail_leggings	21000	chainmail_leggings	combat	
+chainmail_boots	12000	chainmail_boots	combat	used
+chainmail_chestplate	24000	chainmail_chestplate	combat	used
+chainmail_helmet	15000	chainmail_helmet	combat	used
+chainmail_leggings	21000	chainmail_leggings	combat	used
 charcoal	441	oak_log	minerals	
 cherry_boat	552	cherry_log	wood	
 cherry_button	111	cherry_log	wood	
@@ -247,7 +247,7 @@ chiseled_cinnabar	210	cinnabar	building
 chiseled_copper	2481	copper_ingot	building	
 chiseled_deepslate	158	cobbled_deepslate	building	
 chiseled_nether_bricks	371	netherrack	building	
-chiseled_packed_ice	2977	ice	building	
+chiseled_packed_ice	630	packed_ice	building	
 chiseled_polished_blackstone	158	blackstone	building	
 chiseled_quartz_block	3528	quartz	building	
 chiseled_red_sandstone	441	red_sand	building	
@@ -447,20 +447,20 @@ desert_pyramid_map	6000	desert_pyramid_map	treasure	sell
 desert_village_map	6000	desert_village_map	treasure	sell
 detector_rail	3284	iron_ingot	redstone	
 diamond	60000	diamond	minerals	demand
-diamond_axe	189116	diamond	tools	
+diamond_axe	189116	diamond	tools	used
 diamond_block	567000	diamond	minerals	
-diamond_boots	252000	diamond	combat	
-diamond_chestplate	504000	diamond	combat	
-diamond_helmet	315000	diamond	combat	
-diamond_hoe	126116	diamond	tools	
+diamond_boots	252000	diamond	combat	used
+diamond_chestplate	504000	diamond	combat	used
+diamond_helmet	315000	diamond	combat	used
+diamond_hoe	126116	diamond	tools	used
 diamond_horse_armor	350000	diamond_horse_armor	combat	
-diamond_leggings	441000	diamond	combat	
+diamond_leggings	441000	diamond	combat	used
 diamond_nautilus_armor	350000	diamond_nautilus_armor	combat	
 diamond_ore	150000	diamond_ore	minerals	
-diamond_pickaxe	189116	diamond	tools	
-diamond_shovel	63116	diamond	tools	
-diamond_spear	63116	diamond	combat	
-diamond_sword	126058	diamond	combat	
+diamond_pickaxe	189116	diamond	tools	used
+diamond_shovel	63116	diamond	tools	used
+diamond_spear	63116	diamond	combat	used
+diamond_sword	126058	diamond	combat	used
 diorite	150	diorite	building	
 diorite_slab	79	diorite	building	
 diorite_stairs	158	diorite	building	
@@ -486,16 +486,16 @@ emerald_ore	10000	emerald_ore	minerals
 enchanted_book	15000	enchanted_book	treasure	sell
 enchanted_golden_apple	1200000	enchanted_golden_apple	treasure	
 enchanting_table	140745	diamond	decor	
-end_crystal	20252	ghast_tear	treasure	
+end_crystal	17496	ghast_tear	treasure	
 end_rod	1194	blaze_rod	decor	
 end_stone	100	end_stone	nature	
 end_stone_brick_slab	53	end_stone	building	
 end_stone_brick_stairs	105	end_stone	building	
 end_stone_brick_wall	105	end_stone	building	
 end_stone_bricks	105	end_stone	building	
-ender_chest	31926	ender_pearl	decor	
-ender_eye	6405	ender_pearl	tools	
-ender_pearl	4000	ender_pearl	tools	demand
+ender_chest	29169	blaze_rod	decor	
+ender_eye	3780	blaze_rod	tools	
+ender_pearl	1500	ender_pearl	tools	demand
 experience_bottle	4000	experience_bottle	treasure	
 explorer_pottery_sherd	15000	explorer_pottery_sherd	treasure	
 exposed_chiseled_copper	2608	copper_ingot	building	
@@ -885,7 +885,7 @@ nether_quartz_ore	2000	nether_quartz_ore	minerals
 nether_sprouts	20	nether_sprouts	nature	
 nether_star	800000	nether_star	treasure	
 nether_wart	600	nether_wart	food	demand
-nether_wart_block	5670	nether_wart	nature	
+nether_wart_block	400	nether_wart_block	nature	
 netherite_axe	1011776	netherite_scrap	tools	
 netherite_block	7318836	netherite_scrap	minerals	
 netherite_boots	1077804	netherite_scrap	combat	
@@ -967,11 +967,11 @@ oxidized_cut_copper	2881	copper_ingot	building
 oxidized_cut_copper_slab	1441	copper_ingot	building	
 oxidized_cut_copper_stairs	2881	copper_ingot	building	
 oxidized_lightning_rod	3680	copper_ingot	redstone	
-packed_ice	2835	ice	nature	
-packed_ice_brick_slab	1489	ice	building	
-packed_ice_brick_stairs	2977	ice	building	
-packed_ice_brick_wall	2977	ice	building	
-packed_ice_bricks	2977	ice	building	
+packed_ice	600	packed_ice	nature	
+packed_ice_brick_slab	315	packed_ice	building	
+packed_ice_brick_stairs	630	packed_ice	building	
+packed_ice_brick_wall	630	packed_ice	building	
+packed_ice_bricks	630	packed_ice	building	
 packed_mud	630	wheat	building	
 painting	1304	white_wool	decor	
 pale_hanging_moss	200	pale_hanging_moss	nature	
@@ -1268,7 +1268,7 @@ smooth_sandstone_slab	243	sand	building
 smooth_sandstone_stairs	486	sand	building	
 smooth_stone	154	cobblestone	building	
 smooth_stone_slab	81	cobblestone	building	
-sniffer_egg	150000	sniffer_egg	treasure	
+sniffer_egg	8000	sniffer_egg	treasure	
 snort_pottery_sherd	15000	snort_pottery_sherd	treasure	
 snout_armor_trim_smithing_template	300000	snout_armor_trim_smithing_template	treasure	
 snow	111	snowball	nature	
@@ -1431,7 +1431,7 @@ warped_slab	56	stripped_warped_stem	wood
 warped_stairs	166	stripped_warped_stem	wood	
 warped_stem	400	warped_stem	wood	demand
 warped_trapdoor	331	stripped_warped_stem	wood	
-warped_wart_block	3000	warped_wart_block	nature	
+warped_wart_block	400	warped_wart_block	nature	
 water_bucket	9600	water_bucket	tools	
 waxed_chiseled_copper	2881	copper_ingot	building	
 waxed_copper_bars	1464	honeycomb	decor	
@@ -1539,7 +1539,7 @@ wildflowers	100	wildflowers	nature
 wind_charge	2888	breeze_rod	combat	
 wither_rose	12000	wither_rose	nature	
 wither_skeleton_skull	150000	wither_skeleton_skull	treasure	
-wolf_armor	25200	armadillo_scute	combat	
+wolf_armor	7560	armadillo_scute	combat	
 wooden_axe	447	oak_log	tools	
 wooden_hoe	337	oak_log	tools	
 wooden_pickaxe	447	oak_log	tools	

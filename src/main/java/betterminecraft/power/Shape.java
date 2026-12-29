@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Brightness;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -28,6 +29,41 @@ final class Shape {
     /** Four times as far as usual. */
     private static final float VIEW = 4;
 
+    // Machines make them again, so saved ones would stand around twice when the land is loaded the next time
+
+    private static final class ShownBlock extends Display.BlockDisplay {
+        ShownBlock(ServerLevel level) {
+            super(EntityTypes.BLOCK_DISPLAY, level);
+        }
+
+        @Override
+        public boolean shouldBeSaved() {
+            return false;
+        }
+    }
+
+    private static final class ShownModel extends Display.ItemDisplay {
+        ShownModel(ServerLevel level) {
+            super(EntityTypes.ITEM_DISPLAY, level);
+        }
+
+        @Override
+        public boolean shouldBeSaved() {
+            return false;
+        }
+    }
+
+    private static final class ShownText extends Display.TextDisplay {
+        ShownText(ServerLevel level) {
+            super(EntityTypes.TEXT_DISPLAY, level);
+        }
+
+        @Override
+        public boolean shouldBeSaved() {
+            return false;
+        }
+    }
+
     private final Display entity;
 
     private Shape(Display entity) {
@@ -38,8 +74,7 @@ final class Shape {
         return TAG + "_" + machine.getX() + "_" + machine.getY() + "_" + machine.getZ();
     }
 
-    private static Shape add(ServerLevel level, BlockPos machine, String type, Vec3 at) {
-        Display display = (Display) Compat.create(level, type);
+    private static Shape add(ServerLevel level, BlockPos machine, Display display, Vec3 at) {
         DisplayAccess access = (DisplayAccess) display;
         access.betterMinecraftMod$brightness(Brightness.FULL_BRIGHT);
         access.betterMinecraftMod$viewRange(VIEW);
@@ -50,7 +85,7 @@ final class Shape {
     }
 
     static Shape block(ServerLevel level, BlockPos machine, BlockState state, Vec3 at, int moveTicks) {
-        Shape shape = add(level, machine, "block_display", at);
+        Shape shape = add(level, machine, new ShownBlock(level), at);
         ((DisplayAccess) shape.entity).betterMinecraftMod$moveDuration(moveTicks);
         shape.show(state);
         level.addFreshEntity(shape.entity);
@@ -59,7 +94,7 @@ final class Shape {
 
     /** @param model one of our item models */
     static Shape model(ServerLevel level, BlockPos machine, String model, Vec3 at, int moveTicks) {
-        Shape shape = add(level, machine, "item_display", at);
+        Shape shape = add(level, machine, new ShownModel(level), at);
         ((ItemDisplayAccess) shape.entity).betterMinecraftMod$show(Compat.model(PowerItems.droneController(), model));
         ((DisplayAccess) shape.entity).betterMinecraftMod$moveDuration(moveTicks);
         level.addFreshEntity(shape.entity);
@@ -68,7 +103,7 @@ final class Shape {
 
     /** A text without a background, which stands on this place. @param degrees 0 to be read from the south */
     static Shape text(ServerLevel level, BlockPos machine, Component text, Vec3 at, float degrees, float size) {
-        Shape shape = add(level, machine, "text_display", at);
+        Shape shape = add(level, machine, new ShownText(level), at);
         ((TextDisplayAccess) shape.entity).betterMinecraftMod$background(0);
         shape.show(text);
         shape.turn(degrees, size, 0);

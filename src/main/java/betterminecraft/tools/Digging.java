@@ -127,14 +127,16 @@ public final class Digging {
             }
         }
 
+        // The hat of a huge fungus has gaps, and the floor around it may be made of the same blocks
+        boolean isFungus = Compat.id(level.getBlockState(start).getBlock()).endsWith("_stem");
+        int ground = isFungus ? logs.stream().mapToInt(BlockPos::getY).min().getAsInt() : level.getMinY();
         Map<BlockPos, Integer> leaves = new HashMap<>();
         queue.addAll(logs);
         while (!queue.isEmpty() && leaves.size() < MAX_LEAVES) {
             BlockPos from = queue.remove();
             int distance = leaves.getOrDefault(from, 0) + 1;
-            for (Direction side : Direction.values()) {
-                BlockPos p = from.relative(side);
-                if (distance <= LEAF_REACH && !leaves.containsKey(p) && isNaturalLeaf(level.getBlockState(p))
+            for (BlockPos p : isFungus ? around(from) : sides(from)) {
+                if (p.getY() >= ground && distance <= LEAF_REACH && !leaves.containsKey(p) && isNaturalLeaf(level.getBlockState(p))
                         && !touches(p, q -> !logs.contains(q) && isLog(level.getBlockState(q)))) {
                     leaves.put(p, distance);
                     queue.add(p);
@@ -148,6 +150,14 @@ public final class Digging {
         List<BlockPos> blocks = new ArrayList<>(logs);
         blocks.addAll(leaves.keySet());
         return new Digging(stack, blocks, logs.size() / 4);
+    }
+
+    private static List<BlockPos> sides(BlockPos p) {
+        List<BlockPos> result = new ArrayList<>(6);
+        for (Direction side : Direction.values()) {
+            result.add(p.relative(side));
+        }
+        return result;
     }
 
     private static List<BlockPos> around(BlockPos p) {
@@ -197,8 +207,10 @@ public final class Digging {
         }
         int damage = tool.getDamageValue();
         for (BlockPos p : blocks) {
-            tool.setDamageValue(0); // so that it cannot break in here
-            destroy.test(p);
+            if (Compat.level(player).mayInteract(player, p)) { // not beyond the world border or in the protected spawn
+                tool.setDamageValue(0); // so that it cannot break in here
+                destroy.test(p);
+            }
         }
         tool.setDamageValue(player.isCreative() ? damage : damage + wear(damage));
     }

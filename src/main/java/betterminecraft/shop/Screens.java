@@ -61,6 +61,13 @@ public final class Screens {
             (id, inventory, p) -> new SellMenu(id, inventory, player, server, economy), Compat.text("Sell items")));
     }
 
+    /** Before a player dies or leaves: what is in the /sell window has to share the fate of the inventory. */
+    public static void returnGoods(ServerPlayer player) {
+        if (player.containerMenu instanceof SellMenu) {
+            player.closeContainer();
+        }
+    }
+
     public static void openLoan(ServerPlayer player, MinecraftServer server) throws IOException {
         Economy economy = BetterMinecraftMod.economy(server);
         player.openMenu(new SimpleMenuProvider(
@@ -218,7 +225,7 @@ public final class Screens {
     static void fillEmpty(Container container, int from, int to) {
         for (int slot = from; slot < to; slot++) {
             if (container.getItem(slot).isEmpty()) {
-                container.setItem(slot, button(Goods.item("gray_stained_glass_pane"), Compat.text(" ")));
+                container.setItem(slot, Compat.withoutTooltip(button(Goods.item("gray_stained_glass_pane"), Compat.text(" "))));
             }
         }
     }

@@ -63,6 +63,17 @@ final class Plants {
         return burned;
     }
 
+    /** Undoes a part of {@link #burn}. */
+    static void giveBack(Device device, long energy) {
+        if (device.machine == Machine.CHARGER) {
+            Field.fill(device.level, device, energy);
+        } else {
+            device.fuel += energy;
+        }
+        device.made -= energy;
+        device.active = device.made > 0;
+    }
+
     static int fuel(Machine machine, ItemStack stack) {
         return stack.isEmpty() || !Goods.isPlain(stack) && stack.getItem() != PowerItems.uraniumRod() ? 0 : machine.fuel(PowerGrid.name(stack));
     }
@@ -103,7 +114,7 @@ final class Plants {
         if (device.heat <= before) {
             return;
         }
-        if (device.heat % 20 == 10) {
+        if ((device.heat + 10) / 20 > (before + 10) / 20) { // at 10%, 30% and so on, or right after that
             for (ServerPlayer player : device.level.getEntitiesOfClass(ServerPlayer.class, Field.around(device.pos, WARNING_RANGE))) {
                 Compat.tell(player, Compat.text("Your reactor is overheating: " + device.heat + "%. Add water or switch it off!", ChatFormatting.RED));
                 Compat.playSound(player, SoundEvents.ANVIL_LAND, 2);
@@ -122,6 +133,11 @@ final class Plants {
     static String state(Device device) {
         ServerLevel level = device.level;
         boolean sky = level.canSeeSky(device.pos.above());
+        String missing = level.canHaveWeather() ? "" : device.machine == Machine.SOLAR ? "sun" : device.machine == Machine.LIGHTNING ? "thunderstorms"
+            : device.machine == Machine.WIND && !sky && level.dimensionType().hasCeiling() ? "wind" : "";
+        if (!missing.isEmpty()) {
+            return "rThere " + (missing.endsWith("s") ? "are" : "is") + " no " + missing + " in this dimension";
+        }
         switch (device.machine) {
             case SOLAR:
                 return !sky ? "rNo open sky: something is above it" : !Compat.isDay(level) ? "wIt is night" : level.isRaining() ? "wHalf as much in rain" : "gFull sun";

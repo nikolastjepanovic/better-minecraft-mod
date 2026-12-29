@@ -1,11 +1,9 @@
 package betterminecraft.jobs;
 
+import betterminecraft.SaveFile;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -102,6 +100,16 @@ public final class Careers {
         return isNew;
     }
 
+    /** From now on every such block that the player places is known. What was placed before is forgiven. */
+    void watch(UUID player, String block, long used) {
+        dirty |= worker(player).placed.putIfAbsent(block, used) == null;
+    }
+
+    /** Something else placed such a block for the player. Breaking it is no work either. */
+    void placedFor(UUID player, String block) {
+        dirty |= worker(player).placed.computeIfPresent(block, (b, known) -> known - 1) != null;
+    }
+
     /**
      * Whether a broken block is one that the player placed before, and so is no work.
      *
@@ -125,10 +133,7 @@ public final class Careers {
     // --- storage
 
     private void load() throws IOException {
-        Properties p = new Properties();
-        try (InputStream in = Files.newInputStream(file)) {
-            p.load(in);
-        }
+        Properties p = SaveFile.read(file);
         try {
             for (String key : p.stringPropertyNames()) {
                 String[] name = key.split("\\.");
@@ -175,16 +180,7 @@ public final class Careers {
             }
             worker.placed.forEach((block, count) -> p.setProperty("placed." + id + "." + block, Long.toString(count)));
         });
-        store(p, file, "Better Minecraft Mod careers. Work is in cents of level 1.");
+        SaveFile.write(file, p, "Better Minecraft Mod careers. Work is in cents of level 1.");
         dirty = false;
-    }
-
-    static void store(Properties p, Path file, String comment) throws IOException {
-        Files.createDirectories(file.getParent());
-        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
-        try (OutputStream out = Files.newOutputStream(temp)) {
-            p.store(out, comment);
-        }
-        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
     }
 }

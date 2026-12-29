@@ -1,5 +1,6 @@
 package betterminecraft.jobs;
 
+import betterminecraft.SaveFile;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
@@ -118,6 +119,7 @@ public final class Mission {
     static Mission read(String text) {
         String[] f = text.split("~", -1);
         Mission mission = new Mission(Kind.valueOf(f[0]), Integer.parseInt(f[1]), f[2], f[3], Long.parseLong(f[4]), f[5], Integer.parseInt(f[6]));
+        SaveFile.require(mission.level >= 1 && mission.level <= LEVELS, text);
         mission.step = Integer.parseInt(f[7]);
         mission.x = Integer.parseInt(f[8]);
         mission.z = Integer.parseInt(f[9]);

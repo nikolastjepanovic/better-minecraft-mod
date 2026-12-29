@@ -2,18 +2,18 @@ package betterminecraft.power;
 
 import betterminecraft.BetterMinecraftMod;
 import betterminecraft.Compat;
+import betterminecraft.SaveFile;
 import betterminecraft.economy.Economy;
 import betterminecraft.economy.Price;
 import betterminecraft.economy.PriceTable;
 import betterminecraft.shop.Goods;
 import betterminecraft.shop.Screens;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Deque;
@@ -49,7 +49,7 @@ public final class PowerGrid {
     private static final int SECOND = 20;
     private static final int MAX_ITEMS = 576;
     private static final int CHARGER_INPUT = 1000;
-    private static final int SELLER_INPUT = 1000;
+    static final int SELLER_INPUT = 1000;
     /** Share of the energy that survives when a machine is blown up. */
     private static final double SALVAGE = 0.5;
     /** Ores for the miner; the first name that exists in this version counts. */
@@ -131,7 +131,10 @@ public final class PowerGrid {
     }
 
     /** Takes away everything that machines only show. */
-    public void stop() {
+    public void stop(MinecraftServer server) {
+        if (layoutChanged) { // the world remembers which chunks stay loaded
+            keepLoaded(server);
+        }
         for (Device device : workers) {
             if (device.job != null) {
                 device.job.stop();
@@ -154,8 +157,9 @@ public final class PowerGrid {
     // --- placing and breaking
 
     Device place(Level level, BlockPos pos, Machine machine, UUID owner, long energy) {
+        remove(level, pos, SALVAGE, true); // what was destroyed here in the same second
         Device device = new Device(machine, pos, owner);
-        device.energy = Math.min(energy, machine.capacity);
+        device.energy = machine == Machine.SELLER ? energy : Math.min(energy, machine.capacity); // an exporter only holds what it has not sold yet
         device.level = (ServerLevel) level;
         devices.computeIfAbsent(Compat.dimension(level), d -> new HashMap<>()).put(pos, device);
         dirty = true;
@@ -190,8 +194,9 @@ public final class PowerGrid {
     private static void drop(Level level, BlockPos pos, Map<String, Integer> items) {
         items.forEach((name, count) -> {
             Item item = Goods.item(name);
-            for (int left = count; item != null && left > 0; left -= 64) {
-                Block.popResource(level, pos, new ItemStack(item, Math.min(64, left)));
+            int most = item == null ? 0 : new ItemStack(item).getMaxStackSize();
+            for (int left = count; item != null && left > 0; left -= most) {
+                Block.popResource(level, pos, new ItemStack(item, Math.min(most, left)));
             }
         });
     }
@@ -254,8 +259,11 @@ public final class PowerGrid {
         for (ServerLevel level : server.getAllLevels()) {
             Map<BlockPos, Device> loaded = new HashMap<>();
             for (Device device : new ArrayList<>(devices(level))) {
+                if (device.level == null) {
+                    repair(device);
+                }
                 device.level = level;
-                if (!level.hasChunkAt(device.pos)) {
+                if (!isLoaded(level, device)) {
                     device.network = null;
                 } else if (level.getBlockState(device.pos).getBlock() != PowerItems.block(device.machine)) {
                     remove(level, device.pos, SALVAGE, true); // an explosion, or anything else that is not a player
@@ -300,6 +308,28 @@ public final class PowerGrid {
         }
     }
 
+    /** A machine also looks at the blocks around it, which must not load the next chunk again and again. */
+    private static boolean isLoaded(ServerLevel level, Device device) {
+        int reach = device.machine.isThin() ? 0 : Machine.FARM_RADIUS;
+        return level.hasChunksAt(device.pos.offset(-reach, 0, -reach), device.pos.offset(reach, 0, reach));
+    }
+
+    /** Takes away what a damaged save file says and what does not exist, before the machine works with it for the first time. */
+    private void repair(Device device) {
+        if (device.machine == Machine.MINER && !device.choice.isEmpty() && !ores().contains(device.choice)) {
+            choose(device, "");
+        }
+        for (Map<String, Integer> items : Arrays.asList(device.in, device.out)) {
+            dirty |= items.entrySet().removeIf(e -> Goods.item(e.getKey()) == null || e.getValue() <= 0);
+        }
+        for (String name : new ArrayList<>(device.in.keySet())) {
+            if (device.machine == Machine.FURNACE ? !canSmelt(new ItemStack(Goods.item(name))) : !Field.isSeed(name)) {
+                Device.add(device.out, name, device.in.remove(name));
+                dirty = true;
+            }
+        }
+    }
+
     /** The chunks of everything that can have electricity, by dimension. */
     static Map<String, Set<Long>> powered(Map<String, Map<BlockPos, Device>> devices) {
         List<List<Device>> networks = new ArrayList<>();
@@ -309,6 +339,7 @@ public final class PowerGrid {
             map.values().forEach(device -> dimensions.put(device, dimension));
         });
         Map<String, Set<Long>> chunks = new HashMap<>();
+        Map<String, Map<String, Device>> targets = new HashMap<>();
         for (List<Device> network : join(networks)) {
             if (network.stream().noneMatch(device -> device.machine.isSource())) {
                 continue;
@@ -323,11 +354,20 @@ public final class PowerGrid {
                     }
                 }
                 if (device.machine == Machine.LINK && !device.choice.isEmpty()) { // its machine is not part of the network
-                    devices.get(dimension).values().stream().filter(device::isLinkedTo).forEach(target -> found.add(chunk(target)));
+                    Device target = targets.computeIfAbsent(dimension, d -> byKey(devices.get(d).values())).get(device.choice);
+                    if (target != null) {
+                        found.add(chunk(target));
+                    }
                 }
             }
         }
         return chunks;
+    }
+
+    private static Map<String, Device> byKey(Collection<Device> devices) {
+        Map<String, Device> found = new HashMap<>();
+        devices.forEach(device -> found.put(Device.key(device.pos), device));
+        return found;
     }
 
     private static long chunk(Device device) {
@@ -431,7 +471,7 @@ public final class PowerGrid {
         return x * x + y * y + z * z <= (long) radius * radius;
     }
 
-    private void run(MinecraftServer server, Economy economy, List<Device> network, List<Device> links) {
+    void run(MinecraftServer server, Economy economy, List<Device> network, List<Device> links) {
         Device.Network stats = new Device.Network();
         List<Device> batteries = new ArrayList<>();
         List<Device> users = new ArrayList<>();
@@ -485,17 +525,14 @@ public final class PowerGrid {
             device.made = burned;
             power += burned;
         }
-        for (Device device : network) {
-            if (device.machine == Machine.REACTOR) {
-                Plants.heat(device);
-            }
-        }
-        stats.produced = power;
         stats.devices = network.size();
 
         long available = power + stats.stored;
         users.sort(java.util.Comparator.comparing((Device d) -> d.machine));
         for (Device device : users) {
+            if (device.machine == Machine.CHARGER) { // another station may have filled the same battery already
+                device.need = use(device.level, device);
+            }
             if (device.machine.isWorker() && available < device.need && available >= Machine.DRILL_USE) {
                 device.need = (int) available / Machine.DRILL_USE * Machine.DRILL_USE;
             }
@@ -533,6 +570,19 @@ public final class PowerGrid {
             stats.used += taken;
             sell(server, economy, device);
         }
+        // What nobody could use, because it was not enough for a machine, goes back
+        for (int i = generators.size() - 1; i >= 0 && available > stats.capacity; i--) {
+            long back = Math.min(available - stats.capacity, generators.get(i).made);
+            Plants.giveBack(generators.get(i), back);
+            available -= back;
+            power -= back;
+        }
+        for (Device device : network) {
+            if (device.machine == Machine.REACTOR) {
+                Plants.heat(device);
+            }
+        }
+        stats.produced = power;
         long before = stats.stored;
         stats.stored = Math.min(available, stats.capacity);
         stats.gain = stats.stored - before;
@@ -579,7 +629,7 @@ public final class PowerGrid {
     static long receive(List<Device> links, Device device, long wanted, boolean allOrNothing) {
         for (Device link : links) {
             long taken = Math.min(wanted, link.energy);
-            if (taken > 0 && (taken == wanted || !allOrNothing) && link.level == device.level && link.isLinkedTo(device) && isNear(link, device, Machine.HUB_RADIUS)) {
+            if (taken > 0 && (taken == wanted || !allOrNothing) && link.level == device.level && isNear(link, device, Machine.HUB_RADIUS) && link.isLinkedTo(device)) {
                 link.energy -= taken;
                 link.active = true;
                 return taken;
@@ -613,7 +663,9 @@ public final class PowerGrid {
 
     public void rename(Device device, String name) {
         String clean = name == null ? "" : name.replaceAll("\\p{Cntrl}|\u00a7", "").trim();
-        device.name = clean.equals(device.machine.title) ? "" : clean.substring(0, Math.min(30, clean.length()));
+        int length = Math.min(30, clean.length());
+        length -= length > 0 && Character.isHighSurrogate(clean.charAt(length - 1)) ? 1 : 0; // half of an emoji
+        device.name = clean.equals(device.machine.title) ? "" : clean.substring(0, length);
         dirty = true;
     }
 
@@ -639,12 +691,15 @@ public final class PowerGrid {
             case PARK_LIGHT:
                 return Compat.isDay(level) ? 0 : Machine.PARK_USE;
             case FURNACE:
+                exchange(level, device, device.in.isEmpty());
                 return device.in.isEmpty() || Device.total(device.out) >= MAX_ITEMS ? 0 : Machine.SMELT_ENERGY / Machine.SMELT_SECONDS;
             case MINER:
+                exchange(level, device, false);
                 return device.choice.isEmpty() || Device.total(device.out) >= MAX_ITEMS ? 0 : Machine.MINER_USE;
             case FENCE:
                 return Machine.FENCE_USE;
             case FARM:
+                exchange(level, device, false);
                 return Device.total(device.out) >= MAX_ITEMS || !Field.hasField(level, device) ? 0 : Machine.FARM_USE;
             case MAGNET:
                 return Field.containers(level, device.pos).isEmpty() ? 0 : Machine.MAGNET_USE;
@@ -666,6 +721,13 @@ public final class PowerGrid {
                 return Field.target(level, device) == null ? 1 : Machine.TURRET_USE;
             default:
                 return 0;
+        }
+    }
+
+    /** A machine that is full or has nothing to do does not work, so its chests have to be looked at before. */
+    private static void exchange(ServerLevel level, Device device, boolean waiting) {
+        if (waiting || Device.total(device.out) >= MAX_ITEMS) {
+            chests(level, device);
         }
     }
 
@@ -811,7 +873,7 @@ public final class PowerGrid {
             boolean same = stack.getItem() == item.getItem() && Goods.isPlain(stack);
             int room = stack.isEmpty() ? item.getMaxStackSize() : same ? stack.getMaxStackSize() - stack.getCount() : 0;
             int moved = Math.min(room, count);
-            if (moved > 0) {
+            if (moved > 0 && container.canPlaceItem(i, item)) { // a bookshelf would swallow anything but books
                 container.setItem(i, new ItemStack(item.getItem(), (same ? stack.getCount() : 0) + moved));
                 container.setChanged();
                 count -= moved;
@@ -912,7 +974,7 @@ public final class PowerGrid {
 
     private void load() throws IOException {
         try {
-            for (String line : Files.readAllLines(file, StandardCharsets.UTF_8)) {
+            for (String line : SaveFile.lines(file)) {
                 String[] f = line.split("\t", -1);
                 Machine machine = f.length < 3 ? null : Machine.byId(f[2]);
                 if (f[0].equals("blueprint") && machine != null) {
@@ -961,10 +1023,7 @@ public final class PowerGrid {
         blueprints.forEach((player, set) -> set.forEach(m -> lines.add("blueprint\t" + player + "\t" + m.id)));
         devices.forEach((dimension, map) -> map.values().forEach(d -> lines.add(String.join("\t", "device", dimension, d.machine.id,
             "" + d.pos.getX(), "" + d.pos.getY(), "" + d.pos.getZ(), "" + d.owner, "" + d.energy, "" + d.fuel, d.choice, write(d.in), write(d.out), d.enabled ? "on" : "off", d.name, "" + d.experience))));
-        Files.createDirectories(file.getParent());
-        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
-        Files.write(temp, lines, StandardCharsets.UTF_8);
-        Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+        SaveFile.write(file, lines);
         dirty = false;
     }
 }

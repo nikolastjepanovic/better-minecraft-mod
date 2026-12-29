@@ -22,7 +22,7 @@ public final class Goods {
     /** Data that means "something is inside". Selling it would silently destroy the contents. */
     private static final Set<String> CONTENTS = new HashSet<>(Arrays.asList(
         "BlockEntityTag", "EntityTag", "Items", "ChargedProjectiles",
-        "container", "container_loot", "bundle_contents", "charged_projectiles", "block_entity_data", "entity_data", "bees"));
+        "container", "container_loot", "bundle_contents", "charged_projectiles", "sulfur_cube_content", "block_entity_data", "entity_data", "bees"));
 
     private static final Map<Item, Price> PRICES = new HashMap<>();
     private static final Map<String, Item> ITEMS = new HashMap<>();
@@ -101,7 +101,7 @@ public final class Goods {
         }
         Price price = stack.isEmpty() ? null : PRICES.get(stack.getItem());
         return price == null ? stack.getCount() * betterminecraft.power.PowerItems.price(stack) / 3
-            : (long) (price.buyCents * Economy.SOLD_SHARE * condition(stack) * stack.getCount());
+            : (long) (price.buyCents * price.soldShare * condition(stack) * stack.getCount());
     }
 
     /** Remaining durability from 0 to 1. */

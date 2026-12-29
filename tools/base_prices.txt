@@ -3,6 +3,7 @@
 #
 # <regex matching the whole item id>  <price>  [flags]
 #   sell    the shop buys it from players but never sells it
+#   used    the shop pays little for it, because villagers sell it for emeralds as often as somebody likes
 #   demand  can be picked as one of the "daily demand" goods
 # The first matching line wins.
 
@@ -27,6 +28,7 @@ gilded_blackstone                  60
 magma_block                        5
 (moss_block|pale_moss_block)       3
 (ice|brittle_ice)                  3
+packed_ice                         6
 (icicle|ice_ball|ice_crystal)      3
 snowball                           0.5
 suspicious_(sand|gravel)           60
@@ -71,12 +73,15 @@ sea_pickle                         6
 .*_coral_block                     15
 .*_coral(_fan)?                    8
 shroomlight                        12
-warped_wart_block                  30
+(nether|warped)_wart_block         4    # bone meal grows hundreds of them in a minute
 .*_froglight                       30
 cobweb                             20
 sponge                             160
 wet_sponge                         150
 resin_clump                        8
+
+# --- diamond tools and armor. The recipe is cheaper, so these prices never count, only the flag does
+diamond_(pickaxe|axe|shovel|hoe|sword|spear|helmet|chestplate|leggings|boots) 99999 used
 
 # --- farming and food
 wheat                              4    demand
@@ -146,14 +151,14 @@ rotten_flesh                       1.5  demand
 spider_eye                         6    demand
 gunpowder                          12   demand
 slime_ball                         10   demand
-ender_pearl                        40   demand
+ender_pearl                        15   demand
 blaze_rod                          40   demand
 breeze_rod                         110
 ghast_tear                         120  demand
 phantom_membrane                   60
 glowstone_dust                     10   demand
 (scute|turtle_scute)               120
-armadillo_scute                    40
+armadillo_scute                    12
 shulker_shell                      400  demand
 nautilus_shell                     200
 heart_of_the_sea                   1500
@@ -185,7 +190,7 @@ ominous_bottle                     60
 bell                               800
 saddle                             250
 name_tag                           250
-sniffer_egg                        1500
+sniffer_egg                        80   # sniffers can be bred
 turtle_egg                         40
 frogspawn                          30
 bee_nest                           120
@@ -199,10 +204,10 @@ pottery_shard_.*                   150
 netherite_upgrade_smithing_template 5000
 (silence|ward|eye|vex|spire|flow)_armor_trim_smithing_template 5000
 .*_armor_trim_smithing_template    3000
-chainmail_helmet                   150
-chainmail_chestplate               240
-chainmail_leggings                 210
-chainmail_boots                    120
+chainmail_helmet                   150 used
+chainmail_chestplate               240 used
+chainmail_leggings                 210 used
+chainmail_boots                    120 used
 copper_(horse|nautilus)_armor      70
 iron_(horse|nautilus)_armor        200
 golden_(horse|nautilus)_armor      290

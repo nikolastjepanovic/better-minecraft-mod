@@ -22,13 +22,19 @@ public final class Blueprint {
     private final short[] cells;
 
     public Blueprint(int width, int height, int length) {
-        if (width <= 0 || height <= 0 || length <= 0 || (long) width * height * length > MOST) {
+        if (!fits(width, height, length)) {
             throw new IllegalArgumentException("A building of " + width + " x " + height + " x " + length + " blocks is too large");
         }
         this.width = width;
         this.height = height;
         this.length = length;
         cells = new short[width * height * length];
+    }
+
+    /** Sizes from a file can be so large that their product is a small number again. */
+    static boolean fits(long width, long height, long length) {
+        return width > 0 && height > 0 && length > 0 && width <= MOST && height <= MOST && length <= MOST
+            && width * height <= MOST && width * height * length <= MOST;
     }
 
     public boolean contains(int x, int y, int z) {
@@ -55,6 +61,9 @@ public final class Blueprint {
     }
 
     public void set(int x, int y, int z, BlockState state) {
+        if (!contains(x, y, z)) {
+            throw new IndexOutOfBoundsException("There is a block outside the building");
+        }
         if (state == null) {
             cells[index(x, y, z)] = 0;
             return;

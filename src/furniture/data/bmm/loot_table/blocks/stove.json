@@ -8,6 +8,13 @@
    "entries": [
     {
      "type": "minecraft:item",
+     "modifier": {
+      "type": "minecraft:copy_components",
+      "include": [
+       "minecraft:custom_name"
+      ],
+      "source": "block_entity"
+     },
      "name": "bmm:stove"
     }
    ],

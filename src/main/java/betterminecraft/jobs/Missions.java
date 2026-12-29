@@ -4,6 +4,7 @@ import betterminecraft.BetterMinecraftMod;
 import betterminecraft.Compat;
 import betterminecraft.economy.Economy;
 import betterminecraft.economy.Money;
+import betterminecraft.inventory.ExtraSlots;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -26,7 +27,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.zombie.Zombie;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -229,8 +229,11 @@ public final class Missions {
             String[] f = block.split(",");
             BlockPos pos = new BlockPos(Integer.parseInt(f[0]), Integer.parseInt(f[1]), Integer.parseInt(f[2]));
             if (Compat.id(level.getBlockState(pos).getBlock()).equals("minecraft:" + f[3])) {
-                if (level.getBlockEntity(pos) instanceof Container) {
-                    ((Container) level.getBlockEntity(pos)).clearContent();
+                if (level.getBlockEntity(pos) instanceof Container box) {
+                    stolen(box, true);
+                    if (!box.isEmpty()) {
+                        continue; // the player keeps something in it
+                    }
                 }
                 level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), 3);
             }
@@ -254,6 +257,10 @@ public final class Missions {
             return;
         }
         ServerLevel level = server.overworld();
+        if (level.getDifficulty() == Difficulty.PEACEFUL) { // the game takes them all away, and no others can come
+            fail(player, mission, board, "There are no bandits on Peaceful");
+            return;
+        }
         double distance = Math.hypot(mission.x + 0.5 - player.getX(), mission.z + 0.5 - player.getZ());
         if (mission.lastDistance >= 0 && Math.abs(distance - mission.lastDistance) > 0.5) {
             mission.closer = distance < mission.lastDistance;
@@ -303,11 +310,33 @@ public final class Missions {
                 lost.add(id);
             }
         }
+        if (!lost.isEmpty()) {
+            findChanged(level, player, mission, board, lost);
+        }
         mission.missing = there && !lost.isEmpty() ? mission.missing + 1 : 0;
         if (mission.missing > PATIENCE) {
             mission.enemies.removeAll(lost);
             board.leaving.addAll(lost);
             mission.missing = 0;
+        }
+    }
+
+    /** A husk that drowns or a skeleton that freezes goes on as somebody new, with the same name. */
+    private static void findChanged(ServerLevel level, ServerPlayer player, Mission mission, MissionBoard board, Set<UUID> lost) {
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(FAR), mob -> mob.isAlive() && mob.entityTags().contains(TAG))) {
+            UUID id = mob.getUUID();
+            if (lost.isEmpty() || board.leaving.contains(id)
+                    || board.all().values().stream().anyMatch(other -> other.enemies.contains(id) || id.equals(other.customer))) {
+                continue;
+            }
+            boolean boss = lost.contains(mission.boss) && mob.hasCustomName() && mob.getCustomName().getString().equals(mission.name);
+            UUID before = boss ? mission.boss : lost.stream().filter(one -> !one.equals(mission.boss)).findFirst().orElse(null);
+            if (before != null) {
+                lost.remove(before);
+                mission.enemies.remove(before);
+                mission.enemies.add(id);
+                mission.boss = boss ? id : mission.boss;
+            }
         }
     }
 
@@ -334,7 +363,7 @@ public final class Missions {
             return true;
         }
         Entity boss = Compat.find(server, mission.boss);
-        if (boss != null) { // it may have moved
+        if (boss != null && boss.level() == level) { // it may have moved
             mission.x = boss.getBlockX();
             mission.z = boss.getBlockZ();
         }
@@ -561,11 +590,14 @@ public final class Missions {
 
     /** Whether the player has the goods of a heist. */
     private static boolean stolen(ServerPlayer player, boolean take) {
-        Inventory inventory = Compat.inventory(player);
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            if (Compat.mark(inventory.getItem(slot)).equals(STOLEN)) {
+        return stolen(Compat.inventory(player), take) || stolen(ExtraSlots.of(player), take);
+    }
+
+    private static boolean stolen(Container container, boolean take) {
+        for (int slot = 0; slot < container.getContainerSize(); slot++) {
+            if (Compat.mark(container.getItem(slot)).equals(STOLEN)) {
                 if (take) {
-                    inventory.setItem(slot, ItemStack.EMPTY);
+                    container.setItem(slot, ItemStack.EMPTY);
                 }
                 return true;
             }
