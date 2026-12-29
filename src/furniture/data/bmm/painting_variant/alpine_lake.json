@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:alpine_lake",
+ "width": 4,
+ "height": 2,
+ "title": {
+  "text": "Alpine Lake",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

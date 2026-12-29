@@ -1,0 +1,493 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north"
+   },
+   "apply": {
+    "model": "bmm:block/fridge"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_top"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "down": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_bottom"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "down": "false",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "down": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_low"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "down": "true",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_high"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "down": "true",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_middle"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "true",
+    "down": "false",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "true",
+    "down": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_low"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "true",
+    "down": "true",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_high"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "true",
+    "down": "true",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_middle"
+   }
+  },
+  {
+   "when": {
+    "facing": "east"
+   },
+   "apply": {
+    "model": "bmm:block/fridge",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_top",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "down": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_bottom",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "down": "false",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "down": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_low",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "down": "true",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_high",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "down": "true",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_middle",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "true",
+    "down": "false",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "true",
+    "down": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_low",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "true",
+    "down": "true",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_high",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "true",
+    "down": "true",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_middle",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south"
+   },
+   "apply": {
+    "model": "bmm:block/fridge",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_top",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "down": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_bottom",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "down": "false",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "down": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_low",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "down": "true",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_high",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "down": "true",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_middle",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "true",
+    "down": "false",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "true",
+    "down": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_low",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "true",
+    "down": "true",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_high",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "true",
+    "down": "true",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_middle",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west"
+   },
+   "apply": {
+    "model": "bmm:block/fridge",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_top",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "down": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_bottom",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "down": "false",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "down": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_low",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "down": "true",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_high",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "down": "true",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_door_middle",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "true",
+    "down": "false",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "true",
+    "down": "false",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_low",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "true",
+    "down": "true",
+    "up": "false"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_high",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "true",
+    "down": "true",
+    "up": "true"
+   },
+   "apply": {
+    "model": "bmm:block/fridge_open_middle",
+    "y": 270
+   }
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:autumn_birches",
+ "width": 2,
+ "height": 3,
+ "title": {
+  "text": "Autumn Birches",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

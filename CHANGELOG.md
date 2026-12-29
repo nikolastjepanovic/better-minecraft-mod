@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.13.0
+
+- **The shop is sorted anew.** Every row of `/shop` has one subject: blocks and materials, tools and equipment, home and decoration, electricity, and today's demand. Electricity has seven pages, from power plants to the suit
+- **The Handbook** ($1,000) explains every machine on 120 pages with drawings: what it does, and how it has to be placed to work. Click a line in its contents to go there
+- **Laser Drill** ($150,000) digs a shaft from 3x3 to 31x31 blocks straight down to bedrock and puts everything into the chests beside it
+- **Builder Station** ($100,000): up to eight drones build whole houses from blueprints, block by block, from the material in the chests beside it. There are seven designs, from a cottage to a castle. It also builds .nbt, .schem and .litematic files
+- **Surveyor** ($5,000) copies any building of your world into a blueprint
+- **Smart Storage** ($50,000) makes one sorted store of all chests that touch each other, with one window for all of it
+- **Stock Exchange** with `/stocks`: shares of nine companies, with charts, news, dividends and bankruptcies
+- **Homes:** `/sethome`, `/home`, `/homes` and `/delhome`. The first costs $100, and there are up to nine
+- **`/back`** brings you to where you died, for 10% of what the things you lost there are worth
+- **Furniture store:** sofas that join around corners, curtains, a television with five channels, a kitchen with stove, sink, fridge, cabinets and range hood, and a bathroom with bathtub, shower, washbasin, mirror and toilet. Almost all of it does something
+- **14 paintings,** each sold as what it is
+- **Flags of all 197 countries** that wave in the wind, and more in a storm. Right-click the pole to make it up to 18 blocks high
+- **The window of a machine is about its kind:** what this one makes or uses, how many of the same kind are connected, and what they do together. It also names what is wrong, such as still water beside a Water Turbine. Totals of the whole network are on the Control Screen
+- **Conduits shine and pulse** while electricity flows through them, and are dark otherwise
+- The furniture for the crafting table is also sold ready-made
+
 ## 1.12.2
 
 - **The recipe book opens again.** Since 1.10.0, its button did nothing in the inventory, at crafting tables and at furnaces. The text field of the anvil did not react to clicks either

@@ -1,6 +1,9 @@
 package betterminecraft.mixin;
 
 import betterminecraft.client.ExtraSlotsView;
+import betterminecraft.client.BlueprintPicture;
+import betterminecraft.client.MachineReadout;
+import betterminecraft.client.StockChart;
 import betterminecraft.inventory.ExtraSlots;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,6 +89,9 @@ abstract class AbstractContainerScreenMixin extends Screen {
     @Inject(method = "extractContents", at = @At("HEAD"))
     private void betterMinecraftMod$draw(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         ExtraSlotsView.draw(graphics, menu, leftPos + imageWidth, topPos);
+        StockChart.draw(graphics, menu, leftPos, topPos);
+        BlueprintPicture.draw(graphics, menu, leftPos, topPos);
+        MachineReadout.draw(graphics, menu, leftPos, topPos);
     }
 
     @Inject(method = "hasClickedOutside", at = @At("RETURN"), cancellable = true)

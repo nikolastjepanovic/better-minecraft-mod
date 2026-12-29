@@ -1,60 +1,136 @@
 {
   "multipart": [
     {
+      "when": {
+        "lit": "false"
+      },
       "apply": {
-        "model": "bmm:block/conduit_core"
+        "model": "bmm:block/conduit_core_off"
       }
     },
     {
       "when": {
+        "lit": "false",
         "north": "true"
       },
       "apply": {
-        "model": "bmm:block/conduit_arm"
+        "model": "bmm:block/conduit_from_off"
       }
     },
     {
       "when": {
+        "lit": "false",
         "east": "true"
       },
       "apply": {
-        "model": "bmm:block/conduit_arm",
+        "model": "bmm:block/conduit_to_off",
         "y": 90
       }
     },
     {
       "when": {
+        "lit": "false",
         "south": "true"
       },
       "apply": {
-        "model": "bmm:block/conduit_arm",
+        "model": "bmm:block/conduit_to_off",
         "y": 180
       }
     },
     {
       "when": {
+        "lit": "false",
         "west": "true"
       },
       "apply": {
-        "model": "bmm:block/conduit_arm",
+        "model": "bmm:block/conduit_from_off",
         "y": 270
       }
     },
     {
       "when": {
+        "lit": "false",
         "up": "true"
       },
       "apply": {
-        "model": "bmm:block/conduit_arm",
+        "model": "bmm:block/conduit_from_off",
         "x": 270
       }
     },
     {
       "when": {
+        "lit": "false",
         "down": "true"
       },
       "apply": {
-        "model": "bmm:block/conduit_arm",
+        "model": "bmm:block/conduit_to_off",
+        "x": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "true"
+      },
+      "apply": {
+        "model": "bmm:block/conduit_core_lit"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "north": "true"
+      },
+      "apply": {
+        "model": "bmm:block/conduit_from_lit"
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "east": "true"
+      },
+      "apply": {
+        "model": "bmm:block/conduit_to_lit",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "south": "true"
+      },
+      "apply": {
+        "model": "bmm:block/conduit_to_lit",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "west": "true"
+      },
+      "apply": {
+        "model": "bmm:block/conduit_from_lit",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "up": "true"
+      },
+      "apply": {
+        "model": "bmm:block/conduit_from_lit",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "lit": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "bmm:block/conduit_to_lit",
         "x": 90
       }
     }

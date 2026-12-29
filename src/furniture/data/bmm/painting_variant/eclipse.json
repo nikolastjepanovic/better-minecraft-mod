@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:eclipse",
+ "width": 1,
+ "height": 1,
+ "title": {
+  "text": "Eclipse",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

@@ -1,6 +1,7 @@
 package betterminecraft.shop;
 
 import betterminecraft.Compat;
+import betterminecraft.economy.Economy;
 import betterminecraft.economy.Price;
 import betterminecraft.economy.PriceTable;
 import betterminecraft.tools.SuperTool;
@@ -51,6 +52,18 @@ public final class Goods {
         return ITEMS.get(name);
     }
 
+    /** The category of the shop in which something is, or an empty text. */
+    public static String category(ItemStack stack) {
+        Price price = PRICES.get(stack.getItem());
+        return price == null || SuperTool.of(stack) != null ? "" : price.category;
+    }
+
+    /** Things with the same text belong together, such as all blocks made of oak. */
+    public static String family(ItemStack stack) {
+        Price price = PRICES.get(stack.getItem());
+        return price == null ? "" : price.market;
+    }
+
     static List<Item> category(String category) {
         return CATEGORIES.getOrDefault(category, Collections.emptyList());
     }
@@ -82,6 +95,17 @@ public final class Goods {
     /** True for stacks without enchantments, names, damage and so on. Bulk actions only touch these. */
     public static boolean isPlain(ItemStack stack) {
         return canSell(stack) && Compat.extraData(stack).isEmpty();
+    }
+
+    /** What a stack is worth when it is lost: what the shop would pay for it, and a third of the price of things it only sells. */
+    public static long worth(ItemStack stack) {
+        SuperTool tool = SuperTool.of(stack);
+        if (tool != null) {
+            return tool.priceOf(stack) / 3;
+        }
+        Price price = stack.isEmpty() ? null : PRICES.get(stack.getItem());
+        return price == null ? stack.getCount() * betterminecraft.power.PowerItems.price(stack) / 3
+            : (long) (price.buyCents * Economy.SOLD_SHARE * condition(stack) * stack.getCount());
     }
 
     /** Remaining durability from 0 to 1. */

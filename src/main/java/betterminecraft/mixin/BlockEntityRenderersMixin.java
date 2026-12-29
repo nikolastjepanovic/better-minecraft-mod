@@ -1,6 +1,8 @@
 package betterminecraft.mixin;
 
+import betterminecraft.client.FlagRenderer;
 import betterminecraft.client.WardrobeRenderer;
+import betterminecraft.flag.Flag;
 import betterminecraft.furniture.Furniture;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
@@ -14,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Shows what is in a wardrobe. */
+/** Shows what is in a wardrobe, and lets flags wave. */
 @Mixin(BlockEntityRenderers.class)
 abstract class BlockEntityRenderersMixin {
     @Shadow
@@ -26,5 +28,6 @@ abstract class BlockEntityRenderersMixin {
     @Inject(method = "bootstrap", at = @At("TAIL"))
     private static void betterMinecraftMod$register(WritableRegistry<BlockEntityRendererProvider<?, ?>> registry, CallbackInfo ci) {
         register(registry, Furniture.contents(), WardrobeRenderer::new);
+        register(registry, Flag.type(), FlagRenderer::new);
     }
 }

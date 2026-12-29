@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:deep_blue",
+ "width": 1,
+ "height": 2,
+ "title": {
+  "text": "Deep Blue",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

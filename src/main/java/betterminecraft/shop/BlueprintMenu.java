@@ -13,6 +13,7 @@ import betterminecraft.power.PowerGrid;
 import betterminecraft.power.PowerItems;
 import betterminecraft.power.Repulsor;
 import betterminecraft.power.SuitPiece;
+import betterminecraft.power.Surveyor;
 import betterminecraft.vehicle.ElectricVehicle;
 import betterminecraft.vehicle.Vehicles;
 import java.util.ArrayList;
@@ -28,42 +29,49 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-/** The electricity page of the shop: sells parts and blueprints, and builds machines from materials. */
+/** The electricity pages of the shop: sell parts and blueprints, and build machines from materials. */
 final class BlueprintMenu extends ButtonMenu {
-    private static final int HELICOPTER = 7;
-    private static final int BOAT = 8;
-    private static final int PORTABLE = 12;
-    private static final int ROD = 26;
-    private static final int RAYGUN = 42;
-    private static final int STUNNER = 43;
-    private static final int ARROWS = 44;
+    private static final int FIRST = 18;
+    private static final int GUIDE = 8;
     private static final int BACK = 45;
-    private static final int DRONE = 47;
     private static final int STATUS = 49;
-    private static final int SUIT = 50;
-    private static final Map<Integer, Machine> OFFERS = new LinkedHashMap<>();
 
-    static {
-        row(0, Machine.STREET_LIGHT, Machine.DOUBLE_STREET_LIGHT, Machine.PARK_LIGHT);
-        row(9, Machine.CONDUIT, Machine.LAMP, Machine.FENCE);
-        row(13, Machine.LINK, Machine.HUB, Machine.RELAY, Machine.SELLER, Machine.SCREEN);
-        row(18, Machine.GENERATOR, Machine.BIOREACTOR, Machine.SOLAR, Machine.WIND, Machine.WATER, Machine.GEOTHERMAL, Machine.LIGHTNING, Machine.REACTOR);
-        row(27, Machine.SMALL_BATTERY, Machine.MEDIUM_BATTERY, Machine.LARGE_BATTERY, Machine.VAULT, Machine.CHARGER,
-            Machine.FURNACE, Machine.MINER, Machine.FARM, Machine.MAGNET);
-        row(36, Machine.REPAIR, Machine.ELEVATOR, Machine.TELEPORTER, Machine.TURRET, Machine.SHIELD, Machine.RADAR);
-    }
+    /** One page each, chosen at the top of the window. */
+    enum Section {
+        PLANTS("Power Plants", Machine.SOLAR, "Everything that makes electricity"),
+        GRID("Cables & Batteries", Machine.LARGE_BATTERY, "Carry it, store it, sell it"),
+        MACHINES("Machines", Machine.FURNACE, "Smelt, mine, farm, sort, dig and build"),
+        LIGHTS("Lights", Machine.LAMP, "Lamps and street lights"),
+        DEFENSE("Defense", Machine.TURRET, "Keep monsters away"),
+        VEHICLES("Vehicles", null, "Helicopter, boat and drone"),
+        SUIT("Power Suit", null, "Fly, run fast and shoot");
 
-    private static void row(int slot, Machine... machines) {
-        for (Machine machine : machines) {
-            OFFERS.put(slot++, machine);
+        final String title;
+        final String description;
+        private final Machine icon;
+
+        Section(String title, Machine icon, String description) {
+            this.title = title;
+            this.icon = icon;
+            this.description = description;
+        }
+
+        ItemStack icon() {
+            return this == VEHICLES ? Vehicles.create(ElectricVehicle.Kind.HELICOPTER, 0) : this == SUIT ? PowerItems.create(SuitPiece.Kind.HELMET, 0)
+                : PowerItems.create(icon, 0);
         }
     }
 
     private final PowerGrid grid;
+    private Section section;
+    /** What a click on a slot of this page does. */
+    private final Map<Integer, java.util.function.Consumer<Boolean>> actions = new LinkedHashMap<>();
+    private int next;
 
-    BlueprintMenu(int id, Inventory inventory, ServerPlayer player, MinecraftServer server, Economy economy, PowerGrid grid) {
+    BlueprintMenu(int id, Inventory inventory, ServerPlayer player, MinecraftServer server, Economy economy, PowerGrid grid, Section section) {
         super(id, inventory, player, server, economy, gray("A blueprint is bought once, then you build from materials"));
         this.grid = grid;
+        this.section = section;
         redraw();
     }
 
@@ -71,38 +79,27 @@ final class BlueprintMenu extends ButtonMenu {
     protected void handle(int slot, boolean left, boolean shift) {
         if (slot == BACK) {
             open(() -> Screens.openShop(player, server, null));
-        } else if (slot == PORTABLE) {
-            buy(PowerItems.createPortable(0), Machine.PORTABLE_CENTS);
-        } else if (slot == HELICOPTER || slot == BOAT) {
-            ElectricVehicle.Kind kind = slot == BOAT ? ElectricVehicle.Kind.BOAT : ElectricVehicle.Kind.HELICOPTER;
-            buy(Vehicles.create(kind, 0), kind.cents);
-        } else if (slot == DRONE) {
-            buy(PowerItems.createDrone(0), Drone.CENTS);
-        } else if (slot == RAYGUN || slot == STUNNER) {
-            EnergyWeapon.Kind kind = slot == RAYGUN ? EnergyWeapon.Kind.RAYGUN : EnergyWeapon.Kind.STUNNER;
-            buy(PowerItems.create(kind, 0), kind.cents);
-        } else if (slot == ARROWS) {
-            buy(Compat.electricArrows(16), 16 * Machine.ELECTRIC_ARROW_CENTS);
-        } else if (slot == ROD) {
-            int count = shift ? 16 : 1;
-            buy(new ItemStack(PowerItems.uraniumRod(), count), count * Machine.ROD_CENTS);
-        } else if (slot >= SUIT && slot < Screens.SIZE) {
-            SuitPiece.Kind kind = SuitPiece.Kind.values()[slot - SUIT];
-            buy(PowerItems.create(kind, 0), kind.cents);
-        } else if (OFFERS.containsKey(slot)) {
-            Machine machine = OFFERS.get(slot);
-            if (!machine.needsBlueprint()) {
-                ItemStack stack = PowerItems.create(machine, 0);
-                stack.setCount(shift ? 16 : 1);
-                buy(stack, machine.cents * stack.getCount());
-            } else if (grid.hasBlueprint(player.getUUID(), machine)) {
-                build(machine);
-            } else if (!economy.pay(player.getUUID(), machine.cents, "Blueprint: " + machine.title, "paper")) {
-                fail("You need " + Money.format(machine.cents) + " for this");
-            } else {
-                grid.addBlueprint(player.getUUID(), machine);
-                succeed(Compat.text("You can now build: " + machine.title, ChatFormatting.GREEN));
-            }
+        } else if (slot >= 0 && slot < Section.values().length) {
+            section = Section.values()[slot];
+        } else if (slot == GUIDE) {
+            buy(Handbook.create(), Handbook.CENTS);
+        } else if (actions.containsKey(slot)) {
+            actions.get(slot).accept(shift);
+        }
+    }
+
+    private void choose(Machine machine, boolean shift) {
+        if (!machine.needsBlueprint()) {
+            ItemStack stack = PowerItems.create(machine, 0);
+            stack.setCount(shift ? 16 : 1);
+            buy(stack, machine.cents * stack.getCount());
+        } else if (grid.hasBlueprint(player.getUUID(), machine)) {
+            build(machine);
+        } else if (!economy.pay(player.getUUID(), machine.cents, "Blueprint: " + machine.title, "paper")) {
+            fail("You need " + Money.format(machine.cents) + " for this");
+        } else {
+            grid.addBlueprint(player.getUUID(), machine);
+            succeed(Compat.text("You can now build: " + machine.title, ChatFormatting.GREEN));
         }
     }
 
@@ -156,43 +153,106 @@ final class BlueprintMenu extends ButtonMenu {
         return count;
     }
 
+    // --- drawing
+
     @Override
     protected void draw() {
-        slots.setItem(4, button(Items.PAPER, Compat.text("Getting started", ChatFormatting.YELLOW),
-            gray("1. A generator or solar panel makes electricity"), gray("2. Power Conduits carry it, or place blocks side by side"),
-            gray("3. A Grid Exporter sells it, everything else uses it"), gray("Networks with a power source keep working while you are away")));
-        OFFERS.forEach((slot, machine) -> slots.setItem(slot, offer(machine)));
-        slots.setItem(PORTABLE, Compat.icon(PowerItems.createPortable(0), null, java.util.Arrays.asList(
-            gray("Carries " + PowerItems.format(Machine.PORTABLE_CAPACITY) + " in your inventory"),
-            gray("Fill and empty it in the window of a battery"),
-            Compat.text("Price: " + Money.format(Machine.PORTABLE_CENTS), ChatFormatting.GOLD))));
-        slots.setItem(DRONE, Compat.icon(PowerItems.createDrone(0), null, java.util.Arrays.asList(
-            gray("Right-click to fly as the drone, while your"), gray("body stays behind with the controller"),
-            gray("Holds " + PowerItems.format(Drone.CAPACITY) + ", enough for " + Drone.CAPACITY / Drone.USE / 60 + " minutes"),
-            gray("Charge it in the window of a battery, or sneak and"), gray("right-click to put your portable batteries in"),
-            Compat.text("Price: " + Money.format(Drone.CENTS), ChatFormatting.GOLD))));
-        slots.setItem(HELICOPTER, vehicle(ElectricVehicle.Kind.HELICOPTER, "Flies with a pilot and a passenger"));
-        slots.setItem(BOAT, vehicle(ElectricVehicle.Kind.BOAT, "Twice as fast as other boats, for two"));
-        slots.setItem(RAYGUN, weapon(EnergyWeapon.Kind.RAYGUN, "Hits what you look at, up to " + EnergyWeapon.Kind.RAYGUN.range + " blocks away"));
-        slots.setItem(STUNNER, weapon(EnergyWeapon.Kind.STUNNER, "Freezes what you look at for five seconds"));
-        slots.setItem(ARROWS, Compat.icon(Compat.electricArrows(16), Compat.text("16 Electric Arrows", ChatFormatting.GREEN), java.util.Arrays.asList(
-            gray("Stun what they hit for five seconds"), gray("For any bow or crossbow"),
-            Compat.text("Price: " + Money.format(16 * Machine.ELECTRIC_ARROW_CENTS), ChatFormatting.GOLD))));
-        slots.setItem(ROD, Compat.icon(new ItemStack(PowerItems.uraniumRod()), null, java.util.Arrays.asList(
-            gray("Fuel for a Nuclear Reactor: " + PowerItems.format(Machine.ROD_ENERGY)),
-            Compat.text("Price: " + Money.format(Machine.ROD_CENTS), ChatFormatting.GOLD),
-            Compat.text("Shift-click: buy 16", ChatFormatting.DARK_GRAY))));
-        for (SuitPiece.Kind kind : SuitPiece.Kind.values()) {
-            slots.setItem(SUIT + kind.ordinal(), Compat.icon(PowerItems.create(kind, 0), null, java.util.Arrays.asList(
-                gray("Wear all four parts to fly, run fast,"), gray("jump high and fall without harm"),
-                gray("Right-click with an empty hand to shoot: " + Repulsor.DAMAGE + " damage, " + Repulsor.SHOTS + " shots"),
-                gray("A portable battery in the inventory loads it again"),
-                gray(kind == SuitPiece.Kind.CHESTPLATE ? "Holds " + PowerItems.format(SuitPiece.CAPACITY) + ". Charge it in the window of a battery"
-                    : "Uses the energy in the chestplate"),
-                Compat.text("Price: " + Money.format(kind.cents), ChatFormatting.GOLD))));
+        for (Section each : Section.values()) {
+            ItemStack icon = Compat.icon(each.icon(), Compat.text(each.title, each == section ? ChatFormatting.GREEN : ChatFormatting.AQUA), List.of(gray(each.description)));
+            slots.setItem(each.ordinal(), each == section ? Compat.glowing(icon) : icon);
+        }
+        slots.setItem(GUIDE, Compat.icon(Handbook.icon(), Compat.text("The Handbook", ChatFormatting.YELLOW), List.of(
+            gray("Explains every machine: what it does and"), gray("how it has to be placed to work"),
+            Compat.text("Price: " + Money.format(Handbook.CENTS), ChatFormatting.GOLD))));
+        actions.clear();
+        next = FIRST;
+        switch (section) {
+            case PLANTS -> {
+                offer(Machine.GENERATOR, Machine.BIOREACTOR, Machine.SOLAR, Machine.WIND, Machine.WATER, Machine.GEOTHERMAL, Machine.LIGHTNING);
+                row();
+                offer(Machine.REACTOR);
+                sell(new ItemStack(PowerItems.uraniumRod()), Machine.ROD_CENTS, 16, gray("Fuel for a Nuclear Reactor: " + PowerItems.format(Machine.ROD_ENERGY)));
+            }
+            case GRID -> {
+                offer(Machine.CONDUIT, Machine.LINK, Machine.HUB, Machine.RELAY, Machine.SELLER, Machine.SCREEN);
+                row();
+                offer(Machine.SMALL_BATTERY, Machine.MEDIUM_BATTERY, Machine.LARGE_BATTERY, Machine.VAULT, Machine.CHARGER);
+                sell(PowerItems.createPortable(0), Machine.PORTABLE_CENTS, 1, gray("Carries " + PowerItems.format(Machine.PORTABLE_CAPACITY) + " in your inventory"),
+                    gray("Fill and empty it in the window of a battery"));
+            }
+            case MACHINES -> {
+                offer(Machine.FURNACE, Machine.MINER, Machine.FARM, Machine.MAGNET, Machine.REPAIR, Machine.ELEVATOR, Machine.TELEPORTER);
+                row();
+                offer(Machine.STORAGE, Machine.DRILL, Machine.BUILDER);
+                sell(new ItemStack(PowerItems.surveyor()), Surveyor.CENTS, 1, gray("Copies any building into a blueprint for the drones"),
+                    gray("of a Builder Station. Right-click two opposite corners,"), gray("then sneak and right-click to save it"));
+            }
+            case LIGHTS -> offer(Machine.LAMP, Machine.STREET_LIGHT, Machine.DOUBLE_STREET_LIGHT, Machine.PARK_LIGHT);
+            case DEFENSE -> {
+                offer(Machine.FENCE, Machine.TURRET, Machine.SHIELD, Machine.RADAR);
+                row();
+                weapon(EnergyWeapon.Kind.RAYGUN, "Hits what you look at, up to " + EnergyWeapon.Kind.RAYGUN.range + " blocks away");
+                weapon(EnergyWeapon.Kind.STUNNER, "Freezes what you look at for five seconds");
+                ItemStack arrows = Compat.electricArrows(16);
+                add(Compat.icon(arrows, Compat.text("16 Electric Arrows", ChatFormatting.GREEN), List.of(gray("Stun what they hit for five seconds"),
+                    gray("For any bow or crossbow"), price(16 * Machine.ELECTRIC_ARROW_CENTS))), shift -> buy(Compat.electricArrows(16), 16 * Machine.ELECTRIC_ARROW_CENTS));
+            }
+            case VEHICLES -> {
+                for (ElectricVehicle.Kind kind : new ElectricVehicle.Kind[] {ElectricVehicle.Kind.HELICOPTER, ElectricVehicle.Kind.BOAT}) {
+                    add(vehicle(kind, kind == ElectricVehicle.Kind.BOAT ? "Twice as fast as other boats, for two" : "Flies with a pilot and a passenger"),
+                        shift -> buy(Vehicles.create(kind, 0), kind.cents));
+                }
+                sell(PowerItems.createDrone(0), Drone.CENTS, 1, gray("Right-click to fly as the drone, while your"), gray("body stays behind with the controller"),
+                    gray("Holds " + PowerItems.format(Drone.CAPACITY) + ", enough for " + Drone.CAPACITY / Drone.USE / 60 + " minutes"),
+                    gray("Charge it in the window of a battery, or sneak and"), gray("right-click to put your portable batteries in"));
+            }
+            case SUIT -> {
+                for (SuitPiece.Kind kind : SuitPiece.Kind.values()) {
+                    sell(PowerItems.create(kind, 0), kind.cents, 1, gray("Wear all four parts to fly, run fast,"), gray("jump high and fall without harm"),
+                        gray("Right-click with an empty hand to shoot: " + Repulsor.DAMAGE + " damage, " + Repulsor.SHOTS + " shots"),
+                        gray("A portable battery in the inventory loads it again"),
+                        gray(kind == SuitPiece.Kind.CHESTPLATE ? "Holds " + PowerItems.format(SuitPiece.CAPACITY) + ". Charge it in the window of a battery"
+                            : "Uses the energy in the chestplate"));
+                }
+            }
         }
         slots.setItem(BACK, button(Items.OAK_DOOR, Compat.text("Back to the shop", ChatFormatting.AQUA)));
         slots.setItem(STATUS, button(Items.GOLD_INGOT, balance(), status));
+    }
+
+    /** Goes to the next row but one. */
+    private void row() {
+        next = (next / 9 + 2) * 9;
+    }
+
+    private void add(ItemStack shown, java.util.function.Consumer<Boolean> click) {
+        slots.setItem(next, shown);
+        actions.put(next++, click);
+    }
+
+    private void offer(Machine... machines) {
+        for (Machine machine : machines) {
+            add(offer(machine), shift -> choose(machine, shift));
+        }
+    }
+
+    private static Component price(long cents) {
+        return Compat.text("Price: " + Money.format(cents), ChatFormatting.GOLD);
+    }
+
+    /** @param many how many a click with Shift buys */
+    private void sell(ItemStack stack, long cents, int many, Component... description) {
+        List<Component> lore = new ArrayList<>(List.of(description));
+        lore.add(price(cents));
+        if (many > 1) {
+            lore.add(Compat.text("Shift-click: buy " + many, ChatFormatting.DARK_GRAY));
+        }
+        add(Compat.icon(stack.copy(), null, lore), shift -> buy(stack.copyWithCount(shift ? many : 1), cents * (shift ? many : 1)));
+    }
+
+    private void weapon(EnergyWeapon.Kind kind, String what) {
+        sell(PowerItems.create(kind, 0), kind.cents, 1, gray(what), gray(kind.damage + " damage, " + PowerItems.format(kind.use) + " per shot"),
+            gray("Holds " + PowerItems.format(kind.capacity) + ". Charge it in the window of a battery"));
     }
 
     private static ItemStack vehicle(ElectricVehicle.Kind kind, String what) {
@@ -200,13 +260,6 @@ final class BlueprintMenu extends ButtonMenu {
             gray("Holds " + PowerItems.format(kind.capacity) + ", enough for " + kind.minutes(kind.capacity) + " minutes"),
             gray("Takes energy from the portable batteries you carry,"), gray("or park it beside a Battery Station"),
             gray("Hit it a few times to pick it up"),
-            Compat.text("Price: " + Money.format(kind.cents), ChatFormatting.GOLD)));
-    }
-
-    private static ItemStack weapon(EnergyWeapon.Kind kind, String what) {
-        return Compat.icon(PowerItems.create(kind, 0), null, java.util.Arrays.asList(gray(what),
-            gray(kind.damage + " damage, " + PowerItems.format(kind.use) + " per shot"),
-            gray("Holds " + PowerItems.format(kind.capacity) + ". Charge it in the window of a battery"),
             Compat.text("Price: " + Money.format(kind.cents), ChatFormatting.GOLD)));
     }
 

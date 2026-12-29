@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_sofa",
+ "key": {
+  "W": "minecraft:${color}_wool",
+  "P": "minecraft:dark_oak_planks"
+ },
+ "pattern": [
+  "W W",
+  "WWW",
+  "P P"
+ ],
+ "result": {
+  "id": "bmm:${color}_sofa",
+  "count": 2
+ }
+}

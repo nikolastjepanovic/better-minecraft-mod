@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:rainy_evening",
+ "width": 2,
+ "height": 3,
+ "title": {
+  "text": "Rainy Evening",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

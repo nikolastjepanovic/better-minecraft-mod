@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:golden_fields",
+ "width": 3,
+ "height": 2,
+ "title": {
+  "text": "Golden Fields",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

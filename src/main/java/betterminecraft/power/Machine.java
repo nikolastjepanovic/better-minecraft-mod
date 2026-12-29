@@ -73,6 +73,9 @@ public enum Machine {
         "Sows, grows and harvests a field of 9x9 around it", "Wheat, carrots, potatoes and beetroot", Machine.FARM_USE + " E per second"),
     MAGNET("item_magnet", "Item Magnet", 0, 30000, "iron_block 8, redstone_block 16, ender_pearl 8, hopper 2",
         "Puts items lying within " + Machine.MAGNET_RADIUS + " blocks into the chests beside it", Machine.MAGNET_USE + " E per second"),
+    STORAGE("smart_storage", "Smart Storage", 0, 50000, "iron_block 8, redstone_block 16, hopper 4, ender_pearl 16",
+        "Makes one store of all chests, barrels and wardrobes", "that touch it or each other, and keeps them sorted",
+        "Stores away what you put into a chest on top of it", Machine.STORAGE_USE + " E per second"),
     REPAIR("repair_station", "Repair Station", 0, 60000, "anvil 2, diamond_block 2, redstone_block 16",
         "Repairs worn items in a chest beside it", "or on players within " + Machine.REPAIR_RADIUS + " blocks",
         "Not for super tools", Machine.REPAIR_USE + " E per second for " + Machine.REPAIR_POINTS + " durability"),
@@ -80,7 +83,12 @@ public enum Machine {
         "Shoots monsters it can see within " + Machine.TURRET_RANGE + " blocks", "Leaves named and neutral ones alone",
         Machine.TURRET_USE + " E per shot, 1 E per second on watch"),
     ELEVATOR("elevator", "Elevator", 1000, 20000, "iron_block 6, redstone_block 6, ender_pearl 8",
-        "Place one on every floor, above each other", "Jump to go up, sneak to go down", Machine.ELEVATOR_USE + " E per ride");
+        "Place one on every floor, above each other", "Jump to go up, sneak to go down", Machine.ELEVATOR_USE + " E per ride"),
+    BUILDER("builder_station", "Builder Station", 0, 100000, "diamond_block 4, iron_block 16, redstone_block 16, hopper 4",
+        "Its drones build whole houses and castles from blueprints", "They take the blocks from all chests that touch it or each other",
+        Machine.BUILD_USE + " E per block"),
+    DRILL("laser_drill", "Laser Drill", 0, 150000, "diamond_block 6, iron_block 32, redstone_block 32, obsidian 32",
+        "Digs everything below it, down to bedrock", "Puts all of it into the chests that touch it or each other", Machine.DRILL_USE + " E per block");
 
     static final int LAMP_USE = 1;
     static final int STREET_USE = 3;
@@ -108,6 +116,9 @@ public enum Machine {
     static final int FARM_SPEED = 4;
     static final int MAGNET_USE = 3;
     static final int MAGNET_RADIUS = 8;
+    public static final int STORAGE_USE = 5;
+    public static final int DRILL_USE = 10;
+    public static final int BUILD_USE = 5;
     static final int REPAIR_USE = 10;
     static final int REPAIR_POINTS = 2;
     static final int REPAIR_RADIUS = 4;
@@ -172,6 +183,16 @@ public enum Machine {
         return this == SMALL_BATTERY || this == MEDIUM_BATTERY || this == LARGE_BATTERY || this == VAULT;
     }
 
+    /** Holds electricity that others can use, or that it needs for something large. */
+    public boolean keepsEnergy() {
+        return capacity > 0;
+    }
+
+    /** Makes electricity. */
+    public boolean isPlant() {
+        return burnsFuel() || this == SOLAR || this == WIND || this == WATER || this == GEOTHERMAL || this == LIGHTNING;
+    }
+
     /** Has a window of its own. */
     public boolean hasMenu() {
         return !isThin();
@@ -191,6 +212,11 @@ public enum Machine {
         return isLinkable() || burnsFuel() || this == LIGHTNING || this == SELLER || this == LINK || this == CHARGER || this == RELAY;
     }
 
+    /** Works all the time and not only once a second, and slower if there is little electricity. */
+    public boolean isWorker() {
+        return this == DRILL || this == BUILDER;
+    }
+
     /** Has to be fed. */
     public boolean burnsFuel() {
         return this == GENERATOR || this == BIOREACTOR || this == REACTOR;
@@ -205,7 +231,7 @@ public enum Machine {
     /** Can be powered by a wireless link. */
     public boolean isLinkable() {
         return this == LAMP || isStreetLight() || this == FURNACE || this == MINER || this == TELEPORTER || this == FARM || this == MAGNET
-            || this == REPAIR || this == TURRET || this == ELEVATOR || this == SHIELD || this == RADAR;
+            || this == REPAIR || this == TURRET || this == ELEVATOR || this == SHIELD || this == RADAR || this == STORAGE || isWorker();
     }
 
     /** Energy in one item of fuel, 0 if this machine cannot use it. */

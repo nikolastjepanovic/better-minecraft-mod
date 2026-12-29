@@ -65,5 +65,9 @@
   "entity.bmm.electric_boat": "Electric Boat",
   "block.bmm.street_light_pole": "Street Light",
   "block.bmm.double_street_light_pole": "Double Street Light",
-  "block.bmm.park_light_pole": "Park Light"
+  "block.bmm.park_light_pole": "Park Light",
+  "block.bmm.smart_storage": "Smart Storage",
+  "block.bmm.laser_drill": "Laser Drill",
+  "block.bmm.builder_station": "Builder Station",
+  "item.bmm.surveyor": "Surveyor"
 }

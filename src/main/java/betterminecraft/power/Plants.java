@@ -118,6 +118,29 @@ final class Plants {
         Compat.explode(device.level, Compat.center(device.pos), EXPLOSION);
     }
 
+    /** Why a plant makes no more than it does. */
+    static String state(Device device) {
+        ServerLevel level = device.level;
+        boolean sky = level.canSeeSky(device.pos.above());
+        switch (device.machine) {
+            case SOLAR:
+                return !sky ? "rNo open sky: something is above it" : !Compat.isDay(level) ? "wIt is night" : level.isRaining() ? "wHalf as much in rain" : "gFull sun";
+            case WIND:
+                return !sky ? "rNo open sky: something is above it" : device.made == 0 ? "rNeeds air on at least 2 sides"
+                    : device.made < Machine.WIND_MAX ? "wEvery 8 blocks higher: 1 E more" : "gFull wind";
+            case WATER:
+                return device.made == 0 ? "rNo flowing water touches it" : device.made < Machine.WATER_MAX
+                    ? "wFlowing water on " + device.made / Machine.WATER_POWER + " of 4 sides" : "gFlowing water on 4 sides";
+            case GEOTHERMAL:
+                return device.made == 0 ? "rNo lava sources below it" : (device.made < 9 * Machine.LAVA_POWER ? "w" : "g") + device.made / Machine.LAVA_POWER + " of 9 lava sources below it";
+            case LIGHTNING:
+                return !sky ? "rNo open sky: something is above it" : device.made > 0 ? "" : device.fuel > 0 ? "wNobody needs its energy now" : "wWaits for a thunderstorm";
+            default:
+                return device.machine == Machine.REACTOR && water(level, device.pos) < Machine.REACTOR_WATER ? "rNeeds water on " + Machine.REACTOR_WATER + " sides!"
+                    : device.made > 0 ? "" : device.fuel == 0 ? "rNo fuel" : "wNobody needs its energy now";
+        }
+    }
+
     // --- nature
 
     static int lava(ServerLevel level, BlockPos pos) {

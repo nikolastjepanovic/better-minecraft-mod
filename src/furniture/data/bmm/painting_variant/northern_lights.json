@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:northern_lights",
+ "width": 3,
+ "height": 2,
+ "title": {
+  "text": "Northern Lights",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

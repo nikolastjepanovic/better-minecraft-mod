@@ -4,7 +4,7 @@
 
 # Better Minecraft Mod
 
-**A survival economy for Minecraft: sell what you gather, buy what you need, save up for tools that dig 5x5 or cut down a whole tree, build a power grid that mines, farms and defends your base, fly your own helicopter, and furnish your house.**
+**A survival economy for Minecraft: sell what you gather, buy what you need, save up for tools that dig 5x5 or cut down a whole tree, build a power grid that mines, farms and defends your base, fly your own helicopter, let drones build a castle, and furnish your house.**
 
 Free and open source · Minecraft Java 26.4.1 and newer · Only needs Fabric Loader
 
@@ -16,7 +16,7 @@ Free and open source · Minecraft Java 26.4.1 and newer · Only needs Fabric Loa
 ![Minecraft](https://img.shields.io/badge/minecraft-26.4.1%20and%20newer-3C8527)
 ![Loader](https://img.shields.io/badge/loader-Fabric-DBB69B)
 
-**[Download](#download)** · [Installation](#installation) · [Commands](#commands) · [Super tools](#super-tools) · [Electricity](#electricity) · [Furniture](#furniture) · [Economy](#how-the-economy-works) · [Compatibility](#compatibility) · [License](#license)
+**[Download](#download)** · [Installation](#installation) · [Commands](#commands) · [Super tools](#super-tools) · [Electricity](#electricity) · [Furniture and flags](#furniture-and-flags) · [Homes](#homes-and-the-way-back) · [Economy](#how-the-economy-works) · [Compatibility](#compatibility) · [License](#license)
 
 | `/shop` | Super Tools | `/sell` |
 | --- | --- | --- |
@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.12.2.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.13.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.12.2.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.12.2.jar`
+On Linux: `sha256sum better-minecraft-mod-1.13.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.13.0.jar`
 
 ## Installation
 
@@ -90,7 +90,7 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 
 1. Mine, chop and hunt as always. Type `/sell` and Shift-click what you do not need.
 2. Type `/shop` to buy blocks, food and tools with the money.
-3. Save $5,000 for a Fuel Generator and a Grid Exporter under **Electricity**. Feed it with coal you mined, and it earns money for you.
+3. Save $5,000 for a Fuel Generator and a Grid Exporter in the **Electricity** row. The Handbook ($1,000) explains how every machine has to be placed. Feed it with coal you mined, and it earns money for you.
 4. Choose two careers in `/jobs`. From then on you are also paid for the work itself, for example for every ore you mine.
 5. From there on it is up to you: super tools, automatic mines and farms, a reactor, or a suit that flies.
 
@@ -98,7 +98,7 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 
 | Command | What it does |
 | --- | --- |
-| `/shop` | Opens the shop, sorted into 12 categories |
+| `/shop` | Opens the shop. Every row has one subject |
 | `/shop <words>` | Searches, for example `/shop oak stairs` |
 | `/sell` | Opens a window to sell many items at once |
 | `/sell hand` | Sells the stack you are holding |
@@ -112,6 +112,10 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 | `/loan repay <amount>` | Repays without the window. `/loan repay all` repays everything |
 | `/balance` or `/bal` | Shows your money and your debt |
 | `/history` | Shows what you earned and spent, and when |
+| `/stocks` | Opens the stock exchange |
+| `/sethome <name>`, `/delhome <name>` | Makes the place where you stand a home, or gives one up |
+| `/home <name>`, `/homes` | Brings you to a home, or shows all of them |
+| `/back` | Brings you to where you died last |
 
 **In the shop:** left-click buys one, Shift+left-click buys a stack, right-click sells one, Shift+right-click sells all you have. Click an item in your own inventory to look up its price.
 
@@ -172,7 +176,7 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 | Power Vault | $250,000 (blueprint) | 21,600,000 E, as much as 40 double chests of portable batteries |
 | Battery Station | $25,000 (blueprint) | Charges portable batteries, weapons and suits in the chests beside it and vehicles within 6 blocks, or empties batteries into the network |
 | Portable Battery | $1,500, ready-made | 10,000 E in your inventory. Fill and empty it in the window of a battery |
-| Power Conduit | $25, ready-made | A thin cable. Machines side by side need none |
+| Power Conduit | $25, ready-made | A thin cable. It shines while electricity flows. Machines side by side need none |
 | Wireless Hub | $25,000 (blueprint) | Powers everything within 16 blocks, without cables. Hubs reach each other over 64 blocks |
 | Dimension Relay | $60,000 (blueprint) | All your relays are connected, at any distance and between dimensions |
 | Portable Wireless Link | $5,000, ready-made | Powers one machine of your choice within 16 blocks. Holds 10,000 E, also while you carry it |
@@ -186,6 +190,9 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 | Park Light | $800, ready-made | 2 E per second at night. 5 blocks high, for paths and gardens |
 | Electric Furnace | $8,000 | 20 E per item, five times as fast as a furnace, with the same experience. Collect it in its window |
 | Auto Miner | $40,000 | 20 E per second. Every 10 seconds it has a chance to find the ore you chose |
+| Laser Drill | $150,000 | 10 E per block. Digs a shaft of 3x3 to 31x31 blocks down to bedrock, into the chests beside it |
+| Builder Station | $100,000 | 5 E per block. Drones build whole houses from [blueprints](#builder-drones) |
+| Smart Storage | $50,000 | 5 E per second. Makes one sorted store of all chests that touch it or each other |
 | Auto Farm | $30,000 | 20 E per second. Sows, grows and harvests the 9x9 field around it |
 | Item Magnet | $30,000 | 3 E per second. Puts items within 8 blocks into the chests beside it |
 | Repair Station | $60,000 | 10 E per second. Repairs worn items in a chest beside it or on players nearby, but not super tools |
@@ -204,6 +211,14 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 | Electric Arrows | $400 for 16 | Stun what they hit for five seconds. For any bow or crossbow |
 
 Charge weapons in the window of a battery. Right-click to shoot.
+
+### Builder drones
+
+Place a Builder Station with chests beside it and right-click it to choose a building: a cottage, a villa, a castle or one of four others. A frame shows where it will stand, and you can move, turn and mirror it. The list shows the material it takes. Put it into the chests or buy what is missing with one click, and press **Start**: up to eight drones clear the place and build it, block by block.
+
+- **Copy your own buildings** with the Surveyor ($5,000): right-click two opposite corners, then sneak and right-click to give it a name.
+- **Files from the internet** work, too: .nbt, .schem and .litematic. A button in the list opens the folder for them.
+- If material or electricity runs out, the drones wait and go on later.
 
 ### Power suit
 
@@ -229,7 +244,8 @@ Both are ready to use and only sold on the electricity page. Right-click the gro
 ### Good to know
 
 - **Street lights** go on at night by themselves. They count as one machine: connect the bottom block with conduits, or put a hub near it. Breaking any part gives the whole light back.
-- **Names and switches.** Right-click a machine to give it a name or to switch it off. The window of a hub lists everything around it, so you can switch it all from one place.
+- **What it does.** Right-click a machine to see what it makes or uses, how many of the same kind are connected, and what they do together. If a power plant makes nothing, its window says why.
+- **Names and switches.** You can also give a machine a name there, or switch it off. The window of a hub lists everything around it, so you can switch it all from one place.
 - **Chests.** Furnaces, miners and farms put what they make into a chest next to them. A furnace takes its input from a chest on top.
 - **Breaking** a machine keeps its energy in the item. An explosion drops it with half.
 - **Fuel.** Generators, bioreactors and reactors also take their fuel from a chest next to them.
@@ -239,9 +255,23 @@ Both are ready to use and only sold on the electricity page. Right-click the gro
 
 A good start is one generator and a Grid Exporter, which pay for themselves in about 5 hours if you mine the coal. Four solar panels need about 9 hours, an Auto Miner about 16 and an Auto Farm about 20. A reactor costs the most and earns by far the most: it pays for itself in about 4 hours.
 
-## Furniture
+## Furniture and flags
 
-Made in a crafting table, in every wood of the game, with the look of its planks and logs. The recipe book shows how.
+![A kitchen](docs/kitchen.png)
+
+![Flags in the wind](docs/flags.png)
+
+The pink row of `/shop` is a furniture store.
+
+| | |
+| --- | --- |
+| Living room | Sofas in 16 colors join beside each other and around corners, and you can sit on them. Curtains open and close as a whole. The television has five channels |
+| Kitchen | The stove cooks twice as fast as a furnace, sinks fill buckets and bottles, and fridges and wall cabinets hold 54 stacks. The range hood has a light |
+| Bathroom | A bathtub that fills with water, a shower, a washbasin, a mirror with a light, and a toilet |
+| Paintings | 14 of them, from a small creeper to an alpine lake 4 blocks wide. Each is sold as what it is |
+| Flags | All 197 countries, $250 each. They wave in the wind, which slowly turns and gets strong in a storm. Right-click the pole to make it 3 to 18 blocks high |
+
+Tables and wardrobes are sold there, too, in every wood of the game with the look of its planks and logs. Everything but paintings and flags can also be made in a crafting table. The recipe book shows how.
 
 | | |
 | --- | --- |
@@ -251,6 +281,12 @@ Made in a crafting table, in every wood of the game, with the look of its planks
 | Wardrobe | As much room as a double chest in one block, behind a glass door that shows what is inside. Put them beside and on top of each other for one large wardrobe |
 
 Hoppers work with wardrobes, as with chests. Every block keeps its own things.
+
+## Homes and the way back
+
+- **`/sethome`** makes the place where you stand a home. The first costs $100, more of them $2,500, $7,500, $15,000 and so on, up to nine. What you paid for stays yours: a home you give up can be set somewhere else.
+- **`/home`** brings you there after you stood still for three seconds. To the first home it costs $10, to the others $25, and $1 more for every 20 blocks, up to $500.
+- **`/back`** brings you to where you died last, once. It costs 10% of what the shop would pay for the things you lost there, at least $100. They wait for you, even in lava.
 
 ## Extra inventory
 
@@ -329,6 +365,10 @@ Every Minecraft day brings three missions: an easy one, a hard one and a deadly 
 - You also get a warning five minutes before an installment you cannot pay.
 - Time only counts while the world is open, and a debt stops growing at $1,000,000.
 
+### Stock exchange
+
+`/stocks` sells shares of nine made-up companies. Prices change every 50 seconds, with charts of the last ten Minecraft days. News move single companies, all of them follow the market a little, and they pay dividends every five days. On average shares grow slowly, but a company can also go bankrupt. The bank keeps 1% of every trade.
+
 ## Compatibility
 
 - **Loader:** Fabric. Forge and NeoForge are not supported.
@@ -349,5 +389,7 @@ The finished file is `build/libs/better-minecraft-mod-<version>.jar`. See [CONTR
 ## License
 
 [MIT](LICENSE)
+
+The pictures of the flags are in the public domain and come from [Flagpedia](https://flagpedia.net).
 
 Not an official Minecraft product. Not approved by or associated with Mojang or Microsoft.

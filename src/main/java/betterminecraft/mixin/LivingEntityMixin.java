@@ -2,10 +2,13 @@ package betterminecraft.mixin;
 
 import betterminecraft.jobs.Missions;
 import betterminecraft.power.Suit;
+import betterminecraft.travel.Travel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -18,6 +21,11 @@ abstract class LivingEntityMixin {
     @Inject(method = "die", at = @At("HEAD"))
     private void betterMinecraftMod$died(DamageSource source, CallbackInfo ci) {
         Missions.died((LivingEntity) (Object) this);
+    }
+
+    @Inject(method = "createItemStackToDrop", at = @At("RETURN"))
+    private void betterMinecraftMod$dropped(ItemStack stack, boolean everywhere, boolean named, CallbackInfoReturnable<ItemEntity> cir) {
+        Travel.dropped((LivingEntity) (Object) this, cir.getReturnValue());
     }
 
     @Inject(method = "getDamageAfterArmorAbsorb", at = @At("RETURN"), cancellable = true)

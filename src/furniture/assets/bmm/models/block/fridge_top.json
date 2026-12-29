@@ -1,0 +1,77 @@
+{
+ "textures": {
+  "steel": "bmm:block/stainless_steel",
+  "white": "bmm:block/ceramic",
+  "particle": "bmm:block/stainless_steel"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    15,
+    2
+   ],
+   "to": [
+    16,
+    16,
+    15
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel",
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ]
+    },
+    "south": {
+     "texture": "#steel",
+     "uv": [
+      0,
+      0,
+      16,
+      1
+     ]
+    },
+    "east": {
+     "texture": "#steel",
+     "uv": [
+      1,
+      0,
+      14,
+      1
+     ]
+    },
+    "west": {
+     "texture": "#steel",
+     "uv": [
+      2,
+      0,
+      15,
+      1
+     ]
+    },
+    "up": {
+     "texture": "#steel",
+     "uv": [
+      0,
+      2,
+      16,
+      15
+     ]
+    },
+    "down": {
+     "texture": "#white",
+     "uv": [
+      0,
+      1,
+      16,
+      14
+     ]
+    }
+   }
+  }
+ ]
+}

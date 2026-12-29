@@ -1,0 +1,380 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north",
+    "left": "false",
+    "right": "false",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_single"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "left": "false",
+    "right": "true",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "left": "true",
+    "right": "false",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "left": "true",
+    "right": "true",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_middle"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "left": "false",
+    "right": "false",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_single_full"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "left": "false",
+    "right": "true",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_left_full"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "left": "true",
+    "right": "false",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_right_full"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "left": "true",
+    "right": "true",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_middle_full"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "left": "false",
+    "right": "false",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_single",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "left": "false",
+    "right": "true",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "left": "true",
+    "right": "false",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "left": "true",
+    "right": "true",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_middle",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "left": "false",
+    "right": "false",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_single_full",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "left": "false",
+    "right": "true",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_left_full",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "left": "true",
+    "right": "false",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_right_full",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "left": "true",
+    "right": "true",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_middle_full",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "left": "false",
+    "right": "false",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_single",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "left": "false",
+    "right": "true",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "left": "true",
+    "right": "false",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "left": "true",
+    "right": "true",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_middle",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "left": "false",
+    "right": "false",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_single_full",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "left": "false",
+    "right": "true",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_left_full",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "left": "true",
+    "right": "false",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_right_full",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "left": "true",
+    "right": "true",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_middle_full",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "left": "false",
+    "right": "false",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_single",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "left": "false",
+    "right": "true",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "left": "true",
+    "right": "false",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "left": "true",
+    "right": "true",
+    "filled": "false"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_middle",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "left": "false",
+    "right": "false",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_single_full",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "left": "false",
+    "right": "true",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_left_full",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "left": "true",
+    "right": "false",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_right_full",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "left": "true",
+    "right": "true",
+    "filled": "true"
+   },
+   "apply": {
+    "model": "bmm:block/bathtub_middle_full",
+    "y": 270
+   }
+  }
+ ]
+}

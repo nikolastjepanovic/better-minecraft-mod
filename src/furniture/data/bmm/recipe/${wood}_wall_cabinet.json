@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_wall_cabinet",
+ "key": {
+  "P": "minecraft:${wood}_planks",
+  "I": "minecraft:iron_nugget",
+  "C": "minecraft:chest"
+ },
+ "pattern": [
+  "PPP",
+  "ICI",
+  "PPP"
+ ],
+ "result": {
+  "id": "bmm:${wood}_wall_cabinet",
+  "count": 2
+ }
+}

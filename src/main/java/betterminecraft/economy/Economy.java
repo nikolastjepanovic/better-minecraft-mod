@@ -33,6 +33,7 @@ public final class Economy {
 
     // tools/generate_prices.py checks for profit loops with these two values. Change them together.
     static final double SELL_RATIO = 0.35;
+    public static final double SOLD_SHARE = SELL_RATIO;
     static final double DEMAND_BONUS = 1.5;
 
     /** What a new customer can borrow. Loans that are repaid on time raise it, up to {@link #HIGHEST_LIMIT}. */

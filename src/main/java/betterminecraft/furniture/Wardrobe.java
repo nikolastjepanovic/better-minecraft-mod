@@ -33,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * Has as much room as a double chest behind a glass door, through which its contents can be seen.
  * Wardrobes on top of and beside each other become one large piece, but every block keeps its own things.
  */
-public final class Wardrobe extends BaseEntityBlock {
+public class Wardrobe extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
     private static final BooleanProperty UP = BlockStateProperties.UP;
@@ -51,7 +51,7 @@ public final class Wardrobe extends BaseEntityBlock {
     Wardrobe(Properties properties) {
         super(properties);
         registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH).setValue(OPEN, false)
-            .setValue(UP, false).setValue(DOWN, false).setValue(LEFT, false).setValue(RIGHT, false));
+            .trySetValue(UP, false).trySetValue(DOWN, false).trySetValue(LEFT, false).trySetValue(RIGHT, false));
     }
 
     @Override
@@ -66,7 +66,7 @@ public final class Wardrobe extends BaseEntityBlock {
 
     private BlockState joined(BlockState state, Direction side, BlockState neighbor) {
         BooleanProperty property = property(state.getValue(FACING), side);
-        return property == null ? state
+        return property == null || !state.hasProperty(property) ? state
             : state.setValue(property, neighbor.getBlock() == this && neighbor.getValue(FACING) == state.getValue(FACING));
     }
 
@@ -98,7 +98,43 @@ public final class Wardrobe extends BaseEntityBlock {
     @Override
     protected BlockState mirror(BlockState state, Mirror mirror) {
         BlockState turned = rotate(state, mirror.getRotation(state.getValue(FACING)));
-        return mirror == Mirror.NONE ? turned : turned.setValue(LEFT, state.getValue(RIGHT)).setValue(RIGHT, state.getValue(LEFT));
+        return mirror == Mirror.NONE || !state.hasProperty(LEFT) ? turned : turned.setValue(LEFT, state.getValue(RIGHT)).setValue(RIGHT, state.getValue(LEFT));
+    }
+
+    /** Two on top of each other are one tall fridge. The things inside are only seen while it is open. */
+    static final class Fridge extends Wardrobe {
+        Fridge(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, OPEN, UP, DOWN);
+        }
+    }
+
+    /** Hangs on the wall, half as deep. */
+    static final class Cabinet extends Wardrobe {
+        private static final Map<Direction, VoxelShape> HALF = Fixture.shapes(0, 0, 7.6, 16, 16, 16);
+
+        Cabinet(Properties properties) {
+            super(properties);
+        }
+
+        @Override
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FACING, OPEN);
+        }
+
+        @Override
+        protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return HALF.get(state.getValue(FACING));
+        }
+    }
+
+    /** Whether one sees what is inside. */
+    public static boolean showsContents(BlockState state) {
+        return !(state.getBlock() instanceof Cabinet) && (state.getValue(OPEN) || !(state.getBlock() instanceof Fridge));
     }
 
     // --- contents

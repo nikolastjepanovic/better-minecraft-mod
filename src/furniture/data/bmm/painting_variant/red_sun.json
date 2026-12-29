@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:red_sun",
+ "width": 1,
+ "height": 2,
+ "title": {
+  "text": "Red Sun",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

@@ -93,6 +93,18 @@ public final class Compat {
         return stack;
     }
 
+    /** The lines under the name of an item. */
+    public static List<Component> lore(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+    }
+
+    /** An item that looks like one of our models. Only for display. */
+    public static ItemStack model(Item any, String name) {
+        ItemStack stack = new ItemStack(any);
+        stack.set(DataComponents.ITEM_MODEL, modId(name));
+        return stack;
+    }
+
     /**
      * Names of everything that makes this stack different from a freshly crafted one, without namespaces.
      */
@@ -112,6 +124,12 @@ public final class Compat {
     public static String mark(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
         return data == null ? "" : data.copyTag().getStringOr(MARK, "");
+    }
+
+    /** The same thing with the shine of enchantments, to show that it is chosen. */
+    public static ItemStack glowing(ItemStack stack) {
+        stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        return stack;
     }
 
     public static void markSuperTool(ItemStack stack, String mark, String texture, int durability) {
@@ -337,6 +355,12 @@ public final class Compat {
         victim.getLootTable().ifPresent(table -> victim.dropFromLootTable(level, source, true, table));
     }
 
+    /** For ten seconds nothing hurts, not even lava. */
+    public static void protect(LivingEntity target) {
+        target.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 4));
+        target.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 200, 0));
+    }
+
     /** Brings somebody down safely. */
     public static void glide(LivingEntity target) {
         target.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 400, 0));
@@ -353,6 +377,11 @@ public final class Compat {
         }
         Entity entity = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id)).create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
         return entity instanceof net.minecraft.world.entity.Mob ? (net.minecraft.world.entity.Mob) entity : null;
+    }
+
+    /** Makes an entity that is not in the world yet. */
+    public static Entity create(ServerLevel level, String id) {
+        return BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace(id)).create(level, net.minecraft.world.entity.EntitySpawnReason.EVENT);
     }
 
     /** Sets one of the attributes of a creature, such as its health. Nothing happens if it does not have that one. */

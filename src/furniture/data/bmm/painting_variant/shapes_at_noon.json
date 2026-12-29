@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:shapes_at_noon",
+ "width": 1,
+ "height": 1,
+ "title": {
+  "text": "Shapes at Noon",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

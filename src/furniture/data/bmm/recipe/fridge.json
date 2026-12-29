@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_fridge",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "C": "minecraft:chest"
+ },
+ "pattern": [
+  "III",
+  "ICI",
+  "III"
+ ],
+ "result": {
+  "id": "bmm:fridge",
+  "count": 2
+ }
+}

@@ -15,6 +15,10 @@ Please keep everything that may change with the next Minecraft version in `Compa
 | `src/main/java/betterminecraft/Compat.java` | Everything that is likely to change with the next Minecraft version |
 | `src/main/java/betterminecraft/tools` | Super tools and enchantments |
 | `src/main/java/betterminecraft/power` | Electricity. Prices and strength of all machines are in `Machine.java`. |
+| `src/main/java/betterminecraft/blueprint` | Buildings: the designs, the files they are read from, and their material |
+| `src/main/java/betterminecraft/furniture`, `flag` | Furniture, paintings and flags |
+| `src/main/resources/betterminecraft/handbook.txt` | The text and drawings of the Handbook. A test fails if a machine is not in it |
+| `src/furniture` | Models, names and recipes of furniture. `${wood}`, `${color}` and `${flag}` in a file name stand for all of them |
 | `src/pack` | Textures and names, as a resource pack that the mod loads by itself |
 | `src/playtest` | A test that plays the real game |
 | `tools` | Price generator and version test |
@@ -25,7 +29,7 @@ Please keep everything that may change with the next Minecraft version in `Compa
 | --- | --- |
 | `./gradlew build` | Compiles the mod and runs the unit tests |
 | `./gradlew playTest` | Opens the game, creates a world, trades, builds machines and tries to cheat. The window stays hidden and leaves your mouse alone. |
-| `PLAYTEST_PART=newest ./gradlew playTest` | Only one part of it: `trade`, `power`, `newest`, `jobs`, `home`, `slots` or `vehicles` |
+| `PLAYTEST_PART=newest ./gradlew playTest` | Only one part of it: `trade`, `power`, `newest`, `jobs`, `home`, `slots`, `buttons`, `travel`, `vehicles`, `workers` or `house` |
 | `python tools/test_versions.py <folder>` | Loads the finished jar in 26.4.1 and every newer release and checks every Minecraft method it uses. Downloads the games into the folder. |
 
 ## Changing prices

@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_kitchen_sink",
+ "key": {
+  "D": "minecraft:smooth_stone_slab",
+  "B": "minecraft:bucket",
+  "I": "minecraft:iron_nugget",
+  "P": "minecraft:${wood}_planks"
+ },
+ "pattern": [
+  "DBD",
+  "PIP",
+  "PPP"
+ ],
+ "result": {
+  "id": "bmm:${wood}_kitchen_sink"
+ }
+}

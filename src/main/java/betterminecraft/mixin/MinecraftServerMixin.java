@@ -16,6 +16,12 @@ abstract class MinecraftServerMixin {
         BetterMinecraftMod.save((MinecraftServer) (Object) this);
     }
 
+    /** Before the world is saved the last time. */
+    @Inject(method = "stopServer", at = @At("HEAD"))
+    private void betterMinecraftMod$stop(CallbackInfo ci) {
+        BetterMinecraftMod.stop((MinecraftServer) (Object) this);
+    }
+
     @Inject(method = "tickServer", at = @At("TAIL"))
     private void betterMinecraftMod$tick(CallbackInfo ci) {
         BetterMinecraftMod.tick((MinecraftServer) (Object) this);

@@ -1,0 +1,555 @@
+# Electricity
+## The basics
+Energy is measured in E. A power plant makes some E every second, and machines use some.
+
+You need three things: something that makes electricity, something that uses it, and a connection between them. A battery is not needed, but it saves what is left over.
+## Your first network
+1. Buy the Fuel Generator, for $2,500 the cheapest power plant.
+
+2. Place it, and a machine right next to it. Blocks that touch are connected.
+
+|.GM.
+{G} Generator {M} Machine
+
+3. Right-click the generator and click coal in your inventory. Done!
+## Connections
+Three ways lead from one machine to another:
+
+- They touch, on any side, also above and below.
+- Power Conduits in between, as many as you like.
+- A Wireless Hub within 16 blocks of both.
+
+|.G=====M.
+{G} Power plant {=} Conduits
+{M} Machine
+
+Diagonal does not count:
+|.G...
+|..M..   
+## Blueprints
+Most machines are not sold ready to use. First you buy the blueprint, once and for ever. Then every machine is built from materials you carry: click it again on its page.
+
+The number in front of each material shows how many you have.
+## The window
+Right-click a machine to open its window. It shows what this one does, how many of the same kind are connected, and what they do together. It also says why a power plant makes nothing.
+
+A Control Screen shows the whole network. If "used" is more than "produced", your batteries are getting empty.
+
+Conduits shine while electricity flows through them.
+## While you are away
+Power plants, batteries and everything in their network go on while you are far away, even in another dimension.
+
+They stop only when you close the world.
+## Moving machines
+Break a machine with a pickaxe to pick it up. It keeps its energy.
+
+An explosion drops it with half of that.
+
+# Power plants
+## Which one first?
+E per second, and price:
+
+Generator 10, $2,500
+Solar 10, $12,000
+Wind up to 12, $15,000
+Water up to 16, $15,000
+Bioreactor 30, $20,000
+Geothermal 27, $40,000
+Reactor 1,000, $400,000
+
+Water runs day and night and costs nothing. It is the best start after the generator.
+## Fuel Generator = generator
+Burns coal for 10 E per second.
+
+- Coal: 100 E
+- Charcoal: 50 E
+- Coal block: 900 E
+
+Place it anywhere. Right-click it and click coal in your inventory, or put a chest of coal beside it: it takes what it needs.
+
+|.CG=.
+{C} Chest with coal
+
+It burns nothing while nobody needs the energy.
+## Solar Panel = solar_panel
+10 E per second in daylight, 5 in rain, 0 at night.
+
+Place it under the open sky: no block may be above it, not even glass or leaves high up.
+
+Add a battery, so that there is light at night.
+
+Seen from the side:
+|.......
+|.######.
+|.=....B.
+|gggggggg
+{#} Panels in a row are connected {B} Battery {=} Conduit
+## Wind Turbine = wind_turbine
+2 to 12 E per second, day and night.
+
+It needs three things:
+
+- Open sky above it
+- Air on at least 2 of its 4 sides
+- Height. At sea level it makes only 2 E. Every 8 blocks higher add 1 E.
+
+Height 64: 2 E
+Height 96: 6 E
+Height 128: 10 E
+Height 144: 12 E
+
+In a thunderstorm it makes half as much again, but never more than 12.
+
+Put it on a tower or a mountain, with conduits down to your house:
+|...W...
+|...=...
+|...=...
+|...=..B
+|gggg===
+{W} Turbine {=} Conduits {B} Battery
+
+Leave one block of air between two turbines.
+## Water Turbine = water_turbine
+4 E per second for every side that touches flowing water. With 4 sides you get the most: 16 E.
+
+FLOWING is what matters. Still water, such as a lake or the block into which you emptied the bucket, does not turn it.
+
+The easiest way, with one bucket:
+
+1. Place the turbine on flat, solid ground with 3 free blocks on all sides.
+
+2. Empty a water bucket 2 blocks away from it, so that one block is free in between.
+
+3. The water flows around it and touches all 4 sides.
+
+From above:
+|~~~~~~~
+|~~~~~~~
+|~~~T~S~
+|~~~~~~~
+|~~~~~~~
+{T} Turbine {S} Your bucket {~} Water that flows there by itself
+
+Take the energy out from below, where no water is. From the side:
+|~~~T~S~
+|ggg=ggg
+|ggg====
+|ggggggg
+{=} Conduits under the ground
+
+One waterfall is enough for one side of many turbines: put them on top of each other beside it.
+|.TS.
+|.T~.
+|.T~.
+|.T~.
+|gggg
+{S} Bucket on top {~} Waterfall
+
+If it makes 0 E: is the water next to it still? Then move the bucket one block away.
+## Bioreactor = bioreactor
+30 E per second from wheat, seeds, carrots, potatoes, beetroot, apples, melons, pumpkins, sugar cane, cactus, bamboo, kelp, all leaves, rotten flesh and spider eyes.
+
+Place it anywhere and put a chest beside it. It takes plants from there by itself.
+
+An Auto Farm fills the same chest, so both together never stop:
+|.FCR=.
+{F} Auto Farm {C} Chest {R} Bioreactor {=} Conduit
+## Geothermal Plant = geothermal_plant
+3 E per second for every LAVA SOURCE in the 3x3 blocks right below it, up to 27 E. Day and night, and the lava is never used up.
+
+1. Dig a hole of 3x3 blocks, one deep.
+2. Fill it with 9 buckets of lava.
+3. Place the plant above the middle.
+
+From above, the layer below it:
+|.....
+|.LLL.
+|.LLL.
+|.LLL.
+|.....
+From the side:
+|..P==
+|gLLLg
+|ggggg
+{P} Plant {L} Lava {=} Conduit
+
+Lava lakes in the Nether are perfect. Bring the energy home with a Dimension Relay.
+## Lightning Collector = lightning_collector
+In a thunderstorm, lightning strikes it about every 30 seconds. Each strike gives 100,000 E.
+
+It needs open sky above it, and batteries with room. It holds two strikes and gives off up to 2,000 E per second.
+
+|...K...
+|...=...
+|...==BB
+|ggggggg
+{K} Collector {B} Large batteries
+
+Do not stand beside it in a storm, and keep it away from wood.
+## Nuclear Reactor = nuclear_reactor
+1,000 E per second, as much as 100 solar panels. One Uranium Rod ($3,500) lasts for half an hour of full power.
+
+IT NEEDS WATER. At least 3 of its 6 sides have to touch water, still or flowing. Otherwise it heats up by 2% every second and EXPLODES at 100%.
+
+A safe way, from above:
+|ggggggg
+|ggg#ggg
+|gg#S#gg
+|g#SRS#g
+|gg#S#gg
+|ggg#ggg
+{R} Reactor {S} Water {#} Solid blocks
+
+1. Dig the reactor in, one block deep.
+2. Put water on all 4 sides.
+3. Lead a conduit away from the top.
+4. Only now add the Uranium Rods, in its window or from a chest that touches it.
+
+You are warned while it heats up. Then add water or switch it off: it cools down by 5% every second.
+
+Rods are only used up while something takes the energy.
+
+# Cables, batteries
+## Power Conduit = conduit
+A thin cable for $25. It connects with everything electric that it touches, on all six sides, and by itself bends around corners.
+
+It loses nothing on the way, however long it is. Under water it works, too.
+## Batteries = small_battery medium_battery large_battery
+They fill up when there is more electricity than you use, and give it back when there is less.
+
+Small: 10,000 E
+Medium: 100,000 E
+Large: 1,000,000 E
+
+Put one anywhere in the network. Several count as one large battery.
+
+For the night, a house with 10 lamps and 5 street lights needs about 15,000 E.
+## Power Vault = power_vault
+The largest battery: 21,600,000 E in one block, as much as 40 double chests of portable batteries.
+
+It is meant for a reactor, which fills it in 6 hours.
+## Portable Battery
+Carries 10,000 E in your inventory. Open the window of any battery, click it to fill it, or let it be emptied there.
+
+Your power suit, drone, helicopter and boat take energy from it.
+## Battery Station = battery_station
+Charges everything in the chests that touch it: portable batteries, weapons, suits and drones. It also charges helicopters and boats within 6 blocks. 2,000 E per second.
+
+|.CX=G
+{C} Chest {X} Station {=} Conduit {G} Power plant or battery
+
+1. Connect it with your network.
+2. Put a chest beside it.
+3. Put empty batteries into the chest.
+
+In its window you can turn it around: then it empties batteries into the network.
+## Wireless Hub = wireless_hub
+Connects everything electric within 16 blocks around it, without a single cable.
+
+|.....M...
+|.G.......
+|....H....
+|.......M.
+|..M......
+{H} Hub {G} Power plant {M} Machines
+
+Place it in the middle of your house. Its window lists all machines around it, and lets you switch them.
+
+Two hubs find each other over 64 blocks. So a row of hubs brings electricity as far as you like.
+## Dimension Relay = dimension_relay
+All your relays are one network, at any distance and between dimensions.
+
+1. Place one that touches your power plant or its cables.
+2. Place another one that touches a machine or a hub at home.
+
+|.P=Y....Y=H
+{P} Plant in the Nether {Y} Relays {H} Hub at home
+## Wireless Link = wireless_link
+Powers one machine of your choice within 16 blocks, and holds 10,000 E.
+
+1. Place it next to a power source until it is full.
+2. Pick it up and place it near the machine.
+3. Right-click it and choose the machine.
+## Grid Exporter = grid_exporter
+Sells electricity for money. The price is always the same.
+
+Connect it with your network. It sells what does not fit into your batteries. In its window you can let it sell everything.
+
+Without a battery in the network it sells all that is left over.
+## Control Screen = control_screen
+Shows everything in its network with its state, in other dimensions, too. Click a machine to switch it on or off.
+
+It only has to touch the network or be near a hub.
+
+# Machines
+## Electric Furnace = electric_furnace
+Smelts one item in 2 seconds, five times as fast as a furnace, for 20 E.
+
+Click items in your inventory to put them in. Or let chests do the work:
+
+|..C..
+|..E..
+|..D..
+{C} Chest on top: goes in
+{E} Furnace {D} Chest beside or below: comes out
+
+The experience waits in its window until you collect it.
+## Auto Miner = auto_miner
+Finds the ore you choose in its window, without digging a hole. It uses 20 E per second and has a chance every 10 seconds.
+
+Place it anywhere, with a chest beside it for the ore. The more an ore is worth, the less of it you get.
+## Laser Drill = laser_drill
+Digs a square shaft right below itself, all the way down to bedrock, and stops there.
+
+1. Place it where the middle of the shaft should be.
+2. Put chests beside it. All chests that touch each other count as one, so make a long row.
+3. Connect it with electricity: 10 E for each block.
+4. Right-click it, choose size and speed, and press Start.
+
+|.CCCV==B
+|ggg:::gg
+|ggg:::gg
+|ggg:::gg
+|bbbbbbbb
+{V} Drill {C} Chests {:} Shaft {=} Conduit {B} Battery {b} Bedrock
+
+The window says how many chests and how much energy the shaft needs. A shaft of 3x3 from height 64 fits into one double chest.
+
+It walls off water and lava, and takes neither chests nor machines. If a chest is full or the energy is gone, it waits and then goes on.
+
+"Keeps only what is worth something" throws away stone and dirt.
+
+Do not stand below it!
+## Auto Farm = auto_farm
+Sows, grows and harvests wheat, carrots, potatoes and beetroot in the 9x9 blocks around it. 20 E per second.
+
+1. Place it in the middle, on the ground.
+2. Till the ground around it with a hoe. Keep water near, or the soil dries out.
+3. Put a chest beside it.
+4. Right-click it and click seeds in your inventory.
+
+From above:
+|fffffffff
+|fffffffff
+|fffffffff
+|fffffffff
+|ffSCAffff
+|fffffffff
+|fffffffff
+|fffffffff
+|fffffffff
+{A} Auto Farm {C} Chest {S} Water {f} Farmland
+
+It sows again by itself.
+## Item Magnet = item_magnet
+Pulls items lying within 8 blocks into the chests beside it. 3 E per second.
+
+It needs a chest that touches it. Good for mob farms and tree farms.
+## Smart Storage = smart_storage
+Makes one large, sorted store of all your chests, barrels and wardrobes. 5 E per second.
+
+1. Put your chests side by side or on top of each other, so that they touch.
+2. Place the Smart Storage so that it touches one of them.
+3. Connect it with electricity.
+
+|...I....
+|...O=...
+|CCCCCCCC
+|CCCCCCCC
+{O} Smart Storage {I} Chest on top: put things in here {C} Store
+
+Everything you put into the chest on top is sorted into the others. Equal things come together, in the order of the shop.
+
+Right-click it to see all that you have in one window. Search, take things out, or store your whole inventory with one click.
+
+Up to 512 chests. If a chest should not belong to it, leave a gap.
+## Builder Station = builder_station
+Drones build a whole house or castle for you, block by block.
+
+1. Place it, with chests that touch it, for the material. All chests that touch each other count.
+
+2. Connect it: 5 E for each block.
+
+3. Right-click it and choose a building. There are seven designs, from a cottage to a castle.
+
+4. A blue frame shows where it will stand. Under "Place" you can move, turn and mirror it.
+
+5. The list shows what is needed. Put it into the chests, or buy what is missing with one click.
+
+6. Press Start. One to eight drones fly out.
+
+|.........#..
+|........###.
+|..CCZ=B.###.
+|gggggggggggg
+{Z} Builder Station {C} Chests {B} Battery {#} Building
+
+If something is missing, they wait and build what they can.
+
+A castle needs more than one double chest. Put more chests next to each other, or fill them again while the drones work.
+
+"Clearing" takes away hills and trees that are in the way. Chests and machines stay.
+## Copying buildings
+Copy a building with the Surveyor ($5,000):
+
+1. Right-click one corner of it.
+2. Right-click the opposite corner, above. A frame shows what is copied.
+3. Sneak and right-click, and give it a name.
+
+It now stands in the list of every Builder Station.
+
+You can also use files from the internet: .nbt, .schem and .litematic. The list has a button that opens the folder for them.
+## Repair Station = repair_station
+Repairs worn tools and armor in a chest beside it, and on players within 4 blocks. 10 E per second for 2 durability.
+
+Super tools have their own command: /repair.
+## Elevator = elevator
+Place one on every floor, exactly above each other.
+
+|..e..
+|.....
+|.....
+|..e..
+|.....
+|.....
+|..e..
+{e} Elevators
+
+Stand on it. Jump to go up, sneak to go down. 10 E per ride.
+
+Each one needs electricity, for example from a hub. It keeps enough for 100 rides.
+## Teleporter = teleporter
+Takes you anywhere in this dimension, for 1 E per block. It holds 500,000 E.
+
+1. Connect it and let it fill up.
+2. Stand next to it and type
+/teleporter <x> <z>
+3. You get a remote. Right-click it to come back, once.
+
+# Lights, defense
+## Lamps and lights = lamp street_light double_street_light park_light
+Electric Lamp: 1 E per second while it is on. Switch it in its window.
+
+Street Light: 8 blocks high, 3 E.
+Double Street Light: 6 E.
+Park Light: 5 blocks high, 2 E.
+
+They shine at night by themselves. Lead a conduit to the bottom block, or put a hub within 16 blocks.
+
+|.:::..:::
+|.:..:.:.
+|.:....:..
+|.:....:..
+|ggggggggg
+|g======gg
+{:} Lights {=} Conduit under the street
+## Electric Fence = electric_fence
+Hurts everything that touches it, you included. 1 E per second.
+
+Fences next to each other share the electricity, so one connection is enough for all of them.
+## Defense Turret = defense_turret
+Shoots monsters within 12 blocks. 100 E per shot, and 1 E per second on watch.
+
+It has to SEE them, so place it high and free, not behind a wall. It spares animals, villagers and everything with a name.
+## Energy Shield = shield
+Keeps monsters 24 blocks away on all sides, and creepers near it do not explode. 50 E per second.
+
+Place it in the middle of what you want to protect.
+## Radar = radar
+Warns you of monsters within 48 blocks and makes them glow through walls. 5 E per second.
+## Weapons
+Raygun: 12 damage at up to 40 blocks, 200 E per shot.
+
+Stunner: freezes its target for 5 seconds, 100 E per shot.
+
+Charge both in the window of a battery or in a Battery Station. Electric Arrows stun, too, with any bow.
+
+# Flying and driving
+## Power Suit
+Wear all four parts to fly: press jump twice. You also run faster, jump higher and fall without harm.
+
+The chestplate holds 100,000 E, enough for 40 minutes of flying. Charge it in the window of a battery.
+
+Right-click with an empty hand to shoot out of your palm.
+## Helicopter
+For two, 55 minutes with a full battery.
+
+Right-click the ground to place it and right-click it to get in.
+
+Space: up
+Shift: down
+W and S: forward, back
+A and D: turn
+Sprint key: faster
+
+You get out once it stands on the ground. Hit it a few times to pick it up.
+## Boat
+Twice as fast as other boats. 66 minutes with a full battery, and slow without.
+## Charging them
+Carry portable batteries: they are used by themselves. Or park within 6 blocks of a Battery Station.
+## Drone
+Right-click to fly as the drone, while your body stays behind. Another right-click brings you back.
+
+Leave your body in a safe place: the first hit ends the flight.
+
+# Your home
+## Furniture
+The shop has a furniture store: click a room in the pink row.
+
+Living room: sofas join beside each other and around corners. Sit down with a right-click. A curtain opens and closes as a whole.
+
+Television: 3 blocks wide, on a wall or on furniture. Right-click for the next channel, sneak to switch it off.
+
+Kitchen: the stove cooks twice as fast as a furnace. Counters, sink, fridge and wall cabinets stand in one row, with the range hood above the stove:
+
+|.wwHww.
+|.......
+|.FKSKE.
+|ggggggg
+{w} Wall Cabinet {H} Range Hood {F} Fridge {K} Counter {S} Sink {E} Stove
+
+Bathroom: put two bathtubs side by side for a long one. Sneak and right-click for the water. Sinks fill buckets and bottles for ever.
+## Paintings
+Each of the 14 paintings is sold as what it is. You need a wall as large as the painting: its size stands in the shop. Take it down and you get the same one back.
+## Flags
+The flags of all countries of the world, for $250 each.
+
+Place one on solid ground. Right-click the pole to make it higher: 3, 5, 8, 12 or 18 blocks. The flag grows with it.
+
+It waves in the wind, which turns slowly and gets strong in rain and storm.
+
+# Getting around
+## Homes
+/sethome <name>
+makes the place where you stand a home.
+
+/home <name>
+brings you there. Stand still for 3 seconds.
+
+/homes
+shows all of them.
+
+The first home costs $100. More of them cost $2,500, $7,500, $15,000 and so on, up to nine.
+
+A trip costs a few dollars, and more if it is far.
+## After you died
+/back
+brings you to the place of your last death. It costs 10% of what the things you lost there are worth, at least $100.
+
+What you lost waits there for you, even in lava.
+
+# Money
+## Buying and selling
+/shop opens the shop, and
+/shop oak stairs
+searches in it. /sell sells many things at once.
+
+Selling pays 35% of the price. Goods in demand pay 50% more, and they change every day.
+## Jobs
+/jobs shows six careers that pay you for what you do anyway, and three missions a day with a large reward.
+## Stock Exchange
+/stocks shows nine companies. Prices change every 50 seconds, also at night. The bank keeps 1% of every trade.
+
+Companies pay dividends every 5 days. News can move a price a lot, and a company can go bankrupt. Do not put all your money into one.
+## Loans
+/loan lends you money and shows what you pay back. Paying back early is cheaper.

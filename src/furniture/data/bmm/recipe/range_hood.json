@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_range_hood",
+ "key": {
+  "I": "minecraft:iron_ingot",
+  "R": "minecraft:redstone_lamp"
+ },
+ "pattern": [
+  " I ",
+  "III",
+  "IRI"
+ ],
+ "result": {
+  "id": "bmm:range_hood"
+ }
+}

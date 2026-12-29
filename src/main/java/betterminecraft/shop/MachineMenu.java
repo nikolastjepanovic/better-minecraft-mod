@@ -141,6 +141,18 @@ final class MachineMenu extends ButtonMenu {
         }
     }
 
+    /** Where the display starts, or 0 if this window needs all of its rows. */
+    private int freeRow() {
+        return listsMachines() || machine == Machine.TELEPORTER || machine == Machine.MINER || machine == Machine.FURNACE || machine == Machine.FARM
+            || machine == Machine.RADAR ? 0 : machine.isBattery() || machine == Machine.SELLER || machine == Machine.CHARGER ? 3 : 1;
+    }
+
+    @Override
+    protected boolean isCovered(int slot) {
+        int row = freeRow();
+        return row > 0 ? slot >= row * 9 && slot < 45 : slot < 9 && slot != INFO;
+    }
+
     private boolean listsMachines() {
         return machine == Machine.HUB || machine == Machine.LINK || machine == Machine.SCREEN;
     }
@@ -204,7 +216,7 @@ final class MachineMenu extends ButtonMenu {
 
     @Override
     protected void draw() {
-        slots.setItem(INFO, Compat.icon(PowerItems.create(machine, 0), null, info()));
+        slots.setItem(INFO, Readout.mark(Compat.icon(PowerItems.create(machine, 0), null, info()), device, freeRow()));
         slots.setItem(STATUS, button(Items.GOLD_INGOT, balance(), status));
         if (machine.isBattery()) {
             slots.setItem(FILL, Compat.icon(PowerItems.createPortable(0), Compat.text("Charge your items", ChatFormatting.AQUA),
@@ -256,9 +268,6 @@ final class MachineMenu extends ButtonMenu {
         for (String line : machine.description) {
             lines.add(gray(line));
         }
-        if (machine.capacity > 0) {
-            lines.add(Compat.text("Stored: " + PowerItems.format(device.energy) + " of " + PowerItems.format(machine.capacity), ChatFormatting.GREEN));
-        }
         if (machine.burnsFuel() || machine == Machine.LIGHTNING) {
             lines.add(Compat.text("Fuel for " + PowerItems.format(device.fuel), ChatFormatting.GREEN));
         }
@@ -269,14 +278,14 @@ final class MachineMenu extends ButtonMenu {
             Economy.Quote quote = economy.quote(Compat.now(server));
             lines.add(Compat.text("Price: " + Money.format(quote.add(PowerGrid.ENERGY, 1000, 1)) + " for 1,000 E", ChatFormatting.GOLD));
         }
+        lines.addAll(Readout.lore(device));
         Device.Network network = device.network;
-        if (network != null) {
-            lines.add(gray("Network of " + network.devices + " blocks"));
+        if (network != null && machine == Machine.SCREEN) { // the only one that is about everything
             lines.add(gray("Produced: " + PowerItems.format(network.produced) + " per second"));
             lines.add(gray("Used: " + PowerItems.format(network.used) + " per second"));
             lines.add(gray("Batteries: " + PowerItems.format(network.stored) + " of " + PowerItems.format(network.capacity)));
             long gain = network.produced - network.used;
-            if (machine == Machine.SCREEN && gain != 0 && (gain < 0 ? network.stored > 0 : network.stored < network.capacity)) {
+            if (gain != 0 && (gain < 0 ? network.stored > 0 : network.stored < network.capacity)) {
                 long seconds = gain < 0 ? network.stored / -gain : (network.capacity - network.stored) / gain;
                 lines.add(Compat.text((gain < 0 ? "Empty in " : "Full in ") + (seconds < 3600 ? seconds / 60 + 1 + " minutes" : seconds / 3600 + " hours"),
                     gain < 0 ? ChatFormatting.RED : ChatFormatting.GREEN));

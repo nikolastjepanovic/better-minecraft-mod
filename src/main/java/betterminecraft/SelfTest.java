@@ -99,6 +99,46 @@ public final class SelfTest implements PreLaunchEntrypoint {
         }
     }
 
+    /** Sofas, kitchens, flags and paintings: everything is registered, and has its files and pictures. */
+    private static void requireHome() throws Exception {
+        try (PackResources pack = ModResources.openFurniture()) {
+            for (String id : Furniture.home().keySet()) {
+                if (!BuiltInRegistries.ITEM.containsKey(Compat.modId(id))) {
+                    throw new IllegalStateException(id + " is not registered");
+                }
+                requireJson(pack, PackType.CLIENT_RESOURCES, "blockstates/" + id + ".json");
+                requireJson(pack, PackType.CLIENT_RESOURCES, "items/" + id + ".json");
+                requireJson(pack, PackType.SERVER_DATA, "loot_table/blocks/" + id + ".json");
+            }
+            for (betterminecraft.furniture.Art art : betterminecraft.furniture.Art.values()) {
+                requireJson(pack, PackType.SERVER_DATA, "painting_variant/" + art.id + ".json");
+                requireJson(pack, PackType.CLIENT_RESOURCES, "items/painting_" + art.id + ".json");
+                requireTexture("painting/" + art.id);
+                requireTexture("item/painting/" + art.id);
+            }
+            for (betterminecraft.flag.Countries.Country country : betterminecraft.flag.Countries.all()) {
+                requireTexture("flag/" + country.code());
+                requireTexture("item/flag/" + country.code());
+            }
+        }
+    }
+
+    private static void requireJson(PackResources pack, PackType type, String path) throws Exception {
+        IoSupplier<InputStream> found = pack.getResource(type, Compat.modId(path));
+        if (found == null) {
+            throw new IllegalStateException(path + " is missing");
+        }
+        try (InputStream in = found.get()) {
+            JsonParser.parseString(new String(in.readAllBytes(), StandardCharsets.UTF_8));
+        }
+    }
+
+    private static void requireTexture(String name) {
+        if (!Files.exists(ModResources.folder().resolve("assets/bmm/textures/" + name + ".png"))) {
+            throw new IllegalStateException("The picture " + name + " is missing");
+        }
+    }
+
     private static void run() throws Exception {
         SharedConstants.tryDetectVersion();
         Bootstrap.bootStrap();
@@ -135,13 +175,16 @@ public final class SelfTest implements PreLaunchEntrypoint {
             }
         }
         requireFurniture();
+        requireHome();
+        requireMixin(net.minecraft.world.entity.decoration.painting.Painting.class);
         if (!Files.exists(ModResources.folder().resolve("assets/bmm/textures/item/super_axe.png"))) {
             throw new IllegalStateException("The textures are missing");
         }
 
         CommandDispatcher<CommandSourceStack> dispatcher = new CommandDispatcher<>();
         ShopCommands.register(dispatcher);
-        for (String name : new String[] {"shop", "sell", "balance", "bal", "upgrade", "repair", "teleporter", "loan", "jobs", "growth"}) {
+        for (String name : new String[] {"shop", "sell", "balance", "bal", "upgrade", "repair", "teleporter", "loan", "jobs", "growth",
+                "home", "homes", "sethome", "delhome", "back", "stocks"}) {
             if (dispatcher.getRoot().getChild(name) == null) {
                 throw new IllegalStateException("/" + name + " is not registered");
             }

@@ -65,7 +65,7 @@ public final class Teleporter {
         return null;
     }
 
-    static boolean move(ServerPlayer player, String dimension, double x, double y, double z) {
+    public static boolean move(ServerPlayer player, String dimension, double x, double y, double z) {
         MinecraftServer server = ((ServerLevel) Compat.level(player)).getServer();
         for (ServerLevel level : server.getAllLevels()) {
             if (Compat.dimension(level).equals(dimension)) {
@@ -114,7 +114,7 @@ public final class Teleporter {
         return null;
     }
 
-    private static boolean isSafe(ServerLevel level, BlockPos feet) {
+    public static boolean isSafe(ServerLevel level, BlockPos feet) {
         BlockState ground = level.getBlockState(feet.below());
         String id = Compat.id(ground.getBlock());
         return !ground.isAir() && isFree(level, feet) && isFree(level, feet.above())

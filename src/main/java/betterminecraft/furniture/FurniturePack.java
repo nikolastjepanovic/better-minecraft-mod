@@ -2,6 +2,7 @@ package betterminecraft.furniture;
 
 import betterminecraft.BetterMinecraftMod;
 import betterminecraft.Compat;
+import betterminecraft.flag.Countries;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -22,16 +23,22 @@ import net.minecraft.server.packs.PackLocationInfo;
 import net.minecraft.server.packs.PackResources;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.server.packs.repository.KnownPack;
 import net.minecraft.server.packs.repository.PackSource;
 import net.minecraft.server.packs.resources.IoSupplier;
 
 /** The models, recipes and names of the furniture: one template per kind, filled in for every wood. */
 public final class FurniturePack implements PackResources {
+    private static final String WOOD = "${wood}";
+    private static final String COLOR = "${color}";
+    private static final String FLAG = "${flag}";
+
     /** By type of pack, then by path within the folder "bmm" or "minecraft". */
     private static Map<PackType, Map<Identifier, byte[]>> files;
 
+    /** With a version, or the game takes the paintings for an experiment and warns whenever a world is opened. */
     private final PackLocationInfo info = new PackLocationInfo(BetterMinecraftMod.ID + "_furniture", Component.literal("Better Minecraft Mod: Furniture"),
-        PackSource.BUILT_IN, Optional.empty());
+        PackSource.BUILT_IN, Optional.of(new KnownPack(BetterMinecraftMod.ID, "furniture", "1")));
 
     public FurniturePack(Path templates) {
         load(templates);
@@ -49,8 +56,21 @@ public final class FurniturePack implements PackResources {
                 for (Path path : paths.filter(Files::isRegularFile).collect(Collectors.toList())) {
                     String name = folder.relativize(path).toString().replace('\\', '/');
                     String text = new String(Files.readAllBytes(path), StandardCharsets.UTF_8);
-                    for (String wood : Furniture.WOODS) {
-                        found.put(Compat.modId(fill(name, wood)), fill(text, wood).getBytes(StandardCharsets.UTF_8));
+                    if (name.contains(WOOD)) {
+                        for (String wood : Furniture.WOODS) {
+                            found.put(Compat.modId(fill(name, wood)), fill(text, wood).getBytes(StandardCharsets.UTF_8));
+                        }
+                    } else if (name.contains(COLOR)) {
+                        for (String color : Home.COLORS) {
+                            found.put(Compat.modId(name.replace(COLOR, color)), text.replace(COLOR, color).getBytes(StandardCharsets.UTF_8));
+                        }
+                    } else if (name.contains(FLAG)) {
+                        for (Countries.Country country : Countries.all()) {
+                            found.put(Compat.modId(name.replace(FLAG, country.id())), text.replace(FLAG, country.id()).replace("${code}", country.code())
+                                .getBytes(StandardCharsets.UTF_8));
+                        }
+                    } else {
+                        found.put(Compat.modId(name), text.getBytes(StandardCharsets.UTF_8));
                     }
                 }
             } catch (IOException e) {
@@ -59,26 +79,32 @@ public final class FurniturePack implements PackResources {
             all.put(type, found);
         }
         all.get(PackType.CLIENT_RESOURCES).put(Compat.modId("lang/en_us.json"), names().getBytes(StandardCharsets.UTF_8));
-        String ids = Furniture.WOODS.stream().flatMap(wood -> Stream.of(Furniture.Kind.values()).map(kind -> "\"bmm:" + Furniture.id(wood, kind) + "\""))
-            .collect(Collectors.joining(","));
-        all.get(PackType.SERVER_DATA).put(Identifier.withDefaultNamespace("tags/block/mineable/axe.json"),
-            ("{\"values\":[" + ids + "]}").getBytes(StandardCharsets.UTF_8));
+        mineable(all, "axe", Stream.concat(Furniture.WOODS.stream().flatMap(wood -> Stream.of(Furniture.Kind.values()).map(kind -> Furniture.id(wood, kind))),
+            Stream.of(Home.Piece.values()).filter(piece -> !piece.isMetal()).flatMap(piece -> piece.ids().stream())));
+        mineable(all, "pickaxe", Stream.of(Home.Piece.values()).filter(Home.Piece::isMetal).flatMap(piece -> piece.ids().stream()));
         files = all;
     }
 
+    private static void mineable(Map<PackType, Map<Identifier, byte[]>> all, String tool, Stream<String> ids) {
+        all.get(PackType.SERVER_DATA).put(Identifier.withDefaultNamespace("tags/block/mineable/" + tool + ".json"),
+            ids.map(id -> "\"bmm:" + id + "\"").collect(Collectors.joining(",", "{\"values\":[", "]}")).getBytes(StandardCharsets.UTF_8));
+    }
+
     private static String fill(String template, String wood) {
-        return template.replace("${wood}", wood).replace("${log}", Furniture.log(wood));
+        return template.replace(WOOD, wood).replace("${log}", Furniture.log(wood));
     }
 
     private static String names() {
         StringBuilder text = new StringBuilder("{");
         for (String wood : Furniture.WOODS) {
-            String title = Stream.of(wood.split("_")).map(word -> Character.toUpperCase(word.charAt(0)) + word.substring(1)).collect(Collectors.joining(" "));
+            String title = Home.words(wood);
             for (Furniture.Kind kind : Furniture.Kind.values()) {
                 text.append(text.length() > 1 ? "," : "").append("\"block.bmm.").append(Furniture.id(wood, kind)).append("\":\"")
                     .append(title).append(' ').append(kind.title).append('"');
             }
         }
+        Home.names().forEach(name -> text.append(",\"block.bmm.").append(name[0]).append("\":\"").append(name[1]).append('"'));
+        Countries.all().forEach(country -> text.append(",\"block.bmm.").append(country.id()).append("\":\"Flag: ").append(country.name()).append('"'));
         return text.append('}').toString();
     }
 

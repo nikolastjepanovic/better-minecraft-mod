@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_curtain",
+ "key": {
+  "W": "minecraft:${color}_wool",
+  "I": "minecraft:iron_nugget"
+ },
+ "pattern": [
+  "III",
+  "WWW",
+  "WWW"
+ ],
+ "result": {
+  "id": "bmm:${color}_curtain",
+  "count": 6
+ }
+}

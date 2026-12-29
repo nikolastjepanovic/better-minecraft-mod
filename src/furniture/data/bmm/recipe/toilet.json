@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_toilet",
+ "key": {
+  "Q": "minecraft:quartz_block",
+  "B": "minecraft:bucket"
+ },
+ "pattern": [
+  "Q  ",
+  "QBQ",
+  " Q "
+ ],
+ "result": {
+  "id": "bmm:toilet"
+ }
+}

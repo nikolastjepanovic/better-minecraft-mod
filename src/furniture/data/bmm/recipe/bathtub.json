@@ -1,0 +1,17 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_bathtub",
+ "key": {
+  "Q": "minecraft:quartz_block",
+  "B": "minecraft:bucket"
+ },
+ "pattern": [
+  "Q Q",
+  "QBQ"
+ ],
+ "result": {
+  "id": "bmm:bathtub",
+  "count": 2
+ }
+}

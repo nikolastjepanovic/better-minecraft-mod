@@ -1,0 +1,466 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "top": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_closed"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "true",
+    "top": "false",
+    "left": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "true",
+    "top": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "false",
+    "top": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_closed_top"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "true",
+    "top": "true",
+    "left": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_left_top"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "open": "true",
+    "top": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_right_top"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "top": "true",
+    "left": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_both"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "top": "true",
+    "left": "false",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "top": "true",
+    "left": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "top": "true",
+    "left": "true",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "top": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_closed",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "true",
+    "top": "false",
+    "left": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "true",
+    "top": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "false",
+    "top": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_closed_top",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "true",
+    "top": "true",
+    "left": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_left_top",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "open": "true",
+    "top": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_right_top",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "top": "true",
+    "left": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_both",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "top": "true",
+    "left": "false",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "top": "true",
+    "left": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "top": "true",
+    "left": "true",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "top": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_closed",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "true",
+    "top": "false",
+    "left": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "true",
+    "top": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "false",
+    "top": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_closed_top",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "true",
+    "top": "true",
+    "left": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_left_top",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "open": "true",
+    "top": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_right_top",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "top": "true",
+    "left": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_both",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "top": "true",
+    "left": "false",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "top": "true",
+    "left": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "top": "true",
+    "left": "true",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "top": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_closed",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "true",
+    "top": "false",
+    "left": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "true",
+    "top": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "false",
+    "top": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_closed_top",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "true",
+    "top": "true",
+    "left": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_left_top",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "open": "true",
+    "top": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_open_right_top",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "top": "true",
+    "left": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_both",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "top": "true",
+    "left": "false",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "top": "true",
+    "left": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "top": "true",
+    "left": "true",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_curtain_rod",
+    "y": 270
+   }
+  }
+ ]
+}

@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_bathroom_mirror",
+ "key": {
+  "I": "minecraft:iron_nugget",
+  "G": "minecraft:glass_pane",
+  "L": "minecraft:glowstone_dust"
+ },
+ "pattern": [
+  "III",
+  "IGI",
+  "ILI"
+ ],
+ "result": {
+  "id": "bmm:bathroom_mirror"
+ }
+}

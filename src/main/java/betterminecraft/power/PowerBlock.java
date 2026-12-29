@@ -68,7 +68,13 @@ public class PowerBlock extends Block {
 
     InteractionResult use(Level level, BlockPos pos, Player player) {
         if (!machine.hasMenu()) {
-            return InteractionResult.PASS;
+            if (!player.getMainHandItem().isEmpty()) { // or nothing could be placed on it
+                return InteractionResult.PASS;
+            }
+            if (player instanceof ServerPlayer one && PowerGrid.of(level) != null) {
+                PowerGrid.of(level).count(one, level, pos);
+            }
+            return InteractionResult.SUCCESS;
         }
         PowerGrid grid = player instanceof ServerPlayer ? PowerGrid.of(level) : null;
         if (grid != null) {
@@ -105,6 +111,7 @@ public class PowerBlock extends Block {
 
         @Override
         protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(LIT);
             for (Direction side : Direction.values()) {
                 builder.add(property(side));
             }
@@ -115,11 +122,10 @@ public class PowerBlock extends Block {
             for (Direction side : Direction.values()) {
                 state = state.setValue(property(side), false);
             }
-            return state;
+            return state.setValue(LIT, false);
         }
 
-        BlockState connected(java.util.function.Predicate<Direction> to) {
-            BlockState state = defaultBlockState();
+        BlockState connected(BlockState state, java.util.function.Predicate<Direction> to) {
             for (Direction side : SIDES) {
                 state = state.setValue(property(side), to.test(side));
             }

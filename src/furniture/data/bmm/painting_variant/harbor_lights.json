@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:harbor_lights",
+ "width": 3,
+ "height": 2,
+ "title": {
+  "text": "Harbor Lights",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

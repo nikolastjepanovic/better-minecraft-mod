@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:sir_creeper",
+ "width": 1,
+ "height": 1,
+ "title": {
+  "text": "Sir Creeper",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

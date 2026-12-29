@@ -1,0 +1,13 @@
+{
+ "asset_id": "bmm:lavender_hills",
+ "width": 2,
+ "height": 2,
+ "title": {
+  "text": "Lavender Hills",
+  "color": "yellow"
+ },
+ "author": {
+  "text": "Better Minecraft Mod",
+  "color": "gray"
+ }
+}

@@ -1,0 +1,270 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north",
+    "corner": "none",
+    "left": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_single"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "corner": "none",
+    "left": "false",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "corner": "none",
+    "left": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "corner": "none",
+    "left": "true",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_middle"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "corner": "left"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_corner_left"
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "corner": "right"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_corner_right"
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "corner": "none",
+    "left": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_single",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "corner": "none",
+    "left": "false",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "corner": "none",
+    "left": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "corner": "none",
+    "left": "true",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_middle",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "corner": "left"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_corner_left",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "corner": "right"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_corner_right",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "corner": "none",
+    "left": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_single",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "corner": "none",
+    "left": "false",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "corner": "none",
+    "left": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "corner": "none",
+    "left": "true",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_middle",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "corner": "left"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_corner_left",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "corner": "right"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_corner_right",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "corner": "none",
+    "left": "false",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_single",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "corner": "none",
+    "left": "false",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "corner": "none",
+    "left": "true",
+    "right": "false"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_right",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "corner": "none",
+    "left": "true",
+    "right": "true"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_middle",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "corner": "left"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_corner_left",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "corner": "right"
+   },
+   "apply": {
+    "model": "bmm:block/${color}_sofa_corner_right",
+    "y": 270
+   }
+  }
+ ]
+}

@@ -48,7 +48,22 @@ abstract class ButtonMenu extends ChestMenu {
     protected final void redraw() {
         slots.clearContent();
         draw();
-        Screens.fillEmpty(slots, 0, Screens.SIZE);
+        Screens.fillEmpty(slots, firstFilled(), Screens.SIZE);
+        for (int slot = 0; slot < Screens.SIZE; slot++) {
+            if (isCovered(slot)) {
+                slots.setItem(slot, net.minecraft.world.item.ItemStack.EMPTY);
+            }
+        }
+    }
+
+    /** Whether something is drawn over this slot. */
+    protected boolean isCovered(int slot) {
+        return false;
+    }
+
+    /** The slots before this one stay empty where there is no button. */
+    protected int firstFilled() {
+        return 0;
     }
 
     @Override

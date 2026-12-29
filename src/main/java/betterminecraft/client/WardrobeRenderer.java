@@ -51,7 +51,7 @@ public final class WardrobeRenderer implements BlockEntityRenderer<WardrobeConte
     public void extractRenderState(WardrobeContents contents, State state, float partial, Vec3 camera, ModelFeatureRenderer.CrumblingOverlay overlay) {
         BlockEntityRenderer.super.extractRenderState(contents, state, partial, camera, overlay);
         state.angle = -contents.getBlockState().getValue(Wardrobe.FACING).toYRot();
-        List<ItemStack> visible = contents.visible();
+        List<ItemStack> visible = Wardrobe.showsContents(contents.getBlockState()) ? contents.visible() : List.of();
         state.count = visible.size();
         for (int i = 0; i < state.count; i++) {
             state.items[i] = new ItemStackRenderState();

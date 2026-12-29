@@ -2,6 +2,7 @@ package betterminecraft.mixin;
 
 import betterminecraft.inventory.ExtraSlots;
 import betterminecraft.jobs.Work;
+import betterminecraft.travel.Travel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -17,6 +18,12 @@ abstract class ServerPlayerMixin {
     @Inject(method = "initMenu", at = @At("HEAD"))
     private void betterMinecraftMod$addSlots(AbstractContainerMenu menu, CallbackInfo ci) {
         ExtraSlots.addTo(menu, (ServerPlayer) (Object) this, 0);
+    }
+
+    /** Before anything is dropped. */
+    @Inject(method = "die", at = @At("HEAD"))
+    private void betterMinecraftMod$died(DamageSource source, CallbackInfo ci) {
+        Travel.died((ServerPlayer) (Object) this);
     }
 
     /** After a death, the slots were emptied if the inventory was. */

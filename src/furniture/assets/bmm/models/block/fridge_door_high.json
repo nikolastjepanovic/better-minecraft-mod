@@ -1,0 +1,330 @@
+{
+ "textures": {
+  "steel": "bmm:block/stainless_steel",
+  "white": "bmm:block/ceramic",
+  "metal": "bmm:block/dark_metal",
+  "screen": "bmm:block/fridge_display",
+  "particle": "bmm:block/stainless_steel"
+ },
+ "elements": [
+  {
+   "from": [
+    0.06,
+    0.1,
+    0.55
+   ],
+   "to": [
+    15.94,
+    16,
+    2
+   ],
+   "faces": {
+    "north": {
+     "texture": "#steel",
+     "uv": [
+      0.06,
+      0,
+      15.94,
+      15.9
+     ]
+    },
+    "south": {
+     "texture": "#steel",
+     "uv": [
+      0.06,
+      0,
+      15.94,
+      15.9
+     ]
+    },
+    "east": {
+     "texture": "#steel",
+     "uv": [
+      14,
+      0,
+      15.45,
+      15.9
+     ]
+    },
+    "west": {
+     "texture": "#steel",
+     "uv": [
+      0.55,
+      0,
+      2,
+      15.9
+     ]
+    },
+    "up": {
+     "texture": "#steel",
+     "uv": [
+      0.06,
+      0.55,
+      15.94,
+      2
+     ]
+    },
+    "down": {
+     "texture": "#steel",
+     "uv": [
+      0.06,
+      14,
+      15.94,
+      15.45
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    0.6,
+    0.6,
+    2
+   ],
+   "to": [
+    15.4,
+    15.5,
+    2.12
+   ],
+   "faces": {
+    "south": {
+     "texture": "#white",
+     "uv": [
+      0.6,
+      0.5,
+      15.4,
+      15.4
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.6,
+    1.4,
+    -0.35
+   ],
+   "to": [
+    14.3,
+    7.4,
+    0.05
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal",
+     "uv": [
+      1.7,
+      8.6,
+      2.4,
+      14.6
+     ]
+    },
+    "south": {
+     "texture": "#metal",
+     "uv": [
+      13.6,
+      8.6,
+      14.3,
+      14.6
+     ]
+    },
+    "east": {
+     "texture": "#metal",
+     "uv": [
+      15.6,
+      8.6,
+      16,
+      14.6
+     ]
+    },
+    "west": {
+     "texture": "#metal",
+     "uv": [
+      15.6,
+      8.6,
+      16,
+      14.6
+     ]
+    },
+    "up": {
+     "texture": "#metal",
+     "uv": [
+      13.6,
+      15.6,
+      14.3,
+      16
+     ]
+    },
+    "down": {
+     "texture": "#metal",
+     "uv": [
+      13.6,
+      15.6,
+      14.3,
+      16
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.7,
+    1.7,
+    0.05
+   ],
+   "to": [
+    14.2,
+    2.3,
+    0.55
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal",
+     "uv": [
+      1.8,
+      13.7,
+      2.3,
+      14.3
+     ]
+    },
+    "south": {
+     "texture": "#metal",
+     "uv": [
+      13.7,
+      13.7,
+      14.2,
+      14.3
+     ]
+    },
+    "east": {
+     "texture": "#metal",
+     "uv": [
+      15.45,
+      13.7,
+      15.95,
+      14.3
+     ]
+    },
+    "west": {
+     "texture": "#metal",
+     "uv": [
+      0.05,
+      13.7,
+      0.55,
+      14.3
+     ]
+    },
+    "up": {
+     "texture": "#metal",
+     "uv": [
+      13.7,
+      0.05,
+      14.2,
+      0.55
+     ]
+    },
+    "down": {
+     "texture": "#metal",
+     "uv": [
+      13.7,
+      15.45,
+      14.2,
+      15.95
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    13.7,
+    6.5,
+    0.05
+   ],
+   "to": [
+    14.2,
+    7.1,
+    0.55
+   ],
+   "faces": {
+    "north": {
+     "texture": "#metal",
+     "uv": [
+      1.8,
+      8.9,
+      2.3,
+      9.5
+     ]
+    },
+    "south": {
+     "texture": "#metal",
+     "uv": [
+      13.7,
+      8.9,
+      14.2,
+      9.5
+     ]
+    },
+    "east": {
+     "texture": "#metal",
+     "uv": [
+      15.45,
+      8.9,
+      15.95,
+      9.5
+     ]
+    },
+    "west": {
+     "texture": "#metal",
+     "uv": [
+      0.05,
+      8.9,
+      0.55,
+      9.5
+     ]
+    },
+    "up": {
+     "texture": "#metal",
+     "uv": [
+      13.7,
+      0.05,
+      14.2,
+      0.55
+     ]
+    },
+    "down": {
+     "texture": "#metal",
+     "uv": [
+      13.7,
+      15.45,
+      14.2,
+      15.95
+     ]
+    }
+   }
+  },
+  {
+   "from": [
+    3,
+    8.2,
+    0.47
+   ],
+   "to": [
+    7.4,
+    11.6,
+    0.55
+   ],
+   "faces": {
+    "north": {
+     "texture": "#screen",
+     "uv": [
+      0,
+      0,
+      16,
+      16
+     ]
+    }
+   },
+   "light_emission": 9
+  }
+ ]
+}

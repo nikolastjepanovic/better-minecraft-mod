@@ -38,12 +38,23 @@ public final class Device {
     boolean active;
     /** Energy it wants in this second to do its work. */
     int need;
+    /** Energy it made and took in the last second. */
+    public long made;
+    public long spent;
+    /** Seconds for which a conduit still shows that something flows through it. */
+    int flow;
     /** The dimension it is in, once the world is running. */
     ServerLevel level;
     /** Temperature of a reactor, from 0 to 100. It explodes at 100. */
     public int heat;
     /** What a radar sees, closest first. */
     public List<String> signals = Collections.emptyList();
+    /** What a storage contained when it was sorted the last time. */
+    long sorted;
+    /** What a drill or builder is doing, or null before its first second. */
+    Job job;
+    /** The chunks a drill or builder needs besides its own: the first and last block, x and z. */
+    int[] area;
 
     Device(Machine machine, BlockPos pos, UUID owner) {
         this.machine = machine;
@@ -90,6 +101,29 @@ public final class Device {
         }
     }
 
+    /** The part of a machine that works in every tick. */
+    abstract static class Job {
+        /** Blocks for which there is electricity in this second. */
+        int budget;
+
+        /** Blocks it would like to handle in the next second. */
+        abstract int wanted();
+
+        abstract void tick();
+
+        /** Takes away what it shows. */
+        abstract void stop();
+    }
+
+    /** What all machines of one kind in a network did in the last second. */
+    public static final class Group {
+        public int count;
+        public long made;
+        public long used;
+        public long stored;
+        public long capacity;
+    }
+
     /** What a network did in the last second. */
     public static final class Network {
         public long produced;
@@ -97,6 +131,15 @@ public final class Device {
         public long stored;
         public long capacity;
         public int devices;
+        /** What the batteries got in this second, or less than 0 if they gave something. */
+        public long gain;
+        /** All machines of one kind together. */
+        public final Map<Machine, Group> groups = new java.util.EnumMap<>(Machine.class);
+        /** Whether electricity goes from one block to another. */
+        boolean flows() {
+            return used > 0 || gain != 0;
+        }
+
         /** Everything with a window, for the control screen. */
         public final List<Device> machines = new ArrayList<>();
     }

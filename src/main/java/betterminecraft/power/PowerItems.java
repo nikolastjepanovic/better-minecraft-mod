@@ -37,6 +37,7 @@ public final class PowerItems {
     private static Item uraniumRod;
     private static Item drone;
     private static Item droneController;
+    private static Item surveyor;
 
     private PowerItems() {
     }
@@ -99,6 +100,8 @@ public final class PowerItems {
         Compat.register("drone", drone);
         droneController = new Item(Compat.itemProperties("drone_controller", false).stacksTo(1));
         Compat.register("drone_controller", droneController);
+        surveyor = new Surveyor(Compat.itemProperties("surveyor", false).stacksTo(1));
+        Compat.register("surveyor", surveyor);
         for (SuitPiece.Kind kind : SuitPiece.Kind.values()) {
             SuitPiece piece = new SuitPiece(kind, Compat.itemProperties(kind.id, false));
             Compat.register(kind.id, piece);
@@ -132,6 +135,11 @@ public final class PowerItems {
         return droneController;
     }
 
+    /** Copies buildings into blueprints. */
+    public static Item surveyor() {
+        return surveyor;
+    }
+
     public static ItemStack createDrone(long energy) {
         return charged(new ItemStack(drone), energy);
     }
@@ -155,6 +163,23 @@ public final class PowerItems {
 
     public static ItemStack create(SuitPiece.Kind kind, long energy) {
         return charged(new ItemStack(SUIT.get(kind)), energy);
+    }
+
+    /** What the shop charges for something electric that it sells ready to use, or the blueprint of a machine that one builds. */
+    public static long price(ItemStack stack) {
+        for (Map.Entry<Machine, Item> machine : ITEMS.entrySet()) {
+            if (stack.getItem() == machine.getValue()) {
+                return machine.getKey().cents;
+            }
+        }
+        for (Map.Entry<SuitPiece.Kind, Item> piece : SUIT.entrySet()) {
+            if (stack.getItem() == piece.getValue()) {
+                return piece.getKey().cents;
+            }
+        }
+        return isPortable(stack) ? Machine.PORTABLE_CENTS : stack.getItem() == drone ? Drone.CENTS : stack.getItem() == surveyor ? Surveyor.CENTS
+            : stack.getItem() instanceof VehicleItem vehicle ? vehicle.kind.cents
+            : stack.getItem() instanceof EnergyWeapon weapon ? weapon.kind.cents : 0;
     }
 
     /** How much energy an item can carry around, 0 if it is not made for that. */

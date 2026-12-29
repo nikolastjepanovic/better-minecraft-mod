@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/smart_storage"
+    },
+    "lit=true": {
+      "model": "bmm:block/smart_storage_on"
+    }
+  }
+}

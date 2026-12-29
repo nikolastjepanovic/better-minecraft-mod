@@ -1,15 +1,20 @@
 package betterminecraft;
 
 import betterminecraft.economy.Economy;
+import betterminecraft.economy.Exchange;
 import betterminecraft.jobs.Careers;
 import betterminecraft.jobs.MissionBoard;
 import betterminecraft.jobs.Missions;
 import betterminecraft.jobs.Work;
 import betterminecraft.power.Drone;
 import betterminecraft.power.PowerGrid;
+import betterminecraft.power.Surveyor;
 import betterminecraft.power.Suit;
 import betterminecraft.shop.LoanTimer;
+import betterminecraft.travel.Homes;
+import betterminecraft.travel.Travel;
 import java.io.IOException;
+import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -29,10 +34,15 @@ public final class BetterMinecraftMod {
     private static Careers careers;
     private static MinecraftServer missionServer;
     private static MissionBoard missions;
+    private static MinecraftServer stockServer;
+    private static Exchange stocks;
+    private static MinecraftServer homeServer;
+    private static Homes homes;
     private static final Suit SUIT = new Suit();
     public static final LoanTimer LOAN_TIMER = new LoanTimer();
     public static final Work WORK = new Work();
     public static final Missions MISSIONS = new Missions();
+    public static final Travel TRAVEL = new Travel();
 
     private BetterMinecraftMod() {
     }
@@ -88,9 +98,39 @@ public final class BetterMinecraftMod {
         return missions;
     }
 
+    /** The stock exchange. Null if the save file cannot be read; it is left alone then. */
+    public static synchronized Exchange stocks(MinecraftServer current) {
+        if (stockServer != current) {
+            stockServer = current;
+            try {
+                stocks = new Exchange(Compat.worldFolder(current).resolve(ID).resolve("stocks.properties"));
+            } catch (IOException e) {
+                stocks = null;
+                LOGGER.error("Could not load the stock exchange. It is closed in this world.", e);
+            }
+        }
+        return stocks;
+    }
+
+    /** The homes of all players. Null if the save file cannot be read; it is left alone then. */
+    public static synchronized Homes homes(MinecraftServer current) {
+        if (homeServer != current) {
+            homeServer = current;
+            try {
+                homes = new Homes(Compat.worldFolder(current).resolve(ID).resolve("homes.properties"));
+            } catch (IOException e) {
+                homes = null;
+                LOGGER.error("Could not load the homes. There are none in this world.", e);
+            }
+        }
+        return homes;
+    }
+
     public static void tick(MinecraftServer current) {
         Drone.tick(current);
         SUIT.tick(current);
+        Surveyor.tick(current);
+        betterminecraft.furniture.Seat.tick(current);
         collectLoans(current);
         PowerGrid grid = power(current);
         if (grid != null) {
@@ -108,7 +148,11 @@ public final class BetterMinecraftMod {
         if (server != current) {
             return; // Nothing has needed the economy yet. What falls due until then is collected later.
         }
-        for (Economy.Notice notice : economy.collect(Compat.now(current))) {
+        List<Economy.Notice> notices = economy.collect(Compat.now(current));
+        if (stocks(current) != null) {
+            notices.addAll(stocks.tick(Compat.now(current), economy));
+        }
+        for (Economy.Notice notice : notices) {
             ServerPlayer player = current.getPlayerList().getPlayer(notice.player);
             if (player != null) {
                 Compat.tell(player, Compat.text(notice.text, notice.good ? ChatFormatting.GREEN : ChatFormatting.RED));
@@ -118,8 +162,20 @@ public final class BetterMinecraftMod {
         if (careers(current) != null) {
             WORK.tick(current, careers);
         }
+        if (homes(current) != null) {
+            TRAVEL.tick(current, economy, homes);
+        }
         if (missions(current) != null) {
             MISSIONS.tick(current, economy, missions);
+        }
+    }
+
+    /** Takes away the beams and drones that are only shown, so that they do not become part of the world. */
+    public static synchronized void stop(MinecraftServer current) {
+        Surveyor.clear();
+        betterminecraft.furniture.Seat.clear();
+        if (powerServer == current && power != null) {
+            power.stop();
         }
     }
 
@@ -138,8 +194,14 @@ public final class BetterMinecraftMod {
             if (missionServer == current && missions != null) {
                 missions.save();
             }
+            if (stockServer == current && stocks != null) {
+                stocks.save();
+            }
+            if (homeServer == current && homes != null) {
+                homes.save();
+            }
         } catch (IOException e) {
-            LOGGER.error("Could not save the economy, the machines, the careers or the missions", e);
+            LOGGER.error("Could not save the economy, the machines, the careers, the missions, the stocks or the homes", e);
         }
     }
 }

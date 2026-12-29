@@ -1,0 +1,18 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "group": "bmm_washbasin",
+ "key": {
+  "Q": "minecraft:quartz_block",
+  "B": "minecraft:bucket",
+  "P": "minecraft:dark_oak_planks"
+ },
+ "pattern": [
+  "QBQ",
+  "PPP",
+  "P P"
+ ],
+ "result": {
+  "id": "bmm:washbasin"
+ }
+}

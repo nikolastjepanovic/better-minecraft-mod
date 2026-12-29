@@ -3,11 +3,13 @@ package betterminecraft.shop;
 import betterminecraft.BetterMinecraftMod;
 import betterminecraft.Compat;
 import betterminecraft.economy.Economy;
+import betterminecraft.economy.Exchange;
 import betterminecraft.economy.Money;
 import betterminecraft.jobs.Careers;
 import betterminecraft.jobs.MissionBoard;
 import betterminecraft.power.Device;
 import betterminecraft.power.PowerGrid;
+import betterminecraft.travel.Homes;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +19,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -74,6 +77,26 @@ public final class Screens {
             (id, inventory, p) -> new JobsMenu(id, inventory, player, server, economy, careers, board), Compat.text("Careers and Missions")));
     }
 
+    public static void openStocks(ServerPlayer player, MinecraftServer server) throws IOException {
+        Economy economy = BetterMinecraftMod.economy(server);
+        Exchange exchange = BetterMinecraftMod.stocks(server);
+        if (exchange == null) {
+            throw new IOException("The stock exchange of this world cannot be read");
+        }
+        player.openMenu(new SimpleMenuProvider(
+            (id, inventory, p) -> new StocksMenu(id, inventory, player, server, economy, exchange), Compat.text("Stock Exchange")));
+    }
+
+    public static void openHomes(ServerPlayer player, MinecraftServer server) throws IOException {
+        Economy economy = BetterMinecraftMod.economy(server);
+        Homes homes = BetterMinecraftMod.homes(server);
+        if (homes == null) {
+            throw new IOException("The homes of this world cannot be read");
+        }
+        player.openMenu(new SimpleMenuProvider(
+            (id, inventory, p) -> new HomesMenu(id, inventory, player, server, economy, homes), Compat.text("Homes")));
+    }
+
     static void openSlots(ServerPlayer player, MinecraftServer server) throws IOException {
         Economy economy = BetterMinecraftMod.economy(server);
         player.openMenu(new SimpleMenuProvider(
@@ -93,29 +116,72 @@ public final class Screens {
             (id, inventory, p) -> new UpgradeMenu(id, inventory, player, server, economy, item), Compat.text("Upgrade")));
     }
 
-    static void openBlueprints(ServerPlayer player, MinecraftServer server) throws IOException {
+    static void openHome(ServerPlayer player, MinecraftServer server, HomeMenu.Tab tab) throws IOException {
+        Economy economy = BetterMinecraftMod.economy(server);
+        player.openMenu(new SimpleMenuProvider(
+            (id, inventory, p) -> new HomeMenu(id, inventory, player, server, economy, tab), Compat.text("Furniture Store")));
+    }
+
+    /** Lines that are not too long to read. */
+    static java.util.List<Component> wrap(String text) {
+        java.util.List<Component> lines = new java.util.ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            if (line.length() + word.length() > 46) {
+                lines.add(gray(line.toString()));
+                line.setLength(0);
+            }
+            line.append(line.isEmpty() ? "" : " ").append(word);
+        }
+        lines.add(gray(line.toString()));
+        return lines;
+    }
+
+    static void openBlueprints(ServerPlayer player, MinecraftServer server, BlueprintMenu.Section section) throws IOException {
         Economy economy = BetterMinecraftMod.economy(server);
         PowerGrid grid = BetterMinecraftMod.power(server);
         if (grid == null) {
             throw new IOException("The machines of this world cannot be read");
         }
         player.openMenu(new SimpleMenuProvider(
-            (id, inventory, p) -> new BlueprintMenu(id, inventory, player, server, economy, grid), Compat.text("Electricity")));
+            (id, inventory, p) -> new BlueprintMenu(id, inventory, player, server, economy, grid, section), Compat.text("Electricity")));
     }
 
     public static void openMachine(ServerPlayer player, MinecraftServer server, PowerGrid grid, Device device) {
         try {
             Economy economy = BetterMinecraftMod.economy(server);
-            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new MachineMenu(id, inventory, player, server, economy, grid, device),
+            player.openMenu(new SimpleMenuProvider((id, inventory, p) -> machineMenu(id, inventory, player, server, economy, grid, device),
                 Compat.text(device.label())));
         } catch (IOException e) {
             BetterMinecraftMod.LOGGER.error("Could not load the economy", e);
         }
     }
 
+    private static ButtonMenu machineMenu(int id, Inventory inventory, ServerPlayer player, MinecraftServer server, Economy economy, PowerGrid grid, Device device) {
+        return switch (device.machine) {
+            case STORAGE -> new StorageMenu(id, inventory, player, server, economy, grid, device, "");
+            case DRILL -> new DrillMenu(id, inventory, player, server, economy, grid, device);
+            case BUILDER -> new BuilderMenu(id, inventory, player, server, economy, grid, device);
+            default -> new MachineMenu(id, inventory, player, server, economy, grid, device);
+        };
+    }
+
+    /** The store again, with only what has this text in its name. */
+    static void openStorage(ServerPlayer player, MinecraftServer server, Economy economy, PowerGrid grid, Device device, String search) {
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new StorageMenu(id, inventory, player, server, economy, grid, device, search),
+            Compat.text(device.label())));
+    }
+
+    /** Lets the player type a text. */
+    public static void openText(ServerPlayer player, MinecraftServer server, String title, String text, String hint, java.util.function.Consumer<String> then) {
+        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new TextMenu(id, inventory, player, server, text, hint, then), Compat.text(title)));
+    }
+
     static void openRename(ServerPlayer player, MinecraftServer server, PowerGrid grid, Device device) {
-        player.openMenu(new SimpleMenuProvider((id, inventory, p) -> new RenameMenu(id, inventory, player, server, grid, device),
-            Compat.text("Name this machine")));
+        openText(player, server, "Name this machine", device.label(), "Click to save this name", name -> {
+            grid.rename(device, name);
+            openMachine(player, server, grid, device);
+        });
     }
 
     static ItemStack button(Item item, Component name, Component... lore) {

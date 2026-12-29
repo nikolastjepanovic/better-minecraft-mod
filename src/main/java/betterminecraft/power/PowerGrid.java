@@ -65,6 +65,8 @@ public final class PowerGrid {
     private final Guard guard = new Guard();
     /** Chunks kept loaded by this mod since the world was opened, by dimension. */
     private final Map<String, Set<Long>> forced = new HashMap<>();
+    /** Drills and builders in loaded chunks. */
+    private final List<Device> workers = new ArrayList<>();
     private boolean layoutChanged = true;
     private boolean dirty;
 
@@ -84,6 +86,11 @@ public final class PowerGrid {
         dirty = true;
     }
 
+    /** Other chunks have to stay loaded from now on. */
+    void moved() {
+        layoutChanged = true;
+    }
+
     Collection<Device> devices(Level level) {
         return in(level).values();
     }
@@ -94,6 +101,16 @@ public final class PowerGrid {
 
     public Device at(Level level, BlockPos pos) {
         return in(level).get(pos);
+    }
+
+    /** Takes away everything that machines only show. */
+    public void stop() {
+        for (Device device : workers) {
+            if (device.job != null) {
+                device.job.stop();
+                device.job = null;
+            }
+        }
     }
 
     // --- blueprints
@@ -129,6 +146,9 @@ public final class PowerGrid {
         dirty = true;
         layoutChanged = true;
         connect(level, pos);
+        if (device.job != null) {
+            device.job.stop();
+        }
         if (drop) {
             for (long rods = device.machine == Machine.REACTOR ? device.fuel / Machine.ROD_ENERGY : 0; rods > 0; rods--) {
                 Block.popResource(level, pos, new ItemStack(PowerItems.uraniumRod()));
@@ -162,9 +182,11 @@ public final class PowerGrid {
         if (device != null && device.machine.isThin() && level.hasChunkAt(pos)) {
             PowerBlock.Conduit block = (PowerBlock.Conduit) PowerItems.block(device.machine);
             BlockState now = level.getBlockState(pos);
-            BlockState next = block.connected(side -> at(level, pos.relative(side)) != null);
-            if (now.getBlock() == block && now != next) {
-                level.setBlock(pos, next, 2);
+            if (now.getBlock() == block) {
+                BlockState next = block.connected(now, side -> at(level, pos.relative(side)) != null);
+                if (now != next) {
+                    level.setBlock(pos, next, 2);
+                }
             }
         }
     }
@@ -179,11 +201,19 @@ public final class PowerGrid {
 
     // --- every second
 
+    /** How long a conduit still shines after the last electricity. */
+    private static final int FLOW_SECONDS = 3;
+
     public void tick(MinecraftServer server, Economy economy) {
         if (devices.isEmpty()) {
             return;
         }
         lifts.tick(server);
+        for (Device device : workers) {
+            if (device.job != null && device.network != null) {
+                device.job.tick();
+            }
+        }
         guard.tick(server.getTickCount());
         if (server.getTickCount() % SECOND != 0) {
             return;
@@ -214,9 +244,17 @@ public final class PowerGrid {
         for (List<Device> network : join(networks)) {
             run(server, economy, network, links);
         }
+        workers.clear();
+        running.stream().filter(device -> device.machine.isWorker()).forEach(workers::add);
         guard.watch(running);
         for (Device device : running) { // last, because a link works for machines of other networks
             BlockState state = device.level.getBlockState(device.pos);
+            if (device.machine == Machine.CONDUIT) { // it shines a little longer, so that it does not flicker
+                device.flow = device.network != null && device.network.flows() ? FLOW_SECONDS : Math.max(0, device.flow - 1);
+                if (state.getBlock() == PowerItems.block(Machine.CONDUIT) && state.getValue(PowerBlock.LIT) != device.flow > 0) {
+                    device.level.setBlock(device.pos, state.setValue(PowerBlock.LIT, device.flow > 0), 2);
+                }
+            }
             if (!device.machine.isThin() && state.getBlock() == PowerItems.block(device.machine) && state.getValue(PowerBlock.LIT) != device.active) {
                 BlockState next = state.setValue(PowerBlock.LIT, device.active);
                 device.level.setBlock(device.pos, next, 3);
@@ -249,6 +287,11 @@ public final class PowerGrid {
                 String dimension = dimensions.get(device);
                 Set<Long> found = chunks.computeIfAbsent(dimension, d -> new HashSet<>());
                 found.add(chunk(device));
+                for (int x = device.area == null ? 1 : device.area[0] >> 4; device.area != null && x <= device.area[2] >> 4; x++) {
+                    for (int z = device.area[1] >> 4; z <= device.area[3] >> 4; z++) {
+                        found.add((long) x << 32 | z & 0xFFFFFFFFL);
+                    }
+                }
                 if (device.machine == Machine.LINK && !device.choice.isEmpty()) { // its machine is not part of the network
                     devices.get(dimension).values().stream().filter(device::isLinkedTo).forEach(target -> found.add(chunk(target)));
                 }
@@ -369,6 +412,9 @@ public final class PowerGrid {
         long wanted = 0;
         for (Device device : network) {
             device.network = stats;
+            device.made = 0;
+            device.spent = 0;
+            device.need = 0;
             if (!device.machine.isThin()) {
                 stats.machines.add(device);
             }
@@ -395,6 +441,7 @@ public final class PowerGrid {
             } else {
                 long produced = harvest(device.level, device);
                 device.active = produced > 0 || device.machine == Machine.HUB || device.machine == Machine.RELAY || device.machine == Machine.SCREEN;
+                device.made = produced;
                 power += produced;
             }
         }
@@ -405,6 +452,7 @@ public final class PowerGrid {
         for (Device device : generators) {
             long burned = Plants.burn(device, Math.max(0, wanted - power));
             device.active = burned > 0;
+            device.made = burned;
             power += burned;
         }
         for (Device device : network) {
@@ -418,6 +466,9 @@ public final class PowerGrid {
         long available = power + stats.stored;
         users.sort(java.util.Comparator.comparing((Device d) -> d.machine));
         for (Device device : users) {
+            if (device.machine.isWorker() && available < device.need && available >= Machine.DRILL_USE) {
+                device.need = (int) available / Machine.DRILL_USE * Machine.DRILL_USE;
+            }
             if (available >= device.need) {
                 available -= device.need;
                 stats.used += device.need;
@@ -425,6 +476,7 @@ public final class PowerGrid {
             } else {
                 device.active = receive(links, device, device.need, true) > 0;
             }
+            device.spent = device.active ? device.need : 0;
             if (device.active) {
                 work(device.level, device);
             }
@@ -437,6 +489,7 @@ public final class PowerGrid {
                 device.energy += receive(links, device, room - taken, false);
                 device.active = device.energy > 0;
             }
+            device.spent = taken;
             available -= taken;
             stats.used += taken;
         }
@@ -446,13 +499,40 @@ public final class PowerGrid {
             device.energy += taken;
             device.active = taken > 0;
             available -= taken;
+            device.spent = taken;
             stats.used += taken;
             sell(server, economy, device);
         }
+        long before = stats.stored;
         stats.stored = Math.min(available, stats.capacity);
+        stats.gain = stats.stored - before;
         store(batteries, stats.stored, stats.capacity);
+        for (Device device : network) {
+            Device.Group group = stats.groups.computeIfAbsent(device.machine, machine -> new Device.Group());
+            group.count++;
+            group.made += device.made;
+            group.used += device.spent;
+            group.stored += device.energy;
+            group.capacity += device.machine.capacity;
+        }
 
         dirty = true;
+    }
+
+    /** Why a machine does not do more, starting with r if that is bad and w or g if not. Empty if there is nothing to say. */
+    public static String state(Device device) {
+        return !device.enabled ? "rSwitched off" : device.level == null ? "" : device.machine.isPlant() ? Plants.state(device)
+            : device.need > 0 && !device.active ? "rNot enough electricity" : "";
+    }
+
+    /** For things without a window: how many are connected. */
+    void count(ServerPlayer player, Level level, BlockPos pos) {
+        Device device = at(level, pos);
+        Device.Group group = device == null || device.network == null ? null : device.network.groups.get(device.machine);
+        if (group != null) {
+            Compat.hint(player, Compat.text(group.count + " x " + device.machine.title + " connected"
+                + (group.used > 0 ? ", together " + PowerItems.format(group.used) + " per second" : ""), net.minecraft.ChatFormatting.YELLOW));
+        }
     }
 
     private static List<Device> links(List<Device> all) {
@@ -538,6 +618,12 @@ public final class PowerGrid {
                 return Device.total(device.out) >= MAX_ITEMS || !Field.hasField(level, device) ? 0 : Machine.FARM_USE;
             case MAGNET:
                 return Field.containers(level, device.pos).isEmpty() ? 0 : Machine.MAGNET_USE;
+            case STORAGE:
+                return Storage.isEmpty(level, device) ? 0 : Machine.STORAGE_USE;
+            case DRILL:
+                return Drill.of(level, device).wanted() * Machine.DRILL_USE;
+            case BUILDER:
+                return Builder.of(level, device).wanted() * Machine.BUILD_USE;
             case SHIELD:
                 return Machine.SHIELD_USE;
             case RADAR:
@@ -621,6 +707,15 @@ public final class PowerGrid {
                 break;
             case MAGNET:
                 Field.collect(level, device);
+                break;
+            case STORAGE:
+                Storage.work(level, device);
+                break;
+            case DRILL:
+                device.job.budget = device.need / Machine.DRILL_USE;
+                break;
+            case BUILDER:
+                device.job.budget = device.need / Machine.BUILD_USE;
                 break;
             case REPAIR:
                 Field.repair(level, device);

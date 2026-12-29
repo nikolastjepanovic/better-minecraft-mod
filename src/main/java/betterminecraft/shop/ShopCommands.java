@@ -12,6 +12,7 @@ import betterminecraft.power.Device;
 import betterminecraft.power.PowerGrid;
 import betterminecraft.power.Teleporter;
 import betterminecraft.tools.Enchants;
+import betterminecraft.travel.Homes;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -66,6 +67,29 @@ public final class ShopCommands {
             Screens.openHistory(player, source.getServer());
             return 1;
         })));
+        dispatcher.register(literal("stocks").executes(c -> run(c, (source, player, economy) -> {
+            Screens.openStocks(player, source.getServer());
+            return 1;
+        })));
+        dispatcher.register(literal("homes").executes(c -> run(c, (source, player, economy) -> {
+            Screens.openHomes(player, source.getServer());
+            return 1;
+        })));
+        dispatcher.register(literal("home")
+            .executes(c -> run(c, (source, player, economy) -> goHome(source, player, economy, "")))
+            .then(argument("name", Compat.restOfLine())
+                .executes(c -> run(c, (source, player, economy) -> goHome(source, player, economy, c.getArgument("name", String.class))))));
+        dispatcher.register(literal("sethome")
+            .executes(c -> run(c, (source, player, economy) -> setHome(source, player, economy, Homes.FIRST)))
+            .then(argument("name", Compat.restOfLine())
+                .executes(c -> run(c, (source, player, economy) -> setHome(source, player, economy, c.getArgument("name", String.class))))));
+        dispatcher.register(literal("delhome").then(argument("name", Compat.restOfLine())
+            .executes(c -> run(c, (source, player, economy) -> {
+                String name = c.getArgument("name", String.class).trim().toLowerCase(java.util.Locale.ROOT);
+                return answer(source, homes(source).remove(player.getUUID(), name) ? null : "You have no home called " + name, "Removed " + name);
+            }))));
+        dispatcher.register(literal("back").executes(c -> run(c, (source, player, economy) ->
+            answer(source, BetterMinecraftMod.TRAVEL.back(player, economy, homes(source)), null))));
         dispatcher.register(literal("growth")
             .executes(c -> run(c, (source, player, economy) -> {
                 Compat.reply(source, growth());
@@ -130,6 +154,47 @@ public final class ShopCommands {
         }
         Compat.reply(source, Compat.text(result.message, ChatFormatting.GREEN));
         return 1;
+    }
+
+    private static Homes homes(CommandSourceStack source) throws IOException {
+        Homes homes = BetterMinecraftMod.homes(source.getServer());
+        if (homes == null) {
+            throw new IOException("The homes of this world cannot be read");
+        }
+        return homes;
+    }
+
+    /** @param problem null if it worked */
+    private static int answer(CommandSourceStack source, String problem, String done) {
+        if (problem != null) {
+            source.sendFailure(Compat.text(problem));
+            return 0;
+        }
+        if (done != null) {
+            Compat.reply(source, Compat.text(done, ChatFormatting.GREEN));
+        }
+        return 1;
+    }
+
+    private static int goHome(CommandSourceStack source, ServerPlayer player, Economy economy, String text) throws IOException {
+        java.util.Set<String> names = homes(source).of(player.getUUID()).keySet();
+        String name = text.trim().toLowerCase(java.util.Locale.ROOT);
+        if (name.isEmpty()) {
+            name = names.isEmpty() ? Homes.FIRST : names.iterator().next();
+        }
+        return answer(source, BetterMinecraftMod.TRAVEL.home(player, economy, homes(source), name), null);
+    }
+
+    private static int setHome(CommandSourceStack source, ServerPlayer player, Economy economy, String text) throws IOException {
+        String name = text.trim().toLowerCase(java.util.Locale.ROOT);
+        if (!Homes.isName(name)) {
+            return answer(source, "A name has up to 16 letters, numbers, - or _, for example /sethome mine", null);
+        }
+        Homes homes = homes(source);
+        boolean first = homes.bought(player.getUUID()) == 0;
+        String problem = HomesMenu.add(economy, homes, player, name, first);
+        return answer(source, problem, "Home set: " + name + (first ? ", for " + Money.format(Homes.price(0)) : "") + ". Go there with /home "
+            + (name.equals(Homes.FIRST) ? "" : name));
     }
 
     private static Component growth() {
