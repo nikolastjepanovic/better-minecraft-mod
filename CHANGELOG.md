@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.15.1
+
+- **Fuel Generator:** makes 15 E per second instead of 10, and gets half as much more out of its fuel: coal gives 150 E, charcoal 75 E, a coal block 1,350 E. Coal that is already in your generators counts, too
+
 ## 1.15.0
 
 - **Fuel Generator:** holds 18 stacks of coal instead of 100 pieces. One button puts in all the coal you carry, and you can take it out again. The window shows how long the fuel lasts, and coal that is still inside drops when you break the generator

@@ -114,6 +114,11 @@ class PowerIncomeTest {
             double next = report("another " + plant.id, again(plant), sell(PowerGrid.ENERGY, power * 3600));
             assertTrue(next > 3 && next < 8, plant.id + " " + next);
         }
+        double coal = PowerGrid.perHour("coal") * Machine.GENERATOR.fuel("coal") / 3600;
+        int burners = (int) Math.ceil(coal / Machine.GENERATOR_POWER);
+        double mined = report("another miner (coal) with " + burners + " generators", again(Machine.MINER) + burners * again(Machine.GENERATOR),
+            sell(PowerGrid.ENERGY, (coal - Machine.MINER_USE) * 3600));
+        assertTrue(mined > 4 && mined < 8, "a miner that feeds generators is no better than other power plants: " + mined);
         assertTrue(fed > 10 && fed < 60, "reactor with miners " + fed);
         assertTrue(lava > first && lava < 60, "lava " + lava);
         assertTrue(bio > first, "bioreactor " + bio);
@@ -129,7 +134,9 @@ class PowerIncomeTest {
     void boughtFuelCannotPayForFarming() {
         double carrots = 2.7 / 7 * price("carrot").buyCents / Machine.FARM_USE; // cents per E, one stage of seven each second
         for (String fuel : new String[] {"coal", "charcoal", "coal_block"}) {
-            assertTrue(price(fuel).buyCents / (double) Machine.GENERATOR.fuel(fuel) > carrots * 0.35 * 1.5, fuel);
+            double each = price(fuel).buyCents / (double) Machine.GENERATOR.fuel(fuel);
+            assertTrue(each > carrots * 0.35, fuel);
+            assertTrue(carrots * 0.35 * 1.5 - each < Machine.ENERGY_CENTS * 0.35, fuel + " on days of demand");
         }
     }
 

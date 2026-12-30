@@ -890,7 +890,7 @@ final class MachinePlay extends MorePlay {
 
     private void generator() throws Exception {
         doNow(() -> {
-            same(Set.of("minecraft:coal=100", "minecraft:charcoal=50", "minecraft:coal_block=900"), new HashSet<>(fuels(Machine.GENERATOR)), "fuels of a generator");
+            same(Set.of("minecraft:coal=150", "minecraft:charcoal=75", "minecraft:coal_block=1350"), new HashSet<>(fuels(Machine.GENERATOR)), "fuels of a generator");
             same(Set.of("bmm:uranium_rod=1800000"), new HashSet<>(fuels(Machine.REACTOR)), "fuels of a reactor");
             Device generator = make(Machine.GENERATOR, 0, 0, 0, 0);
             Device battery = make(Machine.SMALL_BATTERY, 1, 0, 0, 0);
@@ -903,8 +903,8 @@ final class MachinePlay extends MorePlay {
             chest.setItem(8, new ItemStack(Items.CHARCOAL, 3));
             chest.setItem(9, new ItemStack(Items.COAL_BLOCK, 2));
             seconds(300);
-            same(3 * 50L + 1800, battery.energy + generator.allFuel(), "charcoal and coal blocks from a chest");
-            expect(battery.energy == 1950 && generator.allFuel() == 0, "all of it is burned: " + battery.energy);
+            same(3 * 75L + 2700, battery.energy + generator.allFuel(), "charcoal and coal blocks from a chest");
+            expect(battery.energy == 2925 && generator.allFuel() == 0, "all of it is burned: " + battery.energy);
             // Full window
             for (int i = 0; i < 18; i++) {
                 ItemStack coal = new ItemStack(Items.COAL, 64);
@@ -912,7 +912,7 @@ final class MachinePlay extends MorePlay {
             }
             ItemStack more = new ItemStack(Items.COAL, 64);
             expect(!grid().insert(generator, more) && more.getCount() == 64, "a 19th stack does not fit: " + more.getCount());
-            same(115_200L, generator.allFuel(), "18 stacks of coal");
+            same(172_800L, generator.allFuel(), "18 stacks of coal");
             ItemStack back = grid().takeFuel(generator, "coal");
             expect(back.is(Items.COAL) && back.getCount() == 64 && grid().take(generator, "coal").isEmpty(), "a stack can be taken out again");
             // Hoppers
@@ -946,7 +946,7 @@ final class MachinePlay extends MorePlay {
             level().addFreshEntity(cart);
             ((Container) cart).setItem(0, new ItemStack(Items.COAL, 2));
             seconds(30);
-            same(200L, battery.energy, "coal from a minecart with a chest");
+            same(300L, battery.energy, "coal from a minecart with a chest");
         });
     }
 

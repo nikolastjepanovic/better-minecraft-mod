@@ -4235,10 +4235,10 @@ public class PlayTest implements ClientModInitializer {
         pause(2300);
         screenshot("window-generator");
         long all = onServer(() -> device(pos).allFuel());
-        check(all > 32_800 && all <= 33_000, "5 stacks of coal and 20 charcoal: " + all);
+        check(all > 49_200 && all <= 49_500, "5 stacks of coal and 20 charcoal: " + all);
         onServer(() -> {
             betterminecraft.power.Device.Network network = device(pos).network;
-            check(network.produced == 30 && network.soldBy(Machine.SOLAR) == 20 && network.soldBy(Machine.GENERATOR) == 10,
+            check(network.produced == 35 && network.soldBy(Machine.SOLAR) == 20 && network.soldBy(Machine.GENERATOR) == 15,
                 "every kind has its share: " + network.produced + ", " + network.soldBy(Machine.SOLAR) + ", " + network.soldBy(Machine.GENERATOR));
             return null;
         });

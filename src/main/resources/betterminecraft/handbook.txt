@@ -49,7 +49,7 @@ An explosion drops it with half of that.
 ## Which one first?
 E per second, and price:
 
-Generator 10, $2,500
+Generator 15, $2,500
 Solar 10, $12,000
 Wind up to 12, $15,000
 Water up to 16, $15,000
@@ -59,11 +59,11 @@ Reactor 1,000, $400,000
 
 Water runs day and night and costs nothing. It is the best start after the generator.
 ## Fuel Generator = generator
-Burns coal for 10 E per second.
+Burns coal for 15 E per second.
 
-- Coal: 100 E
-- Charcoal: 50 E
-- Coal block: 900 E
+- Coal: 150 E
+- Charcoal: 75 E
+- Coal block: 1,350 E
 
 Place it anywhere. Right-click it and click coal in your inventory. It holds 18 stacks, and the hopper button puts in all you have.
 

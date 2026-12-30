@@ -28,7 +28,9 @@ class PowerPricesTest {
     void boughtFuelCannotPayForMining() {
         double perEnergy = Machine.MINER_VALUE / (double) (Machine.MINER_USE * Machine.MINER_SECONDS);
         for (String fuel : FUELS) {
-            assertTrue(centsPerEnergy(fuel) > perEnergy * SELL_RATIO * DEMAND_BONUS, fuel);
+            assertTrue(centsPerEnergy(fuel) > perEnergy * SELL_RATIO, fuel);
+            // Who only sells on days of demand keeps less than the same electricity earns by itself
+            assertTrue(perEnergy * SELL_RATIO * DEMAND_BONUS - centsPerEnergy(fuel) < Machine.ENERGY_CENTS * SELL_RATIO, fuel);
         }
     }
 

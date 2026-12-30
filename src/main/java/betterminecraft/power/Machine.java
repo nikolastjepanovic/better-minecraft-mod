@@ -26,7 +26,7 @@ public enum Machine {
     RADAR("radar", "Radar", 0, 30000, "gold_block 4, redstone_block 16, ender_eye 4, compass 1",
         "Warns you of monsters within " + Machine.RADAR_RANGE + " blocks", "and makes them glow through walls", Machine.RADAR_USE + " E per second"),
     GENERATOR("generator", "Fuel Generator", 0, 2500, "iron_block 4, redstone 32",
-        "Burns coal for " + Machine.GENERATOR_POWER + " E per second", "Coal gives 100 E, charcoal 50 E, a coal block 900 E",
+        "Burns coal for " + Machine.GENERATOR_POWER + " E per second", "Coal gives 150 E, charcoal 75 E, a coal block 1,350 E",
         "Holds " + Machine.FUEL_STACKS + " stacks, and hoppers can fill it"),
     SOLAR("solar_panel", "Solar Panel", 0, 12000, "glass 16, lapis_block 4, gold_ingot 32, redstone_block 8, iron_ingot 16",
         Machine.SOLAR_POWER + " E per second in daylight, half in rain", "Needs open sky"),
@@ -94,7 +94,7 @@ public enum Machine {
     static final int LAMP_USE = 1;
     static final int STREET_USE = 3;
     static final int PARK_USE = 2;
-    public static final int GENERATOR_POWER = 10;
+    public static final int GENERATOR_POWER = 15;
     /** Stacks of coal that fit into a generator. */
     public static final int FUEL_STACKS = 18;
     static final int SOLAR_POWER = 10;
@@ -262,11 +262,11 @@ public enum Machine {
     private static int coal(String item) {
         switch (item) {
             case "coal":
-                return 100;
+                return 150;
             case "charcoal":
-                return 50;
+                return 75;
             case "coal_block":
-                return 900;
+                return 1350;
             default:
                 return 0;
         }

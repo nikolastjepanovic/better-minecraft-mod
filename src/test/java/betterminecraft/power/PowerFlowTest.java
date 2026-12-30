@@ -116,20 +116,20 @@ class PowerFlowTest {
     @Test
     void tooLittleExactlyEnoughAndTooMuch() {
         List<Device> network = new ArrayList<>(List.of(device(Machine.GENERATOR, 0, 1000)));
-        for (int i = 0; i < 10; i++) {
+        for (int i = 0; i < 15; i++) {
             network.add(device(Machine.LAMP, 0, 0));
         }
         second(network, Collections.emptyList());
-        assertEquals(10, used(network));
-        assertEquals(990, network.get(0).fuel);
+        assertEquals(15, used(network));
+        assertEquals(985, network.get(0).fuel);
         network.add(device(Machine.LAMP, 0, 0));
         second(network, Collections.emptyList());
-        assertEquals(10, used(network), "ten of eleven lamps shine");
+        assertEquals(15, used(network), "fifteen of sixteen lamps shine");
         network.removeIf(device -> device.machine == Machine.LAMP && device.spent == 0);
         network.remove(1);
         second(network, Collections.emptyList());
-        assertEquals(9, used(network));
-        assertEquals(971, network.get(0).fuel, "a generator makes only what is needed");
+        assertEquals(14, used(network));
+        assertEquals(956, network.get(0).fuel, "a generator makes only what is needed");
     }
 
     @Test
@@ -138,14 +138,14 @@ class PowerFlowTest {
         generator.in.put("coal", 2);
         generator.in.put("charcoal", 1);
         generator.in.put("coal_block", 1);
-        assertEquals(1150, generator.allFuel());
+        assertEquals(1725, generator.allFuel());
         Device battery = device(Machine.SMALL_BATTERY, 0, 0);
         for (int i = 0; i < 115; i++) {
-            assertEquals(1150, generator.allFuel() + battery.energy);
+            assertEquals(1725, generator.allFuel() + battery.energy);
             second(new ArrayList<>(List.of(generator, battery)), Collections.emptyList());
-            assertEquals(10, generator.made);
+            assertEquals(15, generator.made);
         }
-        assertEquals(1150, battery.energy);
+        assertEquals(1725, battery.energy);
         assertEquals(0, generator.allFuel());
         assertEquals(0, generator.in.size());
     }
@@ -186,7 +186,7 @@ class PowerFlowTest {
     void fuelIsNotBurnedForAMachineThatNeedsMore() {
         List<Device> network = List.of(device(Machine.GENERATOR, 0, 1000), device(Machine.SHIELD, 0, 0));
         second(new ArrayList<>(network), Collections.emptyList());
-        assertEquals(1000, network.get(0).fuel, "10 E per second are not enough for a shield");
+        assertEquals(1000, network.get(0).fuel, "15 E per second are not enough for a shield");
         // Together with a battery it works now and then
         Device battery = device(Machine.SMALL_BATTERY, 0, 0);
         List<Device> stored = new ArrayList<>(network);
@@ -196,8 +196,8 @@ class PowerFlowTest {
             second(stored, Collections.emptyList());
             worked += network.get(1).active ? 1 : 0;
         }
-        assertEquals(10, worked);
-        assertEquals(500, network.get(0).fuel);
+        assertEquals(15, worked);
+        assertEquals(250, network.get(0).fuel);
     }
 
     @Test

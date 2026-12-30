@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.15.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.15.1.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.15.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.15.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.15.1.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.15.1.jar`
 
 ## Installation
 
@@ -91,7 +91,7 @@ The mod is made for singleplayer worlds. It has not been tested on multiplayer s
 1. Mine, chop and hunt as always. Type `/sell` and Shift-click what you do not need.
 2. Type `/shop` to buy blocks, food and tools with the money.
 3. Choose two careers in `/jobs`. They are free, and from then on you are also paid for the work itself, for example for every ore you mine. Do it early.
-4. Save about $30,000 for a Water Turbine and a Grid Exporter from the **Electricity** group. They earn money for you day and night. The Handbook ($1,000) explains how every machine has to be placed. The Fuel Generator is cheaper and good for a first machine at home, but selling its electricity brings only a little more than selling the coal.
+4. Save about $30,000 for a Water Turbine and a Grid Exporter from the **Electricity** group. They earn money for you day and night. The Handbook ($1,000) explains how every machine has to be placed. The Fuel Generator is cheaper and good for a first machine at home, and electricity from your own coal sells for more than twice as much as the coal itself.
 5. From there on it is up to you: super tools, automatic mines and farms, a reactor, or a suit that flies.
 
 ## Commands
@@ -162,7 +162,7 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 
 | Produces | Blueprint | |
 | --- | --- | --- |
-| Fuel Generator | $2,500 | 10 E per second. Coal gives 100 E, charcoal 50 E, a coal block 900 E. Holds 18 stacks |
+| Fuel Generator | $2,500 | 15 E per second. Coal gives 150 E, charcoal 75 E, a coal block 1,350 E. Holds 18 stacks |
 | Solar Panel | $12,000 | 10 E per second in daylight, half in rain |
 | Wind Turbine | $15,000 | 2 to 12 E per second, more the higher it stands |
 | Water Turbine | $15,000 | 4 E per second for every side with flowing water, up to 16 |
