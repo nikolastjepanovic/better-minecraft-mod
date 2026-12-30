@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.16.0.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.17.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.16.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.16.0.jar`
+On Linux: `sha256sum better-minecraft-mod-1.17.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.17.0.jar`
 
 ## Installation
 
@@ -378,6 +378,7 @@ Every Minecraft day brings three missions: an easy one, a hard one and a deadly 
 `/stocks` sells shares of nine made-up companies. Prices change every 50 seconds, with charts of the last ten Minecraft days. News move single companies, all of them follow the market a little, and they pay dividends every five days. The bank keeps 1% of every trade.
 
 - **On average shares grow by 0.15% a day,** dividends included. That is slow: buying and selling costs as much as 13 days of it. Whoever trades every day loses almost everything in the long run.
+- **Large trades move the price.** Buying 1,000 shares lifts it by 0.5% to 2%, depending on the company, and selling them lowers it again. Every share costs a little more than the one before, so nobody earns anything with their own push. The buttons show the average price and where the price goes.
 - **They are a real risk.** In a simulation of 1,000 days, money that was spread over all nine companies, with every dividend put back in, usually came to about twice as much. But every fourth player had less than before, and after 100 days it was still two in five. The window shows how risky each company is.
 - **A company can go bankrupt.** Its owners get the last price of their shares, which is about 4% of what they cost at first. The window warns you when a company is close to it.
 

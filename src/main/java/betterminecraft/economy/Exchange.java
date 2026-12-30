@@ -23,6 +23,10 @@ import java.util.UUID;
  * pattern in the past says anything about the future, and no way of trading earns money on average. What does pay is
  * owning shares, a little: about 0.15% on a Minecraft day, against a fee of 1% for every purchase and sale. That holds
  * for bankruptcies too, because the owners get what a share is still worth at that moment.
+ *
+ * <p>Whoever buys pushes the price up, and whoever sells pushes it down again: every share by the same small part, so the
+ * first one is the cheapest and the last one the dearest. Buying and selling the same number of shares in any order and in
+ * any pieces brings the price back to where it was, and so nobody earns anything with the push itself.
  */
 public final class Exchange {
     /** Prices change this often, in ticks. */
@@ -48,27 +52,30 @@ public final class Exchange {
     /** From this multiple of the first price on, every share becomes four. */
     static final double SPLIT_AT = 12;
     static final int SPLIT = 4;
+    static final double MOST_PRICE = 1.9 * SPLIT_AT;
     static final int DAYS_CLOSED = 2;
+    /** Written behind all shares that were bought since version 1.17, when buyers began to move the price. */
+    private static final int RULES = 2;
 
     /** The companies. All of them are made up. */
     public enum Company {
-        DEEPSLATE("Deepslate Mining", "DPS", "deepslate_diamond_ore", 120, 0.035, 1.2, "Digs for ores deep below the ground",
+        DEEPSLATE("Deepslate Mining", "DPS", "deepslate_diamond_ore", 120, 0.035, 1.2, 100_000, "Digs for ores deep below the ground",
             "found a huge vein of diamonds", "had to close a mine that ran into lava"),
-        CARROT("Golden Carrot Farms", "GCF", "golden_carrot", 45, 0.025, 0.6, "Feeds half of all villages",
+        CARROT("Golden Carrot Farms", "GCF", "golden_carrot", 45, 0.025, 0.6, 120_000, "Feeds half of all villages",
             "reports the best harvest in years", "lost its fields to a swarm of rabbits"),
-        REDSTONE("Redstone Dynamics", "RSD", "redstone", 210, 0.06, 1.6, "Builds machines and robots",
+        REDSTONE("Redstone Dynamics", "RSD", "redstone", 210, 0.06, 1.6, 80_000, "Builds machines and robots",
             "presented a machine that sorts everything", "has to take back thousands of faulty repeaters"),
-        ENDER("Ender Logistics", "END", "ender_pearl", 340, 0.045, 1.3, "Delivers parcels through the End",
+        ENDER("Ender Logistics", "END", "ender_pearl", 340, 0.045, 1.3, 100_000, "Delivers parcels through the End",
             "now delivers in a single second", "lost a shipment in the void"),
-        NETHER("Nether Energy", "NTH", "blaze_rod", 85, 0.04, 1.0, "Sells heat from the Nether",
+        NETHER("Nether Energy", "NTH", "blaze_rod", 85, 0.04, 1.0, 100_000, "Sells heat from the Nether",
             "opened a power plant on a lava sea", "had a fire in its largest fortress"),
-        BANK("Villager Bank", "VBK", "emerald", 150, 0.018, 0.9, "Lends money to villagers, and to you",
+        BANK("Villager Bank", "VBK", "emerald", 150, 0.018, 0.9, 200_000, "Lends money to villagers, and to you",
             "earned more from loans than ever", "lent too much to a village that is gone"),
-        GOLEM("Iron Golem Security", "IGS", "iron_block", 70, 0.03, 0.7, "Protects villages at night",
+        GOLEM("Iron Golem Security", "IGS", "iron_block", 70, 0.03, 0.7, 120_000, "Protects villages at night",
             "will guard every village in the plains", "is blamed for a raid that got through"),
-        CREEPER("Creeper Chemicals", "CRP", "gunpowder", 12, 0.09, 1.4, "Works on gunpowder that is safe. A gamble",
+        CREEPER("Creeper Chemicals", "CRP", "gunpowder", 12, 0.09, 1.4, 50_000, "Works on gunpowder that is safe. A gamble",
             "says that its powder is finally safe", "blew up its own laboratory"),
-        OCEAN("Ocean Harvest", "OCN", "cod", 30, 0.028, 0.5, "Fishes in warm and cold seas",
+        OCEAN("Ocean Harvest", "OCN", "cod", 30, 0.028, 0.5, 120_000, "Fishes in warm and cold seas",
             "found new fishing grounds", "caught mostly old boots this week");
 
         public final String title;
@@ -81,6 +88,8 @@ public final class Exchange {
         final double swing;
         /** How much it follows the market. */
         final double beta;
+        /** So many shares move the price by the factor e. A thousandth of that moves it by 0.1%. */
+        final int depth;
         public final String about;
         final String good;
         final String bad;
@@ -91,13 +100,14 @@ public final class Exchange {
             return all < 0.031 ? "low" : all < 0.048 ? "medium" : all < 0.08 ? "high" : "very high";
         }
 
-        Company(String title, String sign, String icon, int dollars, double swing, double beta, String about, String good, String bad) {
+        Company(String title, String sign, String icon, int dollars, double swing, double beta, int depth, String about, String good, String bad) {
             this.title = title;
             this.sign = sign;
             this.icon = icon;
             this.start = dollars * 100L;
             this.swing = swing;
             this.beta = beta;
+            this.depth = depth;
             this.about = about;
             this.good = good;
             this.bad = bad;
@@ -129,6 +139,8 @@ public final class Exchange {
         double unrest = 1;
         /** Steps until a new company takes the place of a bankrupt one. */
         int closed;
+        /** How many shares there are now for every one of the beginning. */
+        long split = 1;
     }
 
     /** Shares of one company that belong to one player. */
@@ -145,6 +157,8 @@ public final class Exchange {
     private final Path file;
     private final Map<Company, Stock> stocks = new EnumMap<>(Company.class);
     private final Map<UUID, Map<Company, Holding>> holdings = new HashMap<>();
+    /** What players get back for shares from before version 1.17, as soon as they are there. In cents. */
+    private final Map<UUID, Long> refunds = new HashMap<>();
     private final Deque<News> news = new ArrayDeque<>();
     private long seed = new Random().nextLong();
     /** The last step that was calculated. */
@@ -249,6 +263,7 @@ public final class Exchange {
                     stock.price = company.start;
                     stock.past.clear();
                     stock.unrest = 1;
+                    stock.split = 1;
                     tell(new News(company, "is back with new shares at " + Money.format(company.start), true, step * STEP), null, notices);
                 }
                 remember(stock);
@@ -308,6 +323,7 @@ public final class Exchange {
     private void split(Company company, Stock stock, List<Economy.Notice> notices) {
         tell(new News(company, "makes " + SPLIT + " shares out of every one", true, step * STEP), null, notices);
         stock.price /= SPLIT;
+        stock.split *= SPLIT;
         List<Integer> before = new ArrayList<>(stock.past);
         stock.past.clear();
         before.forEach(price -> stock.past.add(price / SPLIT));
@@ -347,6 +363,18 @@ public final class Exchange {
         }
     }
 
+    /** Pays back the shares from before version 1.17. The player has to be there, to hear about it. Null if there is nothing. */
+    public Economy.Notice refund(UUID player, Economy economy) {
+        Long cents = refunds.remove(player);
+        if (cents == null) {
+            return null;
+        }
+        dirty = true;
+        economy.giveBack(player, cents, "Your old shares, paid back", "gold_ingot");
+        return new Economy.Notice(player, "Large trades now move the prices at the stock exchange. You got " + Money.format(cents)
+            + " back for your old shares, and can start again with /stocks", true);
+    }
+
     // --- trading
 
     public int shares(UUID player, Company company) {
@@ -379,12 +407,43 @@ public final class Exchange {
         return sum;
     }
 
-    public long cost(Company company, int count) {
-        return (long) Math.ceil(price(company) * (double) count * (1 + FEE));
+    /** How far so many shares move the price, such as 0.01 for 1% up when somebody buys them. A negative number is for selling. */
+    public double push(Company company, int count) {
+        return Math.expm1(count / depth(company));
     }
 
+    private double depth(Company company) {
+        return (double) company.depth * stocks.get(company).split;
+    }
+
+    /** What one share costs after somebody bought so many, or sold them, if the number is negative. In cents. */
+    public long priceAfter(Company company, int count) {
+        return isOpen(company) ? Math.round(stocks.get(company).price * (1 + push(company, count))) : 0;
+    }
+
+    /** What so many shares cost, with the fee. Each of them is a little dearer than the one before. */
+    public long cost(Company company, int count) {
+        return (long) Math.ceil(exact(company) * depth(company) * push(company, count) * (1 + FEE));
+    }
+
+    /** What so many shares bring, less the fee. Each of them is a little cheaper than the one before. */
     public long proceeds(Company company, int count) {
-        return (long) (price(company) * (double) count * (1 - FEE));
+        return (long) (exact(company) * depth(company) * -push(company, -count) * (1 - FEE));
+    }
+
+    /** With fractions of a cent. Rounded prices would let somebody buy where they round down and sell where they round up. */
+    private double exact(Company company) {
+        return isOpen(company) ? stocks.get(company).price : 0;
+    }
+
+    /** The price as it is after a trade, which the chart shows at once. */
+    private void move(Company company, int count) {
+        Stock stock = stocks.get(company);
+        stock.price *= 1 + push(company, count);
+        if (!stock.past.isEmpty()) {
+            stock.past.removeLast();
+            stock.past.add((int) Math.min(Integer.MAX_VALUE, Math.round(stock.price)));
+        }
     }
 
     /** How many shares the player can still buy, with this much money. */
@@ -392,11 +451,15 @@ public final class Exchange {
         if (!isOpen(company)) {
             return 0;
         }
-        long count = Math.min((long) (cents / (price(company) * (1 + FEE))), MOST_SHARES - shares(player, company));
-        while (count > 0 && cost(company, (int) count) > cents) {
+        // Many buyers together cannot push a price beyond any limit before the shares are split
+        double room = Math.log(MOST_PRICE * company.start / stocks.get(company).price);
+        double paid = Math.log1p(Math.max(0, cents) / (exact(company) * (1 + FEE) * depth(company)));
+        int most = (int) Math.max(0, Math.min(Math.floor(room * depth(company)), MOST_SHARES - shares(player, company)));
+        int count = (int) Math.min(most, Math.floor(paid * depth(company)) + 1);
+        while (count > 0 && cost(company, count) > cents) {
             count--;
         }
-        return (int) Math.max(0, count);
+        return count;
     }
 
     /** Returns false and changes nothing if that is not possible. */
@@ -411,6 +474,7 @@ public final class Exchange {
         Holding own = holdings.computeIfAbsent(player, p -> new EnumMap<>(Company.class)).computeIfAbsent(company, c -> new Holding());
         own.shares += count;
         own.paid += cost;
+        move(company, count);
         dirty = true;
         return true;
     }
@@ -421,6 +485,7 @@ public final class Exchange {
             return -1;
         }
         Holding own = holdings.get(player).get(company);
+        long proceeds = proceeds(company, count);
         long part = own.paid * count / own.shares;
         own.dividends -= own.dividends * count / own.shares;
         own.shares -= count;
@@ -428,8 +493,9 @@ public final class Exchange {
         if (own.shares == 0) {
             holdings.get(player).remove(company);
         }
+        move(company, -count);
         dirty = true;
-        return economy.earn(player, proceeds(company, count), "Sold " + count + " x " + company.title, company.icon);
+        return economy.earn(player, proceeds, "Sold " + count + " x " + company.title, company.icon);
     }
 
     // --- storage
@@ -448,7 +514,8 @@ public final class Exchange {
                     stock.price = Double.parseDouble(parts[0]);
                     stock.unrest = Double.parseDouble(parts[1]);
                     stock.closed = Integer.parseInt(parts[2]);
-                    SaveFile.require((stock.closed > 0 || stock.price > 0) && stock.price <= 2.0 * SPLIT_AT * company.start && stock.closed >= 0
+                    stock.split = parts.length > 4 ? Long.parseLong(parts[4]) : 1;
+                    SaveFile.require(stock.split > 0 && (stock.closed > 0 || stock.price > 0) && stock.price <= 2.0 * SPLIT_AT * company.start && stock.closed >= 0
                         && stock.unrest >= 0 && stock.unrest <= 10, text);
                     for (String price : parts[3].split(" ")) {
                         if (!price.isEmpty()) {
@@ -470,7 +537,17 @@ public final class Exchange {
                     own.paid = Long.parseLong(parts[1]);
                     SaveFile.require(own.shares > 0, p.getProperty(key));
                     own.dividends = parts.length > 2 ? Long.parseLong(parts[2]) : 0; // not counted in version 1.13
-                    holdings.computeIfAbsent(UUID.fromString(name[1]), id -> new EnumMap<>(Company.class)).put(Company.valueOf(name[2]), own);
+                    UUID player = UUID.fromString(name[1]);
+                    Company company = Company.valueOf(name[2]);
+                    if (parts.length > 3) {
+                        holdings.computeIfAbsent(player, id -> new EnumMap<>(Company.class)).put(company, own);
+                    } else {
+                        // Bought when nobody moved a price. As if that never happened, but nobody loses what they gained
+                        refunds.merge(player, Math.max(own.paid, (long) (price(company) * (double) own.shares * (1 - FEE))), Long::sum);
+                        dirty = true;
+                    }
+                } else if (key.startsWith("refund.")) {
+                    refunds.merge(UUID.fromString(key.substring(7)), Long.parseLong(p.getProperty(key)), Long::sum);
                 }
             }
         } catch (RuntimeException e) {
@@ -489,14 +566,15 @@ public final class Exchange {
         stocks.forEach((company, stock) -> {
             StringBuilder past = new StringBuilder();
             stock.past.forEach(price -> past.append(past.length() == 0 ? "" : " ").append(price));
-            p.setProperty("stock." + company.name(), stock.price + "@" + stock.unrest + "@" + stock.closed + "@" + past);
+            p.setProperty("stock." + company.name(), stock.price + "@" + stock.unrest + "@" + stock.closed + "@" + past + "@" + stock.split);
         });
         int i = 0;
         for (News item : news) {
             p.setProperty("news." + i++, item.company.name() + "@" + item.time + "@" + item.good + "@" + item.text);
         }
         holdings.forEach((player, all) -> all.forEach((company, own) ->
-            p.setProperty("shares." + player + "." + company.name(), own.shares + "@" + own.paid + "@" + own.dividends)));
+            p.setProperty("shares." + player + "." + company.name(), own.shares + "@" + own.paid + "@" + own.dividends + "@" + RULES)));
+        refunds.forEach((player, cents) -> p.setProperty("refund." + player, cents.toString()));
         SaveFile.write(file, p, "Better Minecraft Mod stock exchange. Money is in cents.");
         dirty = false;
     }

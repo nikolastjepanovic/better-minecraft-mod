@@ -473,6 +473,11 @@ public final class Economy {
         return share(player, cents);
     }
 
+    /** Money that the player had before, so the bank keeps nothing of it. */
+    public void giveBack(UUID player, long cents, String reason, String icon) {
+        add(player, cents, 0, reason, icon);
+    }
+
     /** @return what the bank kept */
     public long finishMission(UUID player, long pay, int level, String title) {
         Work done = work.computeIfAbsent(player, p -> new Work());

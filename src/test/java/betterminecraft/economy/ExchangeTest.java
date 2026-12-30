@@ -35,10 +35,11 @@ class ExchangeTest {
         exchange.tick(0, economy);
         long price = exchange.price(Company.CARROT);
         assertTrue(exchange.buy(economy, PLAYER, Company.CARROT, 100));
-        assertEquals(100_000_00 - (long) Math.ceil(price * 101.0), economy.balance(PLAYER), 1);
+        // A hundred shares lift the price by 0.08%, and on average they cost half of that more
+        assertEquals(100_000_00 - price * 101.0 * (1 + 50 / 120_000.0), economy.balance(PLAYER), 52); // the price has fractions of a cent
         assertFalse(exchange.sell(economy, PLAYER, Company.CARROT, 101) >= 0, "nobody can sell what is not there");
         assertEquals(0, exchange.sell(economy, PLAYER, Company.CARROT, 100));
-        assertEquals(100_000_00 - price * 2, economy.balance(PLAYER), 2);
+        assertEquals(100_000_00 - price * 2 * (1 + 50 / 120_000.0), economy.balance(PLAYER), 4);
         assertEquals(0, exchange.paid(PLAYER, Company.CARROT));
     }
 
@@ -81,28 +82,131 @@ class ExchangeTest {
         }
     }
 
-    /** In version 1.13 the exchange did not note what shares had paid out. */
     @Test
-    void sharesOfOlderVersionsStay() throws IOException {
-        Path file = dir.resolve("old");
+    void buyingLiftsThePriceAndSellingLowersIt() throws IOException {
+        for (Company company : Company.values()) {
+            Economy economy = rich("push" + company, 1_000_000_000_00L, PLAYER);
+            Exchange exchange = new Exchange(null, 1);
+            exchange.tick(0, economy);
+            long before = exchange.price(company);
+            for (int count : new int[] {1, 10, 100, 1000, Exchange.MOST_SHARES}) {
+                long cost = exchange.cost(company, count);
+                long after = exchange.priceAfter(company, count);
+                long balance = economy.balance(PLAYER);
+                assertTrue(exchange.buy(economy, PLAYER, company, count));
+                assertEquals(cost, balance - economy.balance(PLAYER), "the button says what it costs");
+                assertEquals(after, exchange.price(company), "and where the price goes");
+                List<Integer> past = exchange.past(company);
+                assertEquals(after, (long) past.get(past.size() - 1), "the chart shows it at once");
+                double average = cost / 1.01 / count;
+                assertTrue(average >= before - 0.5 && average <= after + 0.5 + 1.0 / count, company + ": between the first and the last share, " + average);
+                assertTrue(count < 1000 || after > before * 1.004, company + " goes up");
+                long proceeds = exchange.proceeds(company, count);
+                assertEquals(before, exchange.priceAfter(company, -count), 1);
+                assertEquals(proceeds, exchange.value(PLAYER, company));
+                balance = economy.balance(PLAYER);
+                exchange.sell(economy, PLAYER, company, count);
+                assertEquals(proceeds, economy.balance(PLAYER) - balance, "the button says what it brings");
+                assertEquals(before, exchange.price(company), "back to where it was");
+                assertEquals(cost / 1.01 * 0.99, proceeds, 3, "only the two fees are lost");
+            }
+        }
+        Exchange exchange = new Exchange(null, 1);
+        assertEquals(0.01, exchange.push(Company.DEEPSLATE, 1000), 0.0001);
+        assertTrue(exchange.push(Company.BANK, 1000) < exchange.push(Company.CREEPER, 1000));
+    }
+
+    /** However the trades are cut into pieces: without a change of the price in between, nobody gets more than they paid. */
+    @Test
+    void noOrderOfTradesEarnsAnything() throws IOException {
+        java.util.Random random = new java.util.Random(4);
+        for (int round = 0; round < 3000; round++) {
+            Company company = Company.values()[round % Company.values().length];
+            UUID other = new UUID(9, round);
+            Economy economy = rich("order", 10_000_000_00L, PLAYER, other);
+            Exchange exchange = new Exchange(null, round);
+            exchange.tick(0, economy);
+            long before = exchange.price(company);
+            for (int i = 0; i < 12; i++) {
+                int has = exchange.shares(PLAYER, company);
+                if (random.nextBoolean()) {
+                    exchange.buy(economy, PLAYER, company, 1 + random.nextInt(Math.max(1, Exchange.MOST_SHARES - has)));
+                } else if (has > 0) {
+                    exchange.sell(economy, PLAYER, company, 1 + random.nextInt(has));
+                }
+            }
+            if (exchange.shares(PLAYER, company) > 0) {
+                exchange.sell(economy, PLAYER, company, exchange.shares(PLAYER, company));
+            }
+            assertTrue(economy.balance(PLAYER) <= 10_000_000_00L, company + " gives money away");
+            assertEquals(before, exchange.price(company), 1);
+        }
+    }
+
+    /** Whoever has shares from before version 1.17 gets back all that they paid, once, and starts again. */
+    @Test
+    void oldSharesArePaidBack() throws IOException {
+        Path file = dir.resolve("before");
+        UUID gained = new UUID(3, 3), late = new UUID(3, 4), none = new UUID(3, 5);
         StringBuilder text = new StringBuilder("seed=5\nstep=2400\n");
         for (Company company : Company.values()) {
             text.append("stock.").append(company.name()).append('=').append((double) company.start).append("@1.0@0@").append(company.start).append('\n');
         }
-        java.nio.file.Files.writeString(file, text + "shares." + PLAYER + ".BANK=70@123456\n");
-        Economy economy = rich("a", 0, PLAYER);
+        java.nio.file.Files.writeString(file, text + "shares." + PLAYER + ".DEEPSLATE=1000@13418450@0\nshares." + PLAYER + ".BANK=10@151500@75\n"
+            + "shares." + gained + ".DEEPSLATE=100@500000@0\nshares." + late + ".OCEAN=1@3030\n");
+        Economy economy = rich("back", 100_00, PLAYER, gained, late, none);
         Exchange exchange = new Exchange(file);
-        assertEquals(70, exchange.shares(PLAYER, Company.BANK));
-        assertEquals(123456, exchange.paid(PLAYER, Company.BANK));
-        assertEquals(0, exchange.dividends(PLAYER, Company.BANK));
-        exchange.tick(6 * Economy.DAY + 2400L * Exchange.STEP, economy);
-        long paidOut = exchange.dividends(PLAYER, Company.BANK);
-        assertTrue(paidOut > 0);
-        assertEquals(paidOut, economy.balance(PLAYER), "the dividends are the only income");
+        for (Company company : Company.values()) {
+            assertEquals(0, exchange.shares(PLAYER, company), "as if they never bought any");
+            assertEquals(company.start, exchange.price(company), "and the prices stay");
+        }
+        Economy.Notice notice = exchange.refund(PLAYER, economy);
+        assertTrue(notice.text.contains("$135,699.50") && notice.good, notice.text);
+        assertEquals(100_00 + 134_184_50 + 1_515_00, economy.balance(PLAYER), "all that they paid, with the fees");
+        assertEquals(null, exchange.refund(PLAYER, economy), "only once");
+        assertEquals(null, exchange.refund(none, economy));
+        exchange.refund(gained, economy);
+        assertEquals(100_00 + 120_00 * 99, economy.balance(gained), "nobody loses what they gained");
+        // The third one comes much later
+        assertTrue(exchange.buy(economy, PLAYER, Company.DEEPSLATE, 500));
         exchange.save();
-        assertEquals(paidOut, new Exchange(file).dividends(PLAYER, Company.BANK));
-        exchange.sell(economy, PLAYER, Company.BANK, 35);
-        assertEquals(paidOut / 2.0, exchange.dividends(PLAYER, Company.BANK), 1, "half of the shares, half of what they paid");
+        Exchange loaded = new Exchange(file);
+        assertEquals(500, loaded.shares(PLAYER, Company.DEEPSLATE), "new shares stay");
+        assertEquals(null, loaded.refund(PLAYER, economy));
+        assertEquals(null, loaded.refund(gained, economy));
+        loaded.refund(late, economy);
+        assertEquals(100_00 + 30_30, economy.balance(late));
+        loaded.save();
+        assertEquals(null, new Exchange(file).refund(late, economy));
+    }
+
+    /** Many players buy all they can: the price has a limit, and the world can still be read afterwards. */
+    @Test
+    void manyBuyersCannotBreakTheExchange() throws IOException {
+        Economy economy = rich("many", 0);
+        Exchange exchange = new Exchange(dir.resolve("many-x"), 8);
+        exchange.tick(0, economy);
+        for (int i = 0; i < 60; i++) {
+            UUID player = new UUID(5, i);
+            economy.earn(player, 1_000_000_000_00L, "Test", "paper");
+            int count = exchange.affordable(player, Company.CREEPER, economy.balance(player));
+            assertEquals(count > 0, exchange.buy(economy, player, Company.CREEPER, count));
+        }
+        assertTrue(exchange.price(Company.CREEPER) <= 2 * Exchange.SPLIT_AT * Company.CREEPER.start);
+        exchange.save();
+        Exchange loaded = new Exchange(dir.resolve("many-x"));
+        loaded.tick(2 * Exchange.STEP, economy);
+        exchange.tick(2 * Exchange.STEP, economy);
+        assertEquals(exchange.price(Company.CREEPER), loaded.price(Company.CREEPER));
+        double push = loaded.push(Company.CREEPER, 4000);
+        assertEquals(0.02, push, 0.001, "four times the shares after a split, and the same push");
+        for (int i = 0; i < 60; i++) {
+            UUID player = new UUID(5, i);
+            loaded.sell(economy, player, Company.CREEPER, loaded.shares(player, Company.CREEPER));
+        }
+        assertTrue(loaded.price(Company.CREEPER) > 0);
+        loaded.save();
+        new Exchange(dir.resolve("many-x"));
     }
 
     /** Dividends, splits and bankruptcies included: 0.15% a day for every company, no more and no less. */

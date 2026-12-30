@@ -804,11 +804,13 @@ final class MoneyPlay extends MorePlay {
                 int which = i;
                 long before = balance();
                 onServer(() -> { // both in one moment, so that no price can change between them
+                    long cost = exchange.cost(company, count), first = exchange.price(company), then = exchange.priceAfter(company, count);
                     player().containerMenu.clicked(36 + which, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player());
-                    expect(exchange.shares(id(), company) == count && before - economy().balance(id()) == exchange.cost(company, count), company + ": buys " + count);
+                    expect(exchange.shares(id(), company) == count && before - economy().balance(id()) == cost && exchange.price(company) == then && then >= first, company + ": buys " + count);
                     player().containerMenu.clicked(41 + which, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player());
                     long lost = before - economy().balance(id());
                     expect(exchange.shares(id(), company) == 0 && lost >= 0.0199 * exchange.price(company) * count, company + ": " + count + " cost " + lost);
+                    expect(Math.abs(exchange.price(company) - first) <= 1, company + ": the price is back at " + first);
                     return null;
                 });
             }
@@ -823,6 +825,8 @@ final class MoneyPlay extends MorePlay {
         money(100_000_000_00L);
         click(39, 0, "PICKUP");
         expect(exchange.shares(id(), Exchange.Company.DEEPSLATE) == Exchange.MOST_SHARES, "as many as allowed");
+        expect(lore(button(40)).contains("Buying 1,000 shares lifts the price by 1.0%"), "what a purchase does: " + lore(button(40)));
+        expect(lore(button(44)).contains("The price goes to") && lore(button(44)).contains("(-9.5%)"), "what the sale of all does: " + lore(button(44)));
         click(36, 0, "PICKUP");
         expect(lore(button(49)).contains("Nobody may own more than 10,000"), "and no more: " + lore(button(49)));
         for (int i = 0; i < 9; i++) {
@@ -833,6 +837,20 @@ final class MoneyPlay extends MorePlay {
         click(44, 0, "PICKUP");
         expect(exchange.shares(id(), Exchange.Company.DEEPSLATE) == 0, "all sold");
         close();
+        // Shares from before 1.17 are paid back, once, while the player is there to read it
+        money(5_00);
+        onServer(() -> {
+            java.lang.reflect.Field refunds = Exchange.class.getDeclaredField("refunds");
+            refunds.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            Map<java.util.UUID, Long> all = (Map<java.util.UUID, Long>) refunds.get(exchange);
+            all.put(id(), 74_184_50L);
+            return null;
+        });
+        waitFor("the old shares to be paid back", 10, () -> balance() == 74_189_50L);
+        waitFor("the message about it", 10, () -> chat().contains("You got $74,184.50 back for your old shares"));
+        pause(1500);
+        expect(balance() == 74_189_50L, "only once: " + balance());
     }
 
     // --- 1.14

@@ -565,6 +565,10 @@ Selling pays 35% of the price, and 5% for diamond gear and chainmail. Goods in d
 
 Shares grow by about 0.15% a day, so buying and selling costs as much as 13 days bring. Be patient.
 
+Buying lifts the price and selling lowers it: 1,000 shares of Deepslate Mining by 1.0%.
+
+Every share costs a little more than the one before, so a push alone earns nothing. The buttons show the average and the new price.
+
 News can move a price a lot. If a company goes bankrupt, you only get its last, low price. Do not put all your money into one.
 ## Loans
 /loan lends you money and shows what you pay back. Paying back early is cheaper. Every loan you repay without being late lets you borrow more the next time.

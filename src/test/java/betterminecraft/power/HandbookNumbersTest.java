@@ -169,6 +169,7 @@ class HandbookNumbersTest {
         fact.accept("Buying and selling", "Goods in demand pay " + Math.round(100 * decimal(Economy.class, "DEMAND_BONUS") - 100) + "% more");
         fact.accept("Jobs", Career.values().length == 6 ? "shows six careers" : "?");
         fact.accept("Stock Exchange", Exchange.Company.values().length == 9 ? "shows nine companies" : "?");
+        fact.accept("Stock Exchange", String.format(Locale.ROOT, "1,000 shares of Deepslate Mining by %.1f%%", 100 * new Exchange(null).push(Exchange.Company.DEEPSLATE, 1000)));
         fact.accept("Stock Exchange", "every " + Exchange.STEP / 20 + " seconds");
         fact.accept("Stock Exchange", "The bank keeps " + Math.round(100 * Exchange.FEE) + "% of every trade");
         double growth = 100 * decimal(Exchange.class, "GROWTH");

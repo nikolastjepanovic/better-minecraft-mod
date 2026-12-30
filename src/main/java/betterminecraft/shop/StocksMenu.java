@@ -97,10 +97,11 @@ public final class StocksMenu extends ButtonMenu {
     private void buy(int wanted) {
         int possible = exchange.affordable(id, company, economy.balance(id));
         int count = wanted == Integer.MAX_VALUE ? possible : wanted;
+        long cost = exchange.cost(company, Math.max(0, count));
         if (!exchange.isOpen(company)) {
             fail("This company is bankrupt. A new one opens soon");
         } else if (count > 0 && count <= possible && exchange.buy(economy, id, company, count)) {
-            succeed(Compat.text("Bought " + shares(count) + " for " + Money.format(exchange.cost(company, count)), ChatFormatting.GREEN));
+            succeed(Compat.text("Bought " + shares(count) + " for " + Money.format(cost) + ". One costs " + Money.format(exchange.price(company)) + " now", ChatFormatting.GREEN));
         } else if (exchange.shares(id, company) + Math.max(1, count) > Exchange.MOST_SHARES) {
             fail(String.format(Locale.ROOT, "Nobody may own more than %,d shares of a company", Exchange.MOST_SHARES));
         } else {
@@ -158,6 +159,7 @@ public final class StocksMenu extends ButtonMenu {
             lines.add(Compat.text("Close to bankruptcy!", ChatFormatting.RED));
         }
         int shares = exchange.shares(id, which);
+        lines.add(gray(String.format(Locale.ROOT, "Buying 1,000 shares lifts the price by %.1f%%", exchange.push(which, 1000) * 100)));
         lines.add(gray("You have " + shares(shares)));
         if (shares > 0) {
             lines.addAll(own(exchange.value(id, which), exchange.paid(id, which), exchange.dividends(id, which)));
@@ -194,7 +196,8 @@ public final class StocksMenu extends ButtonMenu {
         List<Component> lines = new ArrayList<>(own(exchange.value(id), paid, dividends));
         lines.add(gray("Nobody knows where a price goes next. Shares grow"));
         lines.add(gray("a little over many days, and can also lose nearly everything"));
-        lines.add(gray("Buying and selling costs 1% each"));
+        lines.add(gray("Buying and selling costs 1% each. Buying a lot lifts"));
+        lines.add(gray("the price, and selling a lot pushes it down again"));
         slots.setItem(ALL, button(Items.GOLD_BLOCK, Compat.text("All your shares", ChatFormatting.YELLOW), lines.toArray(new Component[0])));
         List<Exchange.News> news = exchange.news();
         for (int i = 0; i < news.size() && i < 9; i++) {
@@ -206,17 +209,32 @@ public final class StocksMenu extends ButtonMenu {
         slots.setItem(BACK, button(Items.OAK_DOOR, Compat.text("Back to the shop", ChatFormatting.AQUA)));
     }
 
+    private static Component average(double cents, int count) {
+        return gray(count == 0 ? "" : "On average " + Money.format(Math.round(cents / count)) + " for each share");
+    }
+
+    /** What a share costs after the click. */
+    private Component after(long price) {
+        long now = exchange.price(company);
+        double change = now == 0 ? 0 : price / (double) now - 1;
+        return Compat.join(gray("The price goes to " + Money.format(price) + " "), Compat.text(String.format(Locale.ROOT, "(%+.1f%%)", change * 100 + 0.0),
+            price == now ? ChatFormatting.GRAY : price < now ? ChatFormatting.RED : ChatFormatting.GREEN));
+    }
+
     private void drawCompany() {
         for (int i = 0; i < AMOUNTS.length; i++) {
             boolean most = AMOUNTS[i] == Integer.MAX_VALUE;
             int buys = most ? exchange.affordable(id, company, economy.balance(id)) : AMOUNTS[i];
             ItemStack buy = button(Items.EMERALD, Compat.text(most ? "Buy as many as you can" : "Buy " + shares(buys), ChatFormatting.GREEN),
-                gray((most ? shares(buys) + " for " : "For ") + Money.format(exchange.cost(company, buys)) + ", with the fee of 1%"));
+                gray((most ? shares(buys) + " for " : "For ") + Money.format(exchange.cost(company, buys)) + ", with the fee of 1%"),
+                average(exchange.cost(company, buys) / (1 + Exchange.FEE), buys), after(exchange.priceAfter(company, buys)));
             buy.setCount(most ? 64 : Math.min(64, AMOUNTS[i]));
             slots.setItem(BUY + i, buy);
             int sells = most ? exchange.shares(id, company) : AMOUNTS[i];
+            long brings = exchange.proceeds(company, sells);
             ItemStack sell = button(Items.REDSTONE, Compat.text(most ? "Sell all" : "Sell " + shares(sells), ChatFormatting.RED),
-                gray((most ? shares(sells) + " for " : "For ") + Money.format(exchange.proceeds(company, sells)) + ", less the fee of 1%"));
+                gray((most ? shares(sells) + " for " : "For ") + Money.format(brings) + ", less the fee of 1%"),
+                average(brings / (1 - Exchange.FEE), sells), after(exchange.priceAfter(company, -sells)));
             sell.setCount(most ? 64 : Math.min(64, AMOUNTS[i]));
             slots.setItem(SELL + i, sell);
         }

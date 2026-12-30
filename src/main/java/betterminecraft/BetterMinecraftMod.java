@@ -153,6 +153,12 @@ public final class BetterMinecraftMod {
         }
         List<Economy.Notice> notices = economy.collect(Compat.now(current));
         if (stocks(current) != null) {
+            for (ServerPlayer player : current.getPlayerList().getPlayers()) {
+                Economy.Notice refund = stocks.refund(player.getUUID(), economy);
+                if (refund != null) {
+                    notices.add(refund);
+                }
+            }
             notices.addAll(stocks.tick(Compat.now(current), economy));
         }
         for (Economy.Notice notice : notices) {

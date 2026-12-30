@@ -244,8 +244,15 @@ class SavesTest {
         assertTrue(exchange.buy(economy, LATE, Company.BANK, 1)); // something has to change before it saves
         exchange.sell(economy, LATE, Company.BANK, 1);
         exchange.save();
-        before.replaceAll((key, value) -> key.toString().startsWith("shares.") ? value + "@0" : value); // the dividends, since 1.14.0
-        assertEquals(before, properties(Files.readAllBytes(file)));
+        // Since 1.17.0, shares split a company into more parts, and older shares are paid back
+        Properties after = properties(Files.readAllBytes(file));
+        before.replaceAll((key, value) -> key.toString().startsWith("stock.") ? value + "@1" : value);
+        assertTrue(before.keySet().removeIf(key -> key.toString().startsWith("shares.")));
+        assertTrue(after.keySet().removeIf(key -> key.toString().startsWith("refund.")));
+        assertEquals(before, after);
+        String text = Files.readString(file);
+        new Exchange(file).save();
+        assertEquals(text, Files.readString(file));
     }
 
     /** Whatever stops the game while it writes, the file that was there is whole. */
@@ -353,9 +360,12 @@ class SavesTest {
         assertEquals(1, homes.bought(LATE));
 
         Exchange exchange = new Exchange(copy("stocks-1.13.0.properties"));
-        assertEquals(100, exchange.shares(RICH, Company.REDSTONE));
-        assertEquals(27_754_80, exchange.paid(RICH, Company.REDSTONE));
         assertEquals(261_12, exchange.price(Company.REDSTONE));
-        assertEquals(7, exchange.shares(RICH, Company.CREEPER));
+        // Since 1.17.0, older shares are paid back: here 100 of Redstone Dynamics and 7 of Creeper Chemicals
+        assertEquals(0, exchange.shares(RICH, Company.REDSTONE));
+        Economy economy = new Economy(dir.resolve("refund"));
+        long had = economy.balance(RICH);
+        assertTrue(exchange.refund(RICH, economy) != null);
+        assertTrue(economy.balance(RICH) - had > 27_754_80, "all that they paid");
     }
 }

@@ -3175,8 +3175,10 @@ public class PlayTest implements ClientModInitializer {
         betterminecraft.economy.Exchange exchange = BetterMinecraftMod.stocks(client.getSingleplayerServer());
         betterminecraft.economy.Exchange.Company company = betterminecraft.economy.Exchange.Company.REDSTONE;
         check(exchange.past(company).size() == betterminecraft.economy.Exchange.KEPT, "a new world has a chart already");
+        long ten = exchange.cost(company, 10);
+        check(lines(38).contains("On average ") && lines(38).contains("The price goes to ") && lines(38).contains("(+0.1%)"), "buying 100 says how far it lifts the price: " + lines(38));
         click(37, 0, "PICKUP");
-        check(exchange.shares(player().getUUID(), company) == 10 && before - balance() == exchange.cost(company, 10), "ten shares");
+        check(exchange.shares(player().getUUID(), company) == 10 && before - balance() == ten, "ten shares");
         pause(300);
         check(lines(37).contains("with the fee of 1%"), "buying names the fee: " + lines(37));
         check(lines(42).contains("less the fee of 1%"), "selling names the fee: " + lines(42));
