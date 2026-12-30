@@ -1304,7 +1304,7 @@ final class MachinePlay extends MorePlay {
     // --- batteries
 
     private void batteries() throws Exception {
-        for (Machine size : new Machine[] {Machine.SMALL_BATTERY, Machine.MEDIUM_BATTERY, Machine.LARGE_BATTERY, Machine.VAULT}) {
+        for (Machine size : new Machine[] {Machine.SMALL_BATTERY, Machine.MEDIUM_BATTERY, Machine.LARGE_BATTERY, Machine.HUGE_BATTERY, Machine.VAULT, Machine.MEGA_VAULT}) {
             fresh();
             doNow(() -> {
                 player().getAbilities().instabuild = false;
@@ -1378,6 +1378,29 @@ final class MachinePlay extends MorePlay {
             vault.energy = 0;
             seconds(20);
             expect(vault.energy == 10_000 && PowerItems.energy(chest.getItem(1)) == 20_000, "only portable batteries are emptied: " + vault.energy);
+        });
+        fresh();
+        doNow(() -> {
+            // Every size of portable battery, there and back
+            Device vault = make(Machine.MEGA_VAULT, 0, 0, 0, 1_000_000);
+            Device station = make(Machine.CHARGER, 1, 0, 0, 0);
+            Container chest = box(1, 1, 0);
+            long all = 0;
+            for (betterminecraft.power.Portable size : betterminecraft.power.Portable.values()) {
+                chest.setItem(size.ordinal(), PowerItems.createPortable(size, 0));
+                same((long) size.capacity, PowerItems.missing(chest.getItem(size.ordinal())), size.id + " holds");
+                same(size.cents, PowerItems.price(chest.getItem(size.ordinal())), size.id + " costs");
+                same(size.title, new ItemStack(chest.getItem(size.ordinal()).getItem()).getHoverName().getString(), "the name of " + size.id);
+                all += size.capacity;
+            }
+            seconds((int) (all / 2000) + 10);
+            same(1_000_000 - all, vault.energy, "all sizes are full");
+            for (betterminecraft.power.Portable size : betterminecraft.power.Portable.values()) {
+                same((long) size.capacity, PowerItems.energy(chest.getItem(size.ordinal())), size.id + " is full");
+            }
+            grid().choose(station, "empty");
+            seconds((int) (all / 2000) + 10);
+            same(1_000_000L, vault.energy, "all of it is back");
         });
         fresh();
         doNow(() -> {

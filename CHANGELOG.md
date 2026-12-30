@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.16.0
+
+- **Bigger batteries:** the Huge Battery stores 5,000,000 E and the Mega Vault 100,000,000 E
+- **Bigger portable batteries:** the Large one carries 50,000 E and the Huge one 250,000 E
+
 ## 1.15.1
 
 - **Fuel Generator:** makes 15 E per second instead of 10, and gets half as much more out of its fuel: coal gives 150 E, charcoal 75 E, a coal block 1,350 E. Coal that is already in your generators counts, too

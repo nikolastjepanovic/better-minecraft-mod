@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/mega_vault"
+    },
+    "lit=true": {
+      "model": "bmm:block/mega_vault_on"
+    }
+  }
+}

@@ -10,6 +10,7 @@ import betterminecraft.economy.PriceTable;
 import betterminecraft.power.Drone;
 import betterminecraft.power.EnergyWeapon;
 import betterminecraft.power.Machine;
+import betterminecraft.power.Portable;
 import betterminecraft.power.PowerGrid;
 import betterminecraft.power.PowerItems;
 import betterminecraft.power.Repulsor;
@@ -203,11 +204,13 @@ final class BlueprintMenu extends ButtonMenu {
                 sell(new ItemStack(PowerItems.uraniumRod()), Machine.ROD_CENTS, 16, gray("Fuel for a Nuclear Reactor: " + PowerItems.format(Machine.ROD_ENERGY)));
             }
             case GRID -> {
-                offer(Machine.CONDUIT, Machine.LINK, Machine.HUB, Machine.RELAY, Machine.SELLER, Machine.SCREEN);
+                offer(Machine.CONDUIT, Machine.LINK, Machine.HUB, Machine.RELAY, Machine.SELLER, Machine.SCREEN, Machine.CHARGER);
                 row();
-                offer(Machine.SMALL_BATTERY, Machine.MEDIUM_BATTERY, Machine.LARGE_BATTERY, Machine.VAULT, Machine.CHARGER);
-                sell(PowerItems.createPortable(0), Machine.PORTABLE_CENTS, 1, gray("Carries " + PowerItems.format(Machine.PORTABLE_CAPACITY) + " in your inventory"),
-                    gray("Fill and empty it in the window of a battery"));
+                offer(Machine.SMALL_BATTERY, Machine.MEDIUM_BATTERY, Machine.LARGE_BATTERY, Machine.HUGE_BATTERY, Machine.VAULT, Machine.MEGA_VAULT);
+                for (Portable size : Portable.values()) {
+                    sell(PowerItems.createPortable(size, 0), size.cents, 1, gray("Carries " + PowerItems.format(size.capacity) + " in your inventory"),
+                        gray("Fill and empty it in the window of a battery"));
+                }
             }
             case MACHINES -> {
                 offer(Machine.FURNACE, Machine.MINER, Machine.FARM, Machine.MAGNET, Machine.REPAIR, Machine.ELEVATOR, Machine.TELEPORTER);

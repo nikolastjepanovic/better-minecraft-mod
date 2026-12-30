@@ -47,8 +47,11 @@ public enum Machine {
     SMALL_BATTERY("small_battery", "Small Battery", 10_000, 5000, "iron_ingot 16, redstone_block 4, gold_ingot 4", "Stores 10,000 E"),
     MEDIUM_BATTERY("medium_battery", "Medium Battery", 100_000, 20000, "iron_block 4, redstone_block 16, gold_block 4", "Stores 100,000 E"),
     LARGE_BATTERY("large_battery", "Large Battery", 1_000_000, 60000, "diamond_block 2, gold_block 16, redstone_block 64", "Stores 1,000,000 E"),
+    HUGE_BATTERY("huge_battery", "Huge Battery", 5_000_000, 120000, "diamond_block 6, gold_block 32, redstone_block 128, obsidian 16", "Stores 5,000,000 E"),
     VAULT("power_vault", "Power Vault", 21_600_000, 250000, "diamond_block 16, gold_block 64, redstone_block 256, obsidian 64",
         "Stores 21,600,000 E", "As much as 40 double chests of portable batteries"),
+    MEGA_VAULT("mega_vault", "Mega Vault", 100_000_000, 600000, "netherite_ingot 4, diamond_block 40, gold_block 128, redstone_block 512, obsidian 128",
+        "Stores 100,000,000 E", "The largest battery there is"),
     CHARGER("battery_station", "Battery Station", 0, 25000, "iron_block 8, redstone_block 16, hopper 4",
         "Charges everything in the chests beside it:", "portable batteries, weapons and suits",
         "Can also empty portable batteries into the network", String.format(java.util.Locale.ROOT, "%,d E per second", Machine.CHARGER_SPEED)),
@@ -153,7 +156,6 @@ public enum Machine {
     /** Bioreactor fuel costs this much per E, so that bought plants never pay off. */
     private static final int ORGANIC_CENTS = 5;
     public static final int PORTABLE_CAPACITY = 10_000;
-    public static final long PORTABLE_CENTS = 1500_00;
 
     public final String id;
     public final String title;
@@ -183,7 +185,7 @@ public enum Machine {
     }
 
     public boolean isBattery() {
-        return this == SMALL_BATTERY || this == MEDIUM_BATTERY || this == LARGE_BATTERY || this == VAULT;
+        return this == SMALL_BATTERY || this == MEDIUM_BATTERY || this == LARGE_BATTERY || this == HUGE_BATTERY || this == VAULT || this == MEGA_VAULT;
     }
 
     /** Holds electricity that others can use, or that it needs for something large. */

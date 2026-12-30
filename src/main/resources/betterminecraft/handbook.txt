@@ -216,22 +216,31 @@ Rods are only used up while something takes the energy.
 A thin cable for $25. It connects with everything electric that it touches, on all six sides, and by itself bends around corners.
 
 It loses nothing on the way, however long it is. Under water it works, too.
-## Batteries = small_battery medium_battery large_battery
+## Batteries = small_battery medium_battery large_battery huge_battery
 They fill up when there is more electricity than you use, and give it back when there is less.
 
 Small: 10,000 E
 Medium: 100,000 E
 Large: 1,000,000 E
+Huge: 5,000,000 E
 
 Put one anywhere in the network. Several count as one large battery.
 
 For the night, a house with 10 lamps and 5 street lights needs about 15,000 E.
-## Power Vault = power_vault
-The largest battery: 21,600,000 E in one block, as much as 40 double chests of portable batteries.
+## Vaults = power_vault mega_vault
+Power Vault: 21,600,000 E in one block, as much as 40 double chests of portable batteries.
 
 It is meant for a reactor, which fills it in 6 hours.
+
+Mega Vault: 100,000,000 E, the largest battery there is.
 ## Portable Battery
-Carries 10,000 E in your inventory. Open the window of any battery, click it to fill it, or let it be emptied there.
+Carries energy in your inventory:
+
+Small: 10,000 E
+Large: 50,000 E
+Huge: 250,000 E
+
+Open the window of any battery, click to fill it, or let it be emptied there.
 
 Your power suit, drone, helicopter and boat take energy from it.
 ## Battery Station = battery_station

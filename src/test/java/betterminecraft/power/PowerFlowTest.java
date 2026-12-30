@@ -203,7 +203,7 @@ class PowerFlowTest {
     @Test
     void batteriesKeepTheExactSum() {
         Random random = new Random(5);
-        Machine[] sizes = {Machine.SMALL_BATTERY, Machine.MEDIUM_BATTERY, Machine.LARGE_BATTERY, Machine.VAULT};
+        Machine[] sizes = {Machine.SMALL_BATTERY, Machine.MEDIUM_BATTERY, Machine.LARGE_BATTERY, Machine.HUGE_BATTERY, Machine.VAULT, Machine.MEGA_VAULT};
         for (int i = 0; i < 20_000; i++) {
             List<Device> batteries = new ArrayList<>();
             for (int n = 0; n < 1 + random.nextInt(60); n++) {

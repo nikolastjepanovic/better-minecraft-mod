@@ -11,8 +11,11 @@ import net.minecraft.world.level.Level;
 
 /** Carries energy. In the hand of somebody who wears the power suit, it loads the {@link Repulsor}. */
 final class PortableBattery extends RightClickItem {
-    PortableBattery(Properties properties) {
+    final Portable size;
+
+    PortableBattery(Portable size, Properties properties) {
         super(properties);
+        this.size = size;
     }
 
     /** How much energy is in all portable batteries of a player. */

@@ -37,10 +37,10 @@ Every release lists the **SHA-256** hash of the file in the release notes. Virus
 To check the hash yourself, compare it with the one in the release notes. If yours is the same, you have the original file. On Windows, open PowerShell in your download folder:
 
 ```powershell
-Get-FileHash .\better-minecraft-mod-1.15.1.jar -Algorithm SHA256
+Get-FileHash .\better-minecraft-mod-1.16.0.jar -Algorithm SHA256
 ```
 
-On Linux: `sha256sum better-minecraft-mod-1.15.1.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.15.1.jar`
+On Linux: `sha256sum better-minecraft-mod-1.16.0.jar`. On macOS: `shasum -a 256 better-minecraft-mod-1.16.0.jar`
 
 ## Installation
 
@@ -173,10 +173,11 @@ Open `/shop` and choose **Electricity**. You buy a blueprint once, and from then
 
 | Stores and carries | Price | |
 | --- | --- | --- |
-| Small / Medium / Large Battery | $5,000 / $20,000 / $60,000 (blueprint) | 10,000 / 100,000 / 1,000,000 E |
+| Small / Medium / Large / Huge Battery | $5,000 / $20,000 / $60,000 / $120,000 (blueprint) | 10,000 / 100,000 / 1,000,000 / 5,000,000 E |
 | Power Vault | $250,000 (blueprint) | 21,600,000 E, as much as 40 double chests of portable batteries |
+| Mega Vault | $600,000 (blueprint) | 100,000,000 E, the largest battery |
 | Battery Station | $25,000 (blueprint) | Charges portable batteries, weapons and suits in the chests beside it and vehicles within 6 blocks, or empties batteries into the network |
-| Portable Battery | $1,500, ready-made | 10,000 E in your inventory. Fill and empty it in the window of a battery |
+| Portable Battery, also Large and Huge | $1,500 / $5,000 / $15,000, ready-made | 10,000 / 50,000 / 250,000 E in your inventory. Fill and empty it in the window of a battery |
 | Power Conduit | $25, ready-made | A thin cable. It shines while electricity flows. Machines side by side need none |
 | Wireless Hub | $25,000 (blueprint) | Powers everything within 16 blocks, without cables. Hubs reach each other over 64 blocks |
 | Dimension Relay | $60,000 (blueprint) | All your relays are connected, at any distance and between dimensions |

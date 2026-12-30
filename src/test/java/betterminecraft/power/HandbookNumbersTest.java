@@ -107,9 +107,13 @@ class HandbookNumbersTest {
         fact.accept("Batteries", "Medium: " + e(Machine.MEDIUM_BATTERY.capacity));
         fact.accept("Batteries", "Large: " + e(Machine.LARGE_BATTERY.capacity));
         fact.accept("Batteries", "a house with 10 lamps and 5 street lights needs about " + e(600 * (10 * Machine.LAMP_USE + 5 * Machine.STREET_USE)));
-        fact.accept("Power Vault", e(Machine.VAULT.capacity) + " in one block, as much as " + Machine.VAULT.capacity / Machine.PORTABLE_CAPACITY / 54 + " double chests");
-        fact.accept("Power Vault", "fills it in " + Machine.VAULT.capacity / Machine.REACTOR_POWER / 3600 + " hours");
-        fact.accept("Portable Battery", "Carries " + e(Machine.PORTABLE_CAPACITY));
+        fact.accept("Batteries", "Huge: " + e(Machine.HUGE_BATTERY.capacity));
+        fact.accept("Vaults", e(Machine.VAULT.capacity) + " in one block, as much as " + Machine.VAULT.capacity / Machine.PORTABLE_CAPACITY / 54 + " double chests");
+        fact.accept("Vaults", "Mega Vault: " + e(Machine.MEGA_VAULT.capacity));
+        fact.accept("Vaults", "fills it in " + Machine.VAULT.capacity / Machine.REACTOR_POWER / 3600 + " hours");
+        fact.accept("Portable Battery", "Small: " + e(Portable.SMALL.capacity));
+        fact.accept("Portable Battery", "Large: " + e(Portable.LARGE.capacity));
+        fact.accept("Portable Battery", "Huge: " + e(Portable.HUGE.capacity));
         fact.accept("Battery Station", "within " + number(betterminecraft.power.Field.class, "PARKING") + " blocks. " + e(Machine.CHARGER_SPEED) + " per second");
         fact.accept("Wireless Hub", "within " + Machine.HUB_RADIUS + " blocks around it");
         fact.accept("Wireless Hub", "find each other over " + Machine.HUB_LINK + " blocks");

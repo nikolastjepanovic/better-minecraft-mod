@@ -32,7 +32,7 @@ public final class PowerItems {
     private static final Map<EnergyWeapon.Kind, Item> WEAPONS = new EnumMap<>(EnergyWeapon.Kind.class);
     private static final Map<SuitPiece.Kind, Item> SUIT = new EnumMap<>(SuitPiece.Kind.class);
     private static boolean itemsWaiting;
-    private static Item portableBattery;
+    private static final Map<Portable, Item> PORTABLES = new EnumMap<>(Portable.class);
     private static Item returnRemote;
     private static Item uraniumRod;
     private static Item drone;
@@ -85,8 +85,11 @@ public final class PowerItems {
         }
         Furniture.registerItems();
         Vehicles.registerItems();
-        portableBattery = new PortableBattery(Compat.itemProperties("portable_battery", false).stacksTo(1));
-        Compat.register("portable_battery", portableBattery);
+        for (Portable size : Portable.values()) {
+            PortableBattery battery = new PortableBattery(size, Compat.itemProperties(size.id, false).stacksTo(1));
+            Compat.register(size.id, battery);
+            PORTABLES.put(size, battery);
+        }
         returnRemote = new ReturnRemote(Compat.itemProperties("return_remote", false).stacksTo(1));
         Compat.register("return_remote", returnRemote);
         for (EnergyWeapon.Kind kind : EnergyWeapon.Kind.values()) {
@@ -145,7 +148,7 @@ public final class PowerItems {
     }
 
     public static boolean isPortable(ItemStack stack) {
-        return !stack.isEmpty() && stack.getItem() == portableBattery;
+        return !stack.isEmpty() && stack.getItem() instanceof PortableBattery;
     }
 
     /** A machine as an item, which keeps the energy inside. */
@@ -154,7 +157,11 @@ public final class PowerItems {
     }
 
     public static ItemStack createPortable(long energy) {
-        return charged(new ItemStack(portableBattery), energy);
+        return createPortable(Portable.SMALL, energy);
+    }
+
+    public static ItemStack createPortable(Portable size, long energy) {
+        return charged(new ItemStack(PORTABLES.get(size)), energy);
     }
 
     public static ItemStack create(EnergyWeapon.Kind kind, long energy) {
@@ -177,7 +184,7 @@ public final class PowerItems {
                 return piece.getKey().cents;
             }
         }
-        return isPortable(stack) ? Machine.PORTABLE_CENTS : stack.getItem() == drone ? Drone.CENTS : stack.getItem() == surveyor ? Surveyor.CENTS
+        return stack.getItem() instanceof PortableBattery battery ? battery.size.cents : stack.getItem() == drone ? Drone.CENTS : stack.getItem() == surveyor ? Surveyor.CENTS
             : stack.getItem() instanceof VehicleItem vehicle ? vehicle.kind.cents
             : stack.getItem() instanceof EnergyWeapon weapon ? weapon.kind.cents : 0;
     }
@@ -193,7 +200,7 @@ public final class PowerItems {
         if (!stack.isEmpty() && stack.getItem() instanceof VehicleItem) {
             return ((VehicleItem) stack.getItem()).kind.capacity;
         }
-        return isPortable(stack) ? Machine.PORTABLE_CAPACITY
+        return isPortable(stack) ? ((PortableBattery) stack.getItem()).size.capacity
             : !stack.isEmpty() && stack.getItem() instanceof EnergyWeapon ? ((EnergyWeapon) stack.getItem()).kind.capacity : 0;
     }
 

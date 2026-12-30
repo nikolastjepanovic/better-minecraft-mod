@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "lit=false": {
+      "model": "bmm:block/huge_battery"
+    },
+    "lit=true": {
+      "model": "bmm:block/huge_battery_on"
+    }
+  }
+}
