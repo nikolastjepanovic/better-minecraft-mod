@@ -53,6 +53,35 @@ class PowerFlowTest {
         return devices.stream().filter(device -> device.machine == Machine.LAMP || device.machine == Machine.SHIELD).mapToLong(device -> device.spent).sum();
     }
 
+    /** Whoever charges something at a battery gets it from all that are connected, first from that one. */
+    @Test
+    void connectedBatteriesChargeTogether() {
+        Device small = device(Machine.LARGE_BATTERY, 7000, 0);
+        Device large = device(Machine.MEGA_VAULT, 700_000, 0);
+        assertEquals(20_000, PowerGrid.draw(List.of(small, large), 20_000));
+        assertEquals(0, small.energy);
+        assertEquals(687_000, large.energy);
+        assertEquals(687_000, PowerGrid.draw(List.of(small, large), 1_000_000), "no more than there is");
+        assertEquals(0, PowerGrid.draw(List.of(small, large), 5));
+        assertEquals(-1_500_000, PowerGrid.draw(List.of(small, large), -1_500_000));
+        assertEquals(1_000_000, small.energy, "full");
+        assertEquals(500_000, large.energy, "and the rest goes on");
+        Random random = new Random(3);
+        for (int i = 0; i < 20_000; i++) {
+            List<Device> all = new ArrayList<>();
+            for (Machine kind : new Machine[] {Machine.SMALL_BATTERY, Machine.HUGE_BATTERY, Machine.VAULT}) {
+                all.add(device(kind, random.nextInt(4) == 0 ? kind.capacity : (long) (random.nextDouble() * kind.capacity), 0));
+            }
+            long before = total(all);
+            long wanted = random.nextInt(60_000_000) - 30_000_000;
+            long room = all.stream().mapToLong(each -> each.machine.capacity - each.energy).sum();
+            long moved = PowerGrid.draw(all, wanted);
+            assertEquals(before - moved, total(all));
+            assertEquals(wanted > 0 ? Math.min(wanted, before) : -Math.min(-wanted, room), moved);
+            assertTrue(all.stream().allMatch(each -> each.energy >= 0 && each.energy <= each.machine.capacity));
+        }
+    }
+
     @Test
     void nothingIsMadeOrLostInAnyMix() {
         for (int seed = 0; seed < 3000; seed++) {

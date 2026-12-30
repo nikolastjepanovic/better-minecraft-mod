@@ -671,6 +671,37 @@ public final class PowerGrid {
     }
 
     /** Fills all batteries to the same level. */
+    /**
+     * Takes energy out of a battery and all others that are connected to it, or puts it in if the number is negative. A small
+     * battery beside a large one holds only a small part of what there is.
+     *
+     * @return how much it was, also negative if it went in
+     */
+    public long draw(Device battery, long wanted) {
+        List<Device> batteries = new ArrayList<>();
+        batteries.add(battery);
+        if (battery.network != null) {
+            for (Device other : battery.network.machines) {
+                // One that somebody took away within the last second carries its energy as an item already
+                if (other != battery && other.machine.isBattery() && other.level != null && at(other.level, other.pos) == other) {
+                    batteries.add(other);
+                }
+            }
+        }
+        dirty = true;
+        return draw(batteries, wanted);
+    }
+
+    static long draw(List<Device> batteries, long wanted) {
+        long left = wanted;
+        for (Device battery : batteries) {
+            long moved = Math.max(battery.energy - battery.machine.capacity, Math.min(battery.energy, left));
+            battery.energy -= moved;
+            left -= moved;
+        }
+        return wanted - left;
+    }
+
     static void store(List<Device> batteries, long energy, long capacity) {
         for (Device device : batteries) {
             // Dividing what is left by the room that is left keeps the sum exact

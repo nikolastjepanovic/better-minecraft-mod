@@ -1352,6 +1352,25 @@ final class MachinePlay extends MorePlay {
             return null;
         });
         close();
+        // From all connected batteries, but not from one that was just taken away
+        fresh();
+        BlockPos little = place(Machine.SMALL_BATTERY, 0, 0, 0, 0);
+        BlockPos huge = place(Machine.MEGA_VAULT, 1, 0, 0, 1_000_000);
+        doNow(() -> seconds(2));
+        put(9, PowerItems.create(EnergyWeapon.Kind.RAYGUN, 0));
+        openMachine(little);
+        click(20, 0, "PICKUP");
+        onServer(() -> {
+            same(20_000L, PowerItems.energy(Compat.inventory(player()).getItem(9)), "a raygun is full after one click");
+            same(980_000L, device(little).energy + device(huge).energy, "and both batteries gave it");
+            Compat.inventory(player()).setItem(9, PowerItems.create(EnergyWeapon.Kind.RAYGUN, 0));
+            PowerCheats.remove(grid(), level(), huge); // the network still knows it until the next second
+            long left = device(little).energy;
+            player().containerMenu.clicked(20, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, player());
+            same(left, PowerItems.energy(Compat.inventory(player()).getItem(9)), "nothing comes from a battery that is gone");
+            return null;
+        });
+        close();
     }
 
     private void station() throws Exception {

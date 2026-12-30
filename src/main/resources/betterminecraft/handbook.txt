@@ -240,7 +240,7 @@ Small: 10,000 E
 Large: 50,000 E
 Huge: 250,000 E
 
-Open the window of any battery, click to fill it, or let it be emptied there.
+Open the window of any battery, click to fill it, or let it be emptied there. All connected batteries help.
 
 Your power suit, drone, helicopter and boat take energy from it.
 ## Battery Station = battery_station

@@ -3,6 +3,7 @@
 ## 1.17.0
 
 - **Stock exchange:** buying many shares now lifts their price, and selling many lowers it. The buttons show the average price for each share and where the price goes, and the chart shows it at once
+- **Charging in the window of a battery** takes from all connected batteries, not only from that one. Emptying a portable battery fills all of them, too
 - **Shares that you already have** are paid back when you open the world: all that you paid for them, with the fees, or what they are worth if that is more. Then everybody starts again under the new rules
 
 ## 1.16.0

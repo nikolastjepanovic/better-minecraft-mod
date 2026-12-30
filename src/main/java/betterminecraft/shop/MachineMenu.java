@@ -254,16 +254,22 @@ final class MachineMenu extends ButtonMenu {
     }
 
     /** Moves energy between this machine and the portable batteries in the inventory. */
+    /** Exporters and teleporters only keep energy for themselves. */
+    private long give(long wanted) {
+        long amount = -Math.min(-wanted, machine == Machine.SELLER ? Long.MAX_VALUE : machine.capacity - device.energy);
+        device.energy -= amount;
+        return amount;
+    }
+
     private void portable(boolean fill) {
-        long capacity = machine == Machine.SELLER ? Long.MAX_VALUE : machine.capacity;
         long moved = 0;
         Inventory inventory = Compat.inventory(player);
         for (int i = 0; i < 40; i++) { // with what the player wears
             ItemStack stack = inventory.getItem(i);
             if (fill ? PowerItems.capacity(stack) > 0 : PowerItems.isPortable(stack)) {
-                long amount = fill ? Math.min(device.energy, PowerItems.missing(stack)) : -Math.min(PowerItems.energy(stack), capacity - device.energy);
+                long wanted = fill ? PowerItems.missing(stack) : -PowerItems.energy(stack);
+                long amount = machine.isBattery() ? grid.draw(device, wanted) : give(wanted);
                 if (amount != 0) {
-                    device.energy -= amount;
                     PowerItems.add(stack, amount);
                     inventory.setChanged();
                     moved += Math.abs(amount);
@@ -285,7 +291,7 @@ final class MachineMenu extends ButtonMenu {
         slots.setItem(STATUS, button(Items.GOLD_INGOT, balance(), status));
         if (machine.isBattery()) {
             slots.setItem(FILL, Compat.icon(PowerItems.createPortable(0), Compat.text("Charge your items", ChatFormatting.AQUA),
-                java.util.Collections.singletonList(gray("Portable batteries, weapons and the power suit"))));
+                List.of(gray("Portable batteries, weapons and the power suit"), gray("Takes from all connected batteries"))));
         }
         slots.setItem(NAME, button(Items.NAME_TAG, Compat.text("Rename", ChatFormatting.AQUA), gray("Now called " + device.label())));
         if (machine.hasSwitch()) {
