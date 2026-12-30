@@ -849,7 +849,7 @@ public class PlayTest implements ClientModInitializer {
         openMachine(battery);
         click(20, 0, "PICKUP");
         close();
-        check(onServer(() -> PowerItems.energy(held())) == 20_000, "a battery charges a raygun");
+        check(onServer(() -> PowerItems.energy(held())) == 20_000, "a battery charges a raygun, but it holds " + onServer(() -> PowerItems.energy(held())) + " in " + onServer(() -> held().toString()) + " and the battery " + device(battery).energy);
         face(20.5, 0, 0.5, 0);
         pause(1000);
         onServer(() -> held().use(Compat.level(player()), player(), net.minecraft.world.InteractionHand.MAIN_HAND));
